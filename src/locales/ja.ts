@@ -29,6 +29,13 @@ const messages: Catalogue = {
       expandA11yLabel: 'タイトルをすべて表示',
       collapseA11yLabel: 'タイトルを折りたたむ',
     },
+    fileSize: {
+      kilobytes: '{size} KB',
+      megabytes: '{size} MB',
+    },
+    richText: {
+      imagePlaceholder: '[画像]',
+    },
     counts: {
       decks: {
         other: '{count}デッキ',
@@ -108,6 +115,13 @@ const messages: Catalogue = {
       noUsableRows:
         '使用できる行が見つかりません。すべての行に問題と答えが必要です。',
       unreadable: '選択したファイルを読み込めませんでした。',
+      zipCorrupt: 'zip ファイルを読み込めませんでした。破損しているか、サポートされていない形式の可能性があります。',
+      zipEncrypted: 'この zip ファイルはパスワードで保護されています。パスワードを解除してもう一度お試しください。',
+      zipTooLarge: 'この zip ファイル、またはその中身が大きすぎるため、インポートできません。',
+      zipNoDeckFile: 'デッキファイルが見つかりません。zip の最上位に JSON のデッキファイルが 1 つ必要です。',
+      zipSeveralDeckFiles: 'zip に JSON ファイルが複数あります。デッキファイルは 1 つだけにしてください。',
+      zipUnsafePath: 'zip に安全でないパスのファイルが含まれているため、インポートしませんでした。',
+      filesNotSaved: 'デッキのファイルをこのデバイスに保存できなかったため、デッキをインポートしませんでした。',
     },
     importAlert: {
       successTitle: 'デッキをインポートしました',
@@ -119,6 +133,9 @@ const messages: Catalogue = {
       },
       skippedCards: {
         other: '不完全なカード{count}枚をスキップしました。',
+      },
+      missingFiles: {
+        other: 'カードで使われている{count}個のファイルが zip に含まれていませんでした。',
       },
       failedTitle: 'インポートに失敗しました',
       failedWithDetails: 'ファイルをインポートできませんでした：{details}',
@@ -342,6 +359,8 @@ const messages: Catalogue = {
       confirmMessage:
         '「{name}」を公開して、誰でもダウンロードできるようにしますか？このデッキを以前に共有している場合、共有済みのコピーが更新されます。',
       confirmButton: '共有',
+      confirmWithFilesMessage:
+        '「{name}」とそのファイルを公開して、誰でもダウンロードできるようにしますか？このデッキを以前に共有している場合、共有済みのコピーが更新されます。',
       noCardsMessage: 'このデッキを共有する前に、カードを 1 枚以上追加してください。',
       successTitle: 'デッキを共有しました',
       successMessage: '「{name}」がコミュニティのデッキに追加されました。',
@@ -352,7 +371,13 @@ const messages: Catalogue = {
       server: 'コミュニティサービスで問題が発生しました。しばらくしてからもう一度お試しください。',
       notOwner: 'このデッキは別のデバイスから共有されたため、このデバイスからは更新できません。',
       invalid: 'このデッキは共有できません。タイトルと完全なカードがあるか確認してください。',
-    },
+      tooLarge:
+        'このデッキはファイルを含めるとサイズが大きすぎて、コミュニティに共有できません。一部のファイルを削除するか小さくして、もう一度お試しください。',
+      kindMismatch:
+        'このデッキの共有済みコピーは、現在とはファイルの有無が異なる状態で公開されているため、ここからは更新できません。',
+      packageMismatch:
+        'このデッキが変更されたか、ファイルを確認できなかったため、ダウンロードしませんでした。一覧を再読み込みして、もう一度お試しください。',      filesUnreadable:
+        'このデッキの一部のファイルを読み込めなかったため、共有しませんでした。もう一度お試しください。',    },
   },
   decks: {
     decksScreen: {

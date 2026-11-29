@@ -4,6 +4,8 @@ import {
   DECK_FILE_FORMAT,
   DECK_FILE_VERSION,
   EXPORT_MIME_TYPES,
+  PACKAGE_CACHE_FILE_NAME,
+  PACKAGE_MIME_TYPE,
   SEPARATOR_PRESETS,
   exportFileName,
   serializeDeck,
@@ -302,6 +304,19 @@ describe('exportFileName', () => {
     expect(exportFileName('  Spaced  ', 'json')).toBe('Spaced.json');
     expect(exportFileName('   ', 'json')).toBe('deck.json');
     expect(exportFileName('', 'csv')).toBe('deck.csv');
+  });
+
+  it('adds .zip for a deck package, made safe like any other', () => {
+    expect(exportFileName('Flags of the world', 'zip')).toBe('Flags of the world.zip');
+    expect(exportFileName('a/b:c', 'zip')).toBe('a_b_c.zip');
+    expect(exportFileName('  ', 'zip')).toBe('deck.zip');
+  });
+});
+
+describe('PACKAGE_MIME_TYPE and PACKAGE_CACHE_FILE_NAME', () => {
+  it('name the zip an export of a deck with files is saved as', () => {
+    expect(PACKAGE_MIME_TYPE).toBe('application/zip');
+    expect(PACKAGE_CACHE_FILE_NAME).toBe('easy-flashcards-export.zip');
   });
 });
 

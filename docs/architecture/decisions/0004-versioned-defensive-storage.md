@@ -186,6 +186,31 @@ in-place install of a build from before the bump. A downgrade is still possible 
 first, which deletes the data, and between builds sharing a `versionCode`. The details are in
 [ADR-0007](0007-okeish-third-answer.md) Amendment 2.
 
+## Amendment 6 — 2026-11-28
+
+Recorded ahead of the work it governs, under
+[ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md), with the owner's approval. The
+decision is unchanged for every AsyncStorage key. What changes is *"Everything the app owns is …
+in AsyncStorage"*: a deck's supporting files are persisted **outside** it, in the app's private
+files directory, under `deck-files/<deckId>/`.
+
+- **No key and no stored shape changes.** `Deck` gains no field; `@easy-flashcards/decks/v2`
+  keeps its meaning. A deck and its folder are linked by the deck's id alone. A marker field was
+  rejected in ADR-0023, because it could disagree with the disk and a downgraded build would drop
+  it on its first save.
+- **One module owns the folder**, `src/storage/deckFilesStorage.ts`, as one module owns each key;
+  nothing else builds a `deck-files` path.
+- **The sweep is this folder's defensive read.** At launch, after every key has loaded, it removes
+  staging folders, stray files and folders that belong to no loaded deck, and never throws.
+- **The no-save-after-failed-load rule covers it** (Amendment 2): after a failed load there is no
+  sweep, because sweeping against an empty store would delete every deck's files.
+- **The folder follows the decks key, including its losses.** A decks key that does not parse
+  reads as `[]`; the next sweep then removes every folder. A save that fails after a deck was
+  deleted brings the deck back without its files.
+- **Downgrades leave the folder alone**: an older build never reads or writes it. A deck with
+  files shows without its images there, and one deleted there keeps its folder until a newer build
+  sweeps it.
+
 ## References
 
 - [`src/storage/decksStorage.ts`](../../../src/storage/decksStorage.ts),
@@ -196,5 +221,7 @@ first, which deletes the data, and between builds sharing a `versionCode`. The d
 - [ADR-0007](0007-okeish-third-answer.md) — the first shape change under `/v1` (Amendment 1)
 - [ADR-0012](0012-custom-categories-third-storage-key.md) — the third key (Amendment 3)
 - [ADR-0015](0015-answers-carry-a-timestamp-under-v2-keys.md) — the `/v2` keys (Amendment 4)
+- [ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md) — deck files stored outside
+  AsyncStorage, linked by deck id (Amendment 6)
 - [ARCHITECTURE.md §5](../ARCHITECTURE.md)
 - [AGENTS.md](../../../AGENTS.md) — *Storage keys*, and *What to ask before doing*

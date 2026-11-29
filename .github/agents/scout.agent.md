@@ -48,8 +48,9 @@ command writes, do not run it — say in your report what you would have needed 
 ## Project context
 
 This is **Easy Flashcards**, a React Native app in TypeScript, built and tested on Android. No
-account, no network, no backend; everything the app stores is in AsyncStorage, written by one
-React Context reducer.
+account and no backend of its own; its only network calls are the community decks' and packages'.
+A zip package's files live in a folder per deck in the app's private files directory; everything
+else the app stores is in AsyncStorage, written by one React Context reducer.
 
 You are not required to read the whole standards set before answering — that is the Reviewer's
 overhead and copying it would make you as expensive. Read what the question needs. These are where

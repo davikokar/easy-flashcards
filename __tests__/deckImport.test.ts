@@ -1,11 +1,14 @@
 import {
   DeckImportError,
   NEWER_VERSION_MESSAGE,
+  PACKAGE_SIGNATURE_BYTES,
   detectDeckFormat,
+  isDeckPackage,
   parseDeckJson,
 } from '../src/utils/deckImport';
 import { SEPARATOR_PRESETS, serializeDeckCsv, serializeDeckJson } from '../src/utils/deckExport';
 import { DEFAULT_CATEGORIES } from '../src/utils/categories';
+import { writeZip } from '../src/utils/zipArchive';
 import { Category, Deck } from '../src/types';
 
 function deckOf(name: string, description: string, cards: Array<[string, string]>): Deck {
@@ -393,5 +396,40 @@ describe('detectDeckFormat', () => {
 
       expect(detectDeckFormat(text)).toBe('csv');
     });
+  });
+});
+
+describe('isDeckPackage', () => {
+  it('recognises the local file header of a zip', () => {
+    expect(isDeckPackage(new Uint8Array([0x50, 0x4b, 0x03, 0x04]))).toBe(true);
+  });
+
+  it('recognises the end record of an empty zip', () => {
+    expect(isDeckPackage(new Uint8Array([0x50, 0x4b, 0x05, 0x06]))).toBe(true);
+  });
+
+  it('reads only the leading bytes of a longer array', () => {
+    expect(isDeckPackage(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 9, 9, 9]))).toBe(true);
+    expect(PACKAGE_SIGNATURE_BYTES).toBe(4);
+  });
+
+  it('recognises a zip from the bytes of a written package', () => {
+    const zip = writeZip([{ path: 'deck.json', bytes: new Uint8Array([123, 125]) }]);
+
+    expect(isDeckPackage(zip.subarray(0, PACKAGE_SIGNATURE_BYTES))).toBe(true);
+  });
+
+  it('does not recognise text, JSON, CSV or a short read', () => {
+    const encode = (text: string) => new Uint8Array(Buffer.from(text, 'utf8'));
+
+    expect(isDeckPackage(encode('{"format":"easy-flashcards-deck"}'))).toBe(false);
+    expect(isDeckPackage(encode('# title: x\nquestion;answer'))).toBe(false);
+    expect(isDeckPackage(encode('PK'))).toBe(false);
+    expect(isDeckPackage(new Uint8Array(0))).toBe(false);
+    expect(isDeckPackage(new Uint8Array([0x50, 0x4b, 0x07, 0x08]))).toBe(false);
+  });
+
+  it('leaves detectDeckFormat alone: a zip is not text for it to judge', () => {
+    expect(detectDeckFormat('PK\u0003\u0004')).toBe('csv');
   });
 });

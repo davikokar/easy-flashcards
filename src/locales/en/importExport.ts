@@ -11,6 +11,13 @@ export const importExport = {
       'No header row found. The first line that is not blank or a "#" comment must name a "question" and an "answer" column, separated by a comma, a semicolon, a tab or one other symbol.',
     noUsableRows: 'No usable rows found. Every row needs a question and an answer.',
     unreadable: 'Could not read the selected file.',
+    zipCorrupt: 'The zip file could not be read. It may be damaged or use an unsupported format.',
+    zipEncrypted: 'This zip file is password-protected. Remove the password and try again.',
+    zipTooLarge: 'This zip file, or what it holds, is too large to import.',
+    zipNoDeckFile: 'No deck file found. The zip must hold one JSON deck file at its top level.',
+    zipSeveralDeckFiles: 'The zip holds more than one JSON file. Keep a single deck file.',
+    zipUnsafePath: 'The zip holds a file with an unsafe path, so it was not imported.',
+    filesNotSaved: "The deck's files could not be saved on this device, so the deck was not imported.",
   },
   importAlert: {
     successTitle: 'Deck imported',
@@ -25,6 +32,11 @@ export const importExport = {
     skippedCards: {
       one: '{count} incomplete card skipped.',
       other: '{count} incomplete cards skipped.',
+    },
+    // Files the cards or the deck's CSS refer to that were not in the zip.
+    missingFiles: {
+      one: '{count} file used by the cards was missing from the zip.',
+      other: '{count} files used by the cards were missing from the zip.',
     },
     failedTitle: 'Import failed',
     // `details` is the error's own message, which comes from native code and may be English.

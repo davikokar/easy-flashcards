@@ -274,6 +274,28 @@ two lines are now read, so a CSV brings back the same metadata a JSON file does.
 - Nothing persisted changes: no storage key, no stored shape, no store action, no dependency, no
   permission. Builds from before this amendment still skip both lines.
 
+## Amendment 2 — 2026-11-28
+
+Recorded ahead of the work it governs, under
+[ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md) and
+[ADR-0025](0025-community-deck-packages.md), with the owner's approval. The format is unchanged:
+version 2, the same five metadata values, `format` `easy-flashcards-deck`. What is new is where
+the JSON file appears, and who requires its `format` and `version`.
+
+- **A deck package carries one version 2 JSON deck file at its root.** The app's export names it
+  `deck.json`; an import accepts any name for it. It is this record's JSON, read by the same
+  strict parser, and it carries no progress data.
+- **A shared package's deck file and a community `decks/*.json` may also carry `deck_id` and
+  `author_hash`** (ADR-0025, ADR-0022 Amendment 1). They are not part of this format: every
+  importer ignores them, as it ignores every unknown key, and nothing here ever writes
+  `author_uuid`.
+- **`format` and `version` are required by the disk importer only.** A JSON picked from the device,
+  alone or inside a zip, still needs both. Community readers — the app's listing and download and
+  the Worker — tolerate a file without them, and refuse only a recognised `format` with a greater
+  `version` (ADR-0025). The Worker now writes both into every community file it writes.
+- **The CSV is unchanged.** A deck with files cannot be written as CSV (ADR-0016 Amendment 6).
+- Nothing persisted changes: no storage key, no stored shape, no store action.
+
 ## References
 
 - [ADR-0016](0016-deck-export-file-formats.md) — the formats this record moves to version 2;
@@ -297,6 +319,9 @@ two lines are now read, so a CSV brings back the same metadata a JSON file does.
   for it (ADR-0011 Amendment 5)
 - ADR-0016 Amendment 5, ADR-0017 Amendment 3, ADR-0003 Amendment 7 — the CSV title and
   description read (Amendment 1)
+- [ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md),
+  [ADR-0025](0025-community-deck-packages.md) — the JSON file inside a package, and community
+  readers that tolerate a missing `format` and `version` (Amendment 2)
 - [`src/utils/sampleDeck.ts`](../../../src/utils/sampleDeck.ts), [`samples/`](../../../samples/) —
   regenerated in version 2
 - [ARCHITECTURE.md §1, §2, §3, §8](../ARCHITECTURE.md) — updated for this record by the change

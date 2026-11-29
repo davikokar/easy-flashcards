@@ -27,6 +27,13 @@ const messages: Catalogue = {
       expandA11yLabel: 'Başlığın tamamını göster',
       collapseA11yLabel: 'Başlığı daralt',
     },
+    fileSize: {
+      kilobytes: '{size} KB',
+      megabytes: '{size} MB',
+    },
+    richText: {
+      imagePlaceholder: '[görsel]',
+    },
     counts: {
       decks: {
         one: '{count} deste',
@@ -108,6 +115,14 @@ const messages: Catalogue = {
         'Başlık satırı bulunamadı. Boş olmayan ve "#" ile başlamayan ilk satırda, virgül, noktalı virgül, sekme veya başka bir simgeyle ayrılmış "question" ve "answer" sütunları bulunmalı.',
       noUsableRows: 'Kullanılabilir satır bulunamadı. Her satırın bir sorusu ve bir cevabı olmalı.',
       unreadable: 'Seçilen dosya okunamadı.',
+      zipCorrupt: 'Bu zip dosyası okunamadı. Hasarlı olabilir veya desteklenmeyen bir biçimde olabilir.',
+      zipEncrypted: 'Bu zip dosyası parolayla korunuyor. Parolayı kaldırıp tekrar dene.',
+      zipTooLarge: 'Bu zip dosyası ya da içindekiler içe aktarılamayacak kadar büyük.',
+      zipNoDeckFile:
+        'Deste dosyası bulunamadı. Bu zip dosyasının en üst düzeyinde bir JSON deste dosyası olmalı.',
+      zipSeveralDeckFiles: 'Bu zip dosyasında birden fazla JSON dosyası var. Yalnızca bir deste dosyası bırak.',
+      zipUnsafePath: 'Bu zip dosyasında güvenli olmayan bir yola sahip bir dosya var, bu yüzden içe aktarılmadı.',
+      filesNotSaved: 'Destenin dosyaları bu cihaza kaydedilemedi, bu yüzden deste içe aktarılmadı.',
     },
     importAlert: {
       successTitle: 'Deste içe aktarıldı',
@@ -122,6 +137,10 @@ const messages: Catalogue = {
       skippedCards: {
         one: '{count} eksik kart atlandı.',
         other: '{count} eksik kart atlandı.',
+      },
+      missingFiles: {
+        one: 'Kartların kullandığı {count} dosya zip dosyasında yoktu.',
+        other: 'Kartların kullandığı {count} dosya zip dosyasında yoktu.',
       },
       failedTitle: 'İçe aktarma başarısız',
       failedWithDetails: 'Dosya içe aktarılamadı: {details}',
@@ -347,6 +366,8 @@ const messages: Catalogue = {
       confirmMessage:
         '"{name}" herkesin indirebilmesi için yayınlansın mı? Bu desteyi daha önce paylaştıysan paylaşılan kopya güncellenir.',
       confirmButton: 'Paylaş',
+      confirmWithFilesMessage:
+        '"{name}" ve dosyaları herkesin indirebilmesi için yayınlansın mı? Bu desteyi daha önce paylaştıysan paylaşılan kopya güncellenir.',
       noCardsMessage: 'Bu desteyi paylaşmadan önce en az bir kart ekle.',
       successTitle: 'Deste paylaşıldı',
       successMessage: '"{name}" artık topluluk destelerinde.',
@@ -357,6 +378,14 @@ const messages: Catalogue = {
       server: 'Topluluk hizmetinde bir sorun oluştu. Daha sonra tekrar dene.',
       notOwner: 'Bu deste başka bir cihazdan paylaşıldığı için bu cihazdan güncellenemez.',
       invalid: 'Bu deste paylaşılamaz. Bir başlığı ve tam kartları olduğundan emin ol.',
+      tooLarge:
+        'Bu deste dosyalarıyla birlikte topluluk ile paylaşılamayacak kadar büyük. Bazı dosyaları kaldır veya küçült ve tekrar dene.',
+      kindMismatch:
+        'Bu destenin paylaşılan kopyası, dosyalı veya dosyasız olarak şu anki halinden farklı yayınlandığı için buradan güncellenemez.',
+      packageMismatch:
+        'Bu deste değişti veya dosyası doğrulanamadı, bu yüzden indirilmedi. Listeyi yenileyip tekrar dene.',
+      filesUnreadable:
+        'Bu destenin bazı dosyaları okunamadı, bu yüzden paylaşılmadı. Tekrar dene.',
     },
   },
   decks: {

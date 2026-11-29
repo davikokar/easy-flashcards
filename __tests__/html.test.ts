@@ -1,4 +1,4 @@
-import { decodeEntities, htmlToPlainText, parseHtml } from '../src/utils/html';
+import { decodeEntities, htmlToPlainText, imageAltText, parseHtml } from '../src/utils/html';
 
 describe('parseHtml', () => {
   it('parses nested inline tags', () => {
@@ -115,5 +115,94 @@ describe('htmlToPlainText', () => {
 
   it('keeps a stray less-than as text', () => {
     expect(htmlToPlainText('1 < 2')).toBe('1 < 2');
+  });
+
+  it('shows an image as its alt text', () => {
+    expect(htmlToPlainText("Flag of <img src='images/fr.svg' alt='France' width='90%' />")).toBe(
+      'Flag of France',
+    );
+  });
+
+  it('shows nothing for an image without alt text', () => {
+    expect(htmlToPlainText('a <img src="x.png"> b')).toBe('a b');
+    expect(htmlToPlainText('a <img src="x.png" alt="  "> b')).toBe('a b');
+  });
+
+  it('decodes entities in alt text', () => {
+    expect(htmlToPlainText('<img alt="Fish &amp; chips">')).toBe('Fish & chips');
+  });
+
+  it('drops style, script and title contents', () => {
+    const html =
+      '<style>.a > b { color: red }</style>one<script>if (1 < 2) { x("</b>") }</script> two<title>t</title>';
+
+    expect(htmlToPlainText(html)).toBe('one two');
+  });
+
+  it('drops a head and what is in it', () => {
+    const html = '<html><head><meta charset="utf-8"><title>t</title></head><body>hi</body></html>';
+
+    expect(htmlToPlainText(html)).toBe('hi');
+  });
+});
+
+describe('parseHtml raw text elements', () => {
+  it('produces no node for style, script or title', () => {
+    expect(parseHtml('<style>b { color: red }</style>')).toEqual([]);
+    expect(parseHtml('<script>var a = "<b>";</script>')).toEqual([]);
+    expect(parseHtml('<title>Card</title>')).toEqual([]);
+  });
+
+  it('keeps the text around a dropped element', () => {
+    expect(parseHtml('a<style>x</style>b')).toEqual([
+      { type: 'text', text: 'a' },
+      { type: 'text', text: 'b' },
+    ]);
+  });
+
+  it('matches end tags without regard to case', () => {
+    expect(htmlToPlainText('a<STYLE>x</Style >b')).toBe('ab');
+  });
+
+  it('does not read tags inside raw text', () => {
+    expect(parseHtml('<script>document.write("<b>x</b>")</script><i>y</i>')).toEqual([
+      { type: 'element', tag: 'i', attrs: {}, children: [{ type: 'text', text: 'y' }] },
+    ]);
+  });
+
+  it('drops everything after an unclosed style, as a browser does', () => {
+    expect(htmlToPlainText('before<style>p { color: red }<b>after</b>')).toBe('before');
+  });
+
+  it('drops only the tag of a self-closed one', () => {
+    expect(htmlToPlainText('a<style/>b')).toBe('ab');
+  });
+
+  it('ignores a stray closing tag', () => {
+    expect(htmlToPlainText('a</style>b</script>')).toBe('ab');
+  });
+
+  it('drops a head up to where the body starts when it is never closed', () => {
+    expect(htmlToPlainText('<head><title>t</title><body>text')).toBe('text');
+  });
+
+  it('drops only the tag of a head that never ends', () => {
+    expect(htmlToPlainText('<head>text <b>kept</b>')).toBe('text kept');
+  });
+
+  it('keeps an image as an element with its attributes', () => {
+    expect(parseHtml("<img src='images/fr.svg' alt='France'>")).toEqual([
+      { type: 'element', tag: 'img', attrs: { src: 'images/fr.svg', alt: 'France' }, children: [] },
+    ]);
+  });
+});
+
+describe('imageAltText', () => {
+  it('returns the trimmed alt text', () => {
+    expect(imageAltText({ alt: ' France ' })).toBe('France');
+  });
+
+  it('returns an empty string without alt text', () => {
+    expect(imageAltText({ src: 'x.png' })).toBe('');
   });
 });

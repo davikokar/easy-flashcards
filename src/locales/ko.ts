@@ -29,6 +29,13 @@ const messages: Catalogue = {
       expandA11yLabel: '전체 제목 보기',
       collapseA11yLabel: '제목 접기',
     },
+    fileSize: {
+      kilobytes: '{size} KB',
+      megabytes: '{size} MB',
+    },
+    richText: {
+      imagePlaceholder: '[이미지]',
+    },
     counts: {
       decks: {
         other: '덱 {count}개',
@@ -108,6 +115,13 @@ const messages: Catalogue = {
       noUsableRows:
         '사용할 수 있는 행이 없어요. 모든 행에는 질문과 답이 필요해요.',
       unreadable: '선택한 파일을 읽을 수 없어요.',
+      zipCorrupt: 'zip 파일을 읽을 수 없어요. 손상되었거나 지원하지 않는 형식일 수 있어요.',
+      zipEncrypted: '이 zip 파일은 비밀번호로 보호되어 있어요. 비밀번호를 해제한 후 다시 시도하세요.',
+      zipTooLarge: '이 zip 파일 또는 그 안의 내용이 너무 커서 가져올 수 없어요.',
+      zipNoDeckFile: '덱 파일을 찾을 수 없어요. zip 파일의 최상위에 JSON 덱 파일이 하나 있어야 해요.',
+      zipSeveralDeckFiles: 'zip 파일에 JSON 파일이 둘 이상 있어요. 덱 파일은 하나만 남겨 두세요.',
+      zipUnsafePath: 'zip 파일에 안전하지 않은 경로의 파일이 있어서 가져오지 않았어요.',
+      filesNotSaved: '덱의 파일을 이 기기에 저장할 수 없어서 덱을 가져오지 않았어요.',
     },
     importAlert: {
       successTitle: '덱을 가져왔어요',
@@ -119,6 +133,9 @@ const messages: Catalogue = {
       },
       skippedCards: {
         other: '불완전한 카드 {count}장을 건너뛰었어요.',
+      },
+      missingFiles: {
+        other: '카드에서 사용하는 파일 {count}개가 zip 파일에 없어요.',
       },
       failedTitle: '가져오기 실패',
       failedWithDetails: '파일을 가져올 수 없어요: {details}',
@@ -342,6 +359,8 @@ const messages: Catalogue = {
       confirmMessage:
         '누구나 다운로드할 수 있도록 "{name}" 덱을 게시할까요? 이 덱을 이전에 공유했다면 공유된 사본이 업데이트됩니다.',
       confirmButton: '공유',
+      confirmWithFilesMessage:
+        '누구나 다운로드할 수 있도록 "{name}" 덱과 파일을 게시할까요? 이 덱을 이전에 공유했다면 공유된 사본이 업데이트됩니다.',
       noCardsMessage: '이 덱을 공유하기 전에 카드를 하나 이상 추가하세요.',
       successTitle: '덱을 공유했습니다',
       successMessage: '"{name}" 덱이 이제 커뮤니티 덱에 있습니다.',
@@ -352,7 +371,13 @@ const messages: Catalogue = {
       server: '커뮤니티 서비스에 문제가 생겼습니다. 나중에 다시 시도하세요.',
       notOwner: '이 덱은 다른 기기에서 공유되어 이 기기에서는 업데이트할 수 없습니다.',
       invalid: '이 덱을 공유할 수 없습니다. 제목과 완성된 카드가 있는지 확인하세요.',
-    },
+      tooLarge:
+        '이 덱은 파일을 포함하면 너무 커서 커뮤니티에 공유할 수 없습니다. 일부 파일을 삭제하거나 크기를 줄인 후 다시 시도하세요.',
+      kindMismatch:
+        '이 덱의 공유된 사본은 현재와 파일 포함 여부가 다르게 게시되어 있어 여기에서는 업데이트할 수 없습니다.',
+      packageMismatch:
+        '이 덱이 변경되었거나 파일을 확인할 수 없어서 다운로드하지 않았습니다. 목록을 새로고침한 후 다시 시도하세요.',      filesUnreadable:
+        '이 덱의 일부 파일을 읽을 수 없어서 공유하지 않았습니다. 다시 시도하세요.',    },
   },
   decks: {
     decksScreen: {

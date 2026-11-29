@@ -39,6 +39,13 @@ export const ro: Language = {
         expandA11yLabel: 'Afișează titlul complet',
         collapseA11yLabel: 'Restrânge titlul',
       },
+      fileSize: {
+        kilobytes: '{size} KB',
+        megabytes: '{size} MB',
+      },
+      richText: {
+        imagePlaceholder: '[imagine]',
+      },
       counts: {
         decks: {
           one: '{count} pachet',
@@ -126,6 +133,16 @@ export const ro: Language = {
         noUsableRows:
           'Nu s-a găsit niciun rând utilizabil. Fiecare rând are nevoie de o întrebare și de un răspuns.',
         unreadable: 'Fișierul selectat nu a putut fi citit.',
+        zipCorrupt: 'Fișierul zip nu a putut fi citit. Poate fi deteriorat sau într-un format neacceptat.',
+        zipEncrypted: 'Acest fișier zip este protejat cu parolă. Elimină parola și încearcă din nou.',
+        zipTooLarge: 'Acest fișier zip, sau ce conține el, este prea mare pentru a fi importat.',
+        zipNoDeckFile:
+          'Nu s-a găsit niciun fișier de pachet. Fișierul zip trebuie să conțină un fișier de pachet JSON la nivelul principal.',
+        zipSeveralDeckFiles:
+          'Fișierul zip conține mai mult de un fișier JSON. Păstrează un singur fișier de pachet.',
+        zipUnsafePath: 'Fișierul zip conține un fișier cu o cale nesigură, așa că nu a fost importat.',
+        filesNotSaved:
+          'Fișierele pachetului nu au putut fi salvate pe acest dispozitiv, așa că pachetul nu a fost importat.',
       },
       importAlert: {
         successTitle: 'Pachet importat',
@@ -143,6 +160,11 @@ export const ro: Language = {
           one: '{count} card incomplet a fost omis.',
           few: '{count} carduri incomplete au fost omise.',
           other: '{count} de carduri incomplete au fost omise.',
+        },
+        missingFiles: {
+          one: '{count} fișier folosit de carduri lipsea din zip.',
+          few: '{count} fișiere folosite de carduri lipseau din zip.',
+          other: '{count} de fișiere folosite de carduri lipseau din zip.',
         },
         failedTitle: 'Importul a eșuat',
         failedWithDetails: 'Fișierul nu a putut fi importat: {details}',
@@ -369,6 +391,8 @@ export const ro: Language = {
         confirmMessage:
           'Publici "{name}" pentru ca oricine să îl poată descărca? Dacă ai partajat deja acest pachet, copia partajată este actualizată.',
         confirmButton: 'Partajează',
+        confirmWithFilesMessage:
+          'Publici "{name}" și fișierele lui pentru ca oricine să le poată descărca? Dacă ai partajat deja acest pachet, copia partajată este actualizată.',
         noCardsMessage: 'Adaugă cel puțin un card înainte de a partaja acest pachet.',
         successTitle: 'Pachet partajat',
         successMessage: '"{name}" este acum în pachetele din comunitate.',
@@ -379,6 +403,14 @@ export const ro: Language = {
         server: 'Serviciul comunității a avut o problemă. Încearcă din nou mai târziu.',
         notOwner: 'Acest pachet a fost partajat de pe alt dispozitiv, deci nu poate fi actualizat de pe acesta.',
         invalid: 'Acest pachet nu poate fi partajat. Verifică să aibă un titlu și carduri complete.',
+        tooLarge:
+          'Acest pachet, cu fișierele lui, este prea mare pentru a fi partajat cu comunitatea. Elimină sau micșorează unele fișiere și încearcă din nou.',
+        kindMismatch:
+          'Copia partajată a acestui pachet a fost publicată cu sau fără fișiere diferit față de acum, deci nu poate fi actualizată de aici.',
+        packageMismatch:
+          'Acest pachet s-a schimbat sau fișierul lui nu a putut fi verificat, așa că nu a fost descărcat. Reîncarcă lista și încearcă din nou.',
+        filesUnreadable:
+          'Unele fișiere ale acestui pachet nu au putut fi citite, așa că nu a fost partajat. Încearcă din nou.',
       },
     },
     decks: {

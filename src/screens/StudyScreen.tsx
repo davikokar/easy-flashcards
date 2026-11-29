@@ -10,10 +10,15 @@ import MenuIcon from '../components/MenuIcons';
 import ReviewErrorsButton from '../components/ReviewErrorsButton';
 import SessionResultsBar from '../components/SessionResultsBar';
 import SuccessBar from '../components/SuccessBar';
+import { WebFaceSource } from '../components/WebCardFace';
 import { useT } from '../i18n/I18nProvider';
+import { readDeckFiles } from '../services/deckFiles';
+import { newRandomUuid } from '../services/identity';
 import { useDecks } from '../state/DecksContext';
 import { LearnStackParamList } from '../navigation/types';
 import { Answer, SessionResult } from '../types';
+import { DeckFileIndex, buildDeckStyle, indexDeckFiles } from '../utils/cardDocument';
+import { shouldRenderInWebView } from '../utils/cardFaceView';
 import { cardFaces } from '../utils/cardFaces';
 import {
   formatRate,
@@ -29,6 +34,13 @@ import { colors, radius, spacing } from '../theme';
 type Props = NativeStackScreenProps<LearnStackParamList, 'Study'>;
 
 const SWIPE_THRESHOLD = 60;
+
+// A UUID v4 from the cryptographic source identity.ts installs: enough for a one-page CSP nonce.
+const newPageNonce = newRandomUuid;
+
+// What a deck with files needs to draw its faces; the deck id says which deck it was read for.
+type DeckFaceFiles = { index: DeckFileIndex; deckStyle: string };
+type LoadedDeckFaces = { deckId: string; files: DeckFaceFiles | null };
 
 const renderCrossIcon = (color: string) => <AnswerIcon name="cross" color={color} size={32} />;
 const renderQuestionIcon = (color: string) => (
@@ -112,6 +124,55 @@ export default function StudyScreen({ route, navigation }: Props) {
     () => new Map((deck?.cards ?? []).map(card => [card.id, card])),
     [deck?.cards],
   );
+
+  // A deck with files has its faces drawn by a WebView (ADR-0024); its files are read once per mount.
+  const deckId = deck?.id;
+  const [loadedFaces, setLoadedFaces] = useState<LoadedDeckFaces | null>(null);
+  const [webViewFailed, setWebViewFailed] = useState(false);
+  const handleWebViewFailed = useCallback(() => setWebViewFailed(true), []);
+
+  useEffect(() => {
+    if (deckId === undefined) {
+      return undefined;
+    }
+    let cancelled = false;
+    (async () => {
+      let files: DeckFaceFiles | null = null;
+      try {
+        const deckFiles = await readDeckFiles(deckId);
+        if (deckFiles.length > 0) {
+          const fileIndex = indexDeckFiles(deckFiles);
+          files = { index: fileIndex, deckStyle: buildDeckStyle(fileIndex) };
+        }
+      } catch {
+        // Unreadable files mean plain faces, never a blank card.
+      }
+      if (!cancelled) {
+        setLoadedFaces({ deckId, files });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [deckId]);
+
+  // False until the check for files has answered, so a card never appears as plain text and then changes.
+  const facesChecked = loadedFaces !== null && loadedFaces.deckId === deckId;
+  const deckFaceFiles = facesChecked ? loadedFaces.files : null;
+  const webFaces = useMemo<WebFaceSource | null>(
+    () =>
+      deckFaceFiles !== null &&
+      shouldRenderInWebView(deckFaceFiles.index.bytesByPath.size, webViewFailed)
+        ? {
+            index: deckFaceFiles.index,
+            deckStyle: deckFaceFiles.deckStyle,
+            createNonce: newPageNonce,
+            onFailed: handleWebViewFailed,
+          }
+        : null,
+    [deckFaceFiles, webViewFailed, handleWebViewFailed],
+  );
+
   // An empty review pass is finished at once: there was nothing left to fix.
   const isFinished = (isReviewMode || queue.length > 0) && index >= queue.length;
   const isReviewing = viewIndex < index;
@@ -394,13 +455,14 @@ export default function StudyScreen({ route, navigation }: Props) {
       <Animated.View
         style={[styles.cardArea, { transform: [{ translateX }] }]}
         {...panResponder.panHandlers}>
-        {currentCard && currentFaces ? (
+        {currentCard && currentFaces && facesChecked ? (
           <FlipCard
             // A fresh mount starts face-up; reusing one would show the old card's flip state on the new card.
             key={`${sessionId}-${mode ?? 'session'}-${passNumber}-${viewIndex}`}
             front={currentFaces.front}
             back={currentFaces.back}
             flipped={flipped}
+            webFaces={webFaces}
             onFlip={() => {
               setFlipped(previous => !previous);
               setRevealedCardId(currentCard.id);

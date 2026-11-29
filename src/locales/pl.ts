@@ -48,6 +48,13 @@ export const pl: Language = {
         expandA11yLabel: 'Pokaż cały tytuł',
         collapseA11yLabel: 'Zwiń tytuł',
       },
+      fileSize: {
+        kilobytes: '{size} KB',
+        megabytes: '{size} MB',
+      },
+      richText: {
+        imagePlaceholder: '[obraz]',
+      },
       counts: {
         decks: {
           one: '{count} talia',
@@ -139,6 +146,15 @@ export const pl: Language = {
         noUsableRows:
           'Nie znaleziono użytecznych wierszy. Każdy wiersz musi zawierać pytanie i odpowiedź.',
         unreadable: 'Nie można odczytać wybranego pliku.',
+        zipCorrupt: 'Nie można odczytać pliku zip. Może być uszkodzony lub mieć nieobsługiwany format.',
+        zipEncrypted: 'Ten plik zip jest chroniony hasłem. Usuń hasło i spróbuj ponownie.',
+        zipTooLarge: 'Ten plik zip albo jego zawartość są zbyt duże, aby je zaimportować.',
+        zipNoDeckFile:
+          'Nie znaleziono pliku talii. Plik zip musi zawierać jeden plik talii JSON na najwyższym poziomie.',
+        zipSeveralDeckFiles: 'Plik zip zawiera więcej niż jeden plik JSON. Zostaw tylko jeden plik talii.',
+        zipUnsafePath: 'Plik zip zawiera plik z niebezpieczną ścieżką, więc nie został zaimportowany.',
+        filesNotSaved:
+          'Nie udało się zapisać plików talii na tym urządzeniu, więc talia nie została zaimportowana.',
       },
       importAlert: {
         successTitle: 'Talia zaimportowana',
@@ -159,6 +175,12 @@ export const pl: Language = {
           few: 'Pominięto {count} niekompletne fiszki.',
           many: 'Pominięto {count} niekompletnych fiszek.',
           other: 'Pominięto {count} niekompletnych fiszek.',
+        },
+        missingFiles: {
+          one: 'W pliku zip brakowało {count} pliku używanego przez fiszki.',
+          few: 'W pliku zip brakowało {count} plików używanych przez fiszki.',
+          many: 'W pliku zip brakowało {count} plików używanych przez fiszki.',
+          other: 'W pliku zip brakowało {count} plików używanych przez fiszki.',
         },
         failedTitle: 'Import nie powiódł się',
         failedWithDetails: 'Nie można zaimportować pliku: {details}',
@@ -385,6 +407,8 @@ export const pl: Language = {
         confirmMessage:
           'Opublikować "{name}", aby każdy mógł ją pobrać? Jeśli ta talia była już udostępniona, udostępniona kopia zostanie zaktualizowana.',
         confirmButton: 'Udostępnij',
+        confirmWithFilesMessage:
+          'Opublikować "{name}" razem z plikami, aby każdy mógł je pobrać? Jeśli ta talia była już udostępniona, udostępniona kopia zostanie zaktualizowana.',
         noCardsMessage: 'Dodaj co najmniej jedną fiszkę, zanim udostępnisz tę talię.',
         successTitle: 'Talia udostępniona',
         successMessage: '"{name}" jest teraz w taliach społeczności.',
@@ -395,6 +419,14 @@ export const pl: Language = {
         server: 'Usługa społeczności napotkała problem. Spróbuj ponownie później.',
         notOwner: 'Ta talia została udostępniona z innego urządzenia, więc nie można jej zaktualizować z tego.',
         invalid: 'Tej talii nie można udostępnić. Sprawdź, czy ma tytuł i kompletne fiszki.',
+        tooLarge:
+          'Ta talia wraz z plikami jest zbyt duża, aby udostępnić ją społeczności. Usuń lub zmniejsz część plików i spróbuj ponownie.',
+        kindMismatch:
+          'Udostępniona kopia tej talii została opublikowana z plikami lub bez nich inaczej niż obecna talia, więc nie można jej zaktualizować stąd.',
+        packageMismatch:
+          'Ta talia się zmieniła lub nie udało się sprawdzić jej pliku, więc nie została pobrana. Odśwież listę i spróbuj ponownie.',
+        filesUnreadable:
+          'Nie udało się odczytać niektórych plików tej talii, więc nie została udostępniona. Spróbuj ponownie.',
       },
     },
     decks: {

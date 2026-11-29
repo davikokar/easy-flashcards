@@ -9,10 +9,12 @@ model: Claude Sonnet 5.5
 ## Project context
 
 This is **Easy Flashcards**, a React Native app in TypeScript, built and tested on Android. The
-user imports a deck from a CSV or JSON file, studies it card by card, and the app records how well
-each card is known. There is no account, no network, and no backend; everything the app stores is in
-AsyncStorage, written by one React Context reducer. Both sides of a card are HTML, parsed and
-rendered by the app's own code. Read these before you write anything:
+user imports a deck from a local CSV or JSON file, or from a zip package holding a deck JSON with
+its images and CSS, studies it card by card, and the app records how well each card is known. There
+is no account and no backend of its own, and its only network calls are the community decks' and
+packages'. A package's files live in a folder per deck in the app's private files directory;
+everything else the app stores is in AsyncStorage, written by one React Context reducer. Both sides
+of a card are HTML, parsed and rendered by the app's own code. Read these before you write anything:
 
 1. `AGENTS.md` — tech stack, project layout, state-ownership rules, the storage keys, the
    definition of done, the **dependency traps**, the **known gaps**, and the list of things to ask

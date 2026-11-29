@@ -23,7 +23,12 @@ export function getOrCreateAuthorUuid(): Promise<string> {
   return pending;
 }
 
+/** A random UUID v4 from the cryptographic source this module installs. */
+export function newRandomUuid(): string {
+  return uuidv4();
+}
+
 /** A fresh UUID for a deck's first publication. */
 export function newCommunityDeckId(): string {
-  return uuidv4();
+  return newRandomUuid();
 }

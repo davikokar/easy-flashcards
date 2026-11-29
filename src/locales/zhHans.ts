@@ -30,6 +30,13 @@ const messages: Catalogue = {
       expandA11yLabel: '显示完整标题',
       collapseA11yLabel: '收起标题',
     },
+    fileSize: {
+      kilobytes: '{size} KB',
+      megabytes: '{size} MB',
+    },
+    richText: {
+      imagePlaceholder: '[图片]',
+    },
     counts: {
       decks: {
         other: '{count} 个卡组',
@@ -107,6 +114,13 @@ const messages: Catalogue = {
         '未找到标题行。第一行既不是空行也不是以 "#" 开头的注释，必须包含名为 "question" 和 "answer" 的列，并用逗号、分号、制表符或其他符号分隔。',
       noUsableRows: '未找到可用的行。每一行都需要有问题和答案。',
       unreadable: '无法读取所选文件。',
+      zipCorrupt: '无法读取该 zip 文件。它可能已损坏，或使用了不受支持的格式。',
+      zipEncrypted: '该 zip 文件受密码保护。请移除密码后重试。',
+      zipTooLarge: '该 zip 文件或其中的内容太大，无法导入。',
+      zipNoDeckFile: '未找到卡组文件。zip 的顶层必须包含一个 JSON 卡组文件。',
+      zipSeveralDeckFiles: 'zip 中包含多个 JSON 文件。请只保留一个卡组文件。',
+      zipUnsafePath: 'zip 中包含路径不安全的文件，因此未导入。',
+      filesNotSaved: '无法将卡组的文件保存到这台设备，因此未导入该卡组。',
     },
     importAlert: {
       successTitle: '卡组已导入',
@@ -118,6 +132,9 @@ const messages: Catalogue = {
       },
       skippedCards: {
         other: '已跳过 {count} 张不完整的卡片。',
+      },
+      missingFiles: {
+        other: 'zip 中缺少卡片使用的 {count} 个文件。',
       },
       failedTitle: '导入失败',
       failedWithDetails: '无法导入该文件：{details}',
@@ -341,6 +358,8 @@ const messages: Catalogue = {
       confirmMessage:
         '公开“{name}”，让所有人都能下载吗？如果你之前分享过这个卡组，已分享的副本将被更新。',
       confirmButton: '分享',
+      confirmWithFilesMessage:
+        '公开“{name}”及其文件，让所有人都能下载吗？如果你之前分享过这个卡组，已分享的副本将被更新。',
       noCardsMessage: '分享这个卡组之前，请至少添加一张卡片。',
       successTitle: '卡组已分享',
       successMessage: '“{name}”现在已在社区卡组中。',
@@ -351,6 +370,11 @@ const messages: Catalogue = {
       server: '社区服务出现问题。请稍后再试。',
       notOwner: '这个卡组是从另一台设备分享的，所以无法从这台设备更新。',
       invalid: '无法分享这个卡组。请检查它是否有标题和完整的卡片。',
+      tooLarge: '这个卡组连同其文件太大，无法分享到社区。请删除或压缩部分文件后重试。',
+      kindMismatch:
+        '这个卡组已分享的副本在是否包含文件方面与当前不同，因此无法从这里更新。',
+      packageMismatch: '这个卡组已更改，或无法校验其文件，因此未下载。请刷新列表后重试。',
+      filesUnreadable: '无法读取这个卡组的部分文件，因此未分享。请重试。',
     },
   },
   decks: {

@@ -29,6 +29,13 @@ const messages: Catalogue = {
       expandA11yLabel: 'Tampilkan judul lengkap',
       collapseA11yLabel: 'Persingkat judul',
     },
+    fileSize: {
+      kilobytes: '{size} KB',
+      megabytes: '{size} MB',
+    },
+    richText: {
+      imagePlaceholder: '[gambar]',
+    },
     counts: {
       decks: {
         other: '{count} dek',
@@ -108,6 +115,13 @@ const messages: Catalogue = {
       noUsableRows:
         'Tidak ada baris yang dapat digunakan. Setiap baris harus memiliki pertanyaan dan jawaban.',
       unreadable: 'File yang dipilih tidak dapat dibaca.',
+      zipCorrupt: 'File zip tidak dapat dibaca. File mungkin rusak atau menggunakan format yang tidak didukung.',
+      zipEncrypted: 'File zip ini dilindungi kata sandi. Hapus kata sandinya lalu coba lagi.',
+      zipTooLarge: 'File zip ini, atau isinya, terlalu besar untuk diimpor.',
+      zipNoDeckFile: 'File dek tidak ditemukan. File zip harus berisi satu file dek JSON di tingkat teratas.',
+      zipSeveralDeckFiles: 'File zip berisi lebih dari satu file JSON. Sisakan satu file dek saja.',
+      zipUnsafePath: 'File zip berisi file dengan jalur yang tidak aman, sehingga tidak diimpor.',
+      filesNotSaved: 'File milik dek tidak dapat disimpan di perangkat ini, sehingga dek tidak diimpor.',
     },
     importAlert: {
       successTitle: 'Dek diimpor',
@@ -119,6 +133,9 @@ const messages: Catalogue = {
       },
       skippedCards: {
         other: '{count} kartu tidak lengkap dilewati.',
+      },
+      missingFiles: {
+        other: '{count} file yang dipakai kartu tidak ada di file zip.',
       },
       failedTitle: 'Impor gagal',
       failedWithDetails: 'File tidak dapat diimpor: {details}',
@@ -342,6 +359,8 @@ const messages: Catalogue = {
       confirmMessage:
         'Publikasikan "{name}" agar siapa pun dapat mengunduhnya? Jika dek ini pernah dibagikan, salinan yang dibagikan akan diperbarui.',
       confirmButton: 'Bagikan',
+      confirmWithFilesMessage:
+        'Publikasikan "{name}" beserta file-nya agar siapa pun dapat mengunduhnya? Jika dek ini pernah dibagikan, salinan yang dibagikan akan diperbarui.',
       noCardsMessage: 'Tambahkan setidaknya satu kartu sebelum membagikan dek ini.',
       successTitle: 'Dek dibagikan',
       successMessage: '"{name}" kini ada di dek komunitas.',
@@ -352,6 +371,14 @@ const messages: Catalogue = {
       server: 'Layanan komunitas mengalami masalah. Coba lagi nanti.',
       notOwner: 'Dek ini dibagikan dari perangkat lain, jadi tidak dapat diperbarui dari perangkat ini.',
       invalid: 'Dek ini tidak dapat dibagikan. Pastikan dek memiliki judul dan kartu yang lengkap.',
+      tooLarge:
+        'Dek ini beserta file-nya terlalu besar untuk dibagikan ke komunitas. Hapus atau perkecil beberapa file lalu coba lagi.',
+      kindMismatch:
+        'Salinan dek ini yang dibagikan dipublikasikan dengan atau tanpa file secara berbeda dari kondisi sekarang, sehingga tidak dapat diperbarui dari sini.',
+      packageMismatch:
+        'Dek ini berubah atau filenya tidak dapat diperiksa, sehingga tidak diunduh. Muat ulang daftar lalu coba lagi.',
+      filesUnreadable:
+        'Beberapa file dek ini tidak dapat dibaca, sehingga tidak dibagikan. Coba lagi.',
     },
   },
   decks: {

@@ -71,6 +71,29 @@ is a change to those two files and nothing else.
 - Parser correctness is this project's problem now, including whatever HTML edge case the next
   user's file contains.
 
+## Amendment 1 — 2026-11-28
+
+Recorded ahead of the work it governs, with the owner's approval. The decision stands — the parser
+and the renderer are owned in-repo, and `react-native-render-html` must not be reintroduced — but
+its scope narrows, because ADR-0023 lets a deck carry images and CSS that nested `Text` cannot
+show.
+
+- **The card faces of a deck with files are not rendered here.** On the Study screen, the question
+  and answer of a deck that owns deck files
+  ([ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md)) are rendered by a sandboxed
+  WebView ([ADR-0024](0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md)), falling
+  back to `RichText` when it fails. The parser and `RichText` still render every card of a deck
+  without files, and every card of every deck everywhere else: lists, search, previews, the Deck
+  statistics screen and the Edit deck and New deck screens.
+- **The parser drops what is not text.** The contents of `<style>`, `<script>`, `<head>` and
+  `<title>` contribute no node, so a card's CSS no longer shows as visible text.
+- **`<img>` shows its `alt` text**, or a placeholder from the UI catalogue
+  ([ADR-0020](0020-ui-text-translated-through-typed-catalogue.md)) when it has none;
+  `htmlToPlainText` gives the `alt` text or nothing. The *Negative* consequence *"There is no
+  `<img>`"* still holds for this renderer: an image is never drawn here.
+- Both changes apply to every deck, with or without files, and are tested in
+  `__tests__/html.test.ts`. Nothing persisted changes.
+
 ## References
 
 - [`src/utils/html.ts`](../../../src/utils/html.ts),
@@ -78,3 +101,6 @@ is a change to those two files and nothing else.
 - [`__tests__/html.test.ts`](../../../__tests__/html.test.ts)
 - [ARCHITECTURE.md §6](../ARCHITECTURE.md)
 - [AGENTS.md](../../../AGENTS.md) — *Dependency traps*
+- [ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md),
+  [ADR-0024](0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md) — decks with files
+  and the WebView that renders their card faces (Amendment 1)

@@ -20,6 +20,11 @@ export const EXPORT_MIME_TYPES: Record<DeckExportFormat, string> = {
   csv: 'text/csv',
 };
 
+// A deck with files exports only as a zip (ADR-0023), which is not a DeckExportFormat: nothing
+// offers it as a choice.
+export const PACKAGE_MIME_TYPE = 'application/zip';
+export const PACKAGE_CACHE_FILE_NAME = 'easy-flashcards-export.zip';
+
 export type SeparatorPreset = {
   key: 'comma' | 'semicolon' | 'tab';
   value: string;
@@ -116,7 +121,7 @@ export function serializeDeckCsv(deck: Deck, category: Category | null, separato
 }
 
 /** The deck title made safe as a file name, plus the extension for the format. */
-export function exportFileName(title: string, format: DeckExportFormat): string {
+export function exportFileName(title: string, format: DeckExportFormat | 'zip'): string {
   const safe = title
     // eslint-disable-next-line no-control-regex
     .replace(/[/\\:*?"<>|\u0000-\u001f\u007f]/g, '_')

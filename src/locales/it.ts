@@ -31,6 +31,13 @@ export const it: Language = {
         expandA11yLabel: 'Mostra il titolo completo',
         collapseA11yLabel: 'Riduci il titolo',
       },
+      fileSize: {
+        kilobytes: '{size} KB',
+        megabytes: '{size} MB',
+      },
+      richText: {
+        imagePlaceholder: '[immagine]',
+      },
       counts: {
         decks: {
           one: '{count} mazzo',
@@ -114,6 +121,15 @@ export const it: Language = {
         noUsableRows:
           'Nessuna riga utilizzabile trovata. Ogni riga deve avere una domanda e una risposta.',
         unreadable: 'Impossibile leggere il file selezionato.',
+        zipCorrupt: 'Impossibile leggere il file zip. Potrebbe essere danneggiato o in un formato non supportato.',
+        zipEncrypted: 'Questo file zip è protetto da password. Rimuovi la password e riprova.',
+        zipTooLarge: 'Questo file zip, o il suo contenuto, è troppo grande per essere importato.',
+        zipNoDeckFile:
+          'Nessun file del mazzo trovato. Lo zip deve contenere un file del mazzo JSON al livello principale.',
+        zipSeveralDeckFiles: 'Lo zip contiene più di un file JSON. Tieni un solo file del mazzo.',
+        zipUnsafePath: 'Lo zip contiene un file con un percorso non sicuro, quindi non è stato importato.',
+        filesNotSaved:
+          'Non è stato possibile salvare i file del mazzo su questo dispositivo, quindi il mazzo non è stato importato.',
       },
       importAlert: {
         successTitle: 'Mazzo importato',
@@ -128,6 +144,10 @@ export const it: Language = {
         skippedCards: {
           one: '{count} carta incompleta ignorata.',
           other: '{count} carte incomplete ignorate.',
+        },
+        missingFiles: {
+          one: '{count} file usato dalle carte mancava nello zip.',
+          other: '{count} file usati dalle carte mancavano nello zip.',
         },
         failedTitle: 'Importazione non riuscita',
         failedWithDetails: 'Impossibile importare il file: {details}',
@@ -352,6 +372,8 @@ export const it: Language = {
         confirmMessage:
           'Pubblicare "{name}" in modo che chiunque possa scaricarlo? Se hai già condiviso questo mazzo, la copia condivisa viene aggiornata.',
         confirmButton: 'Condividi',
+        confirmWithFilesMessage:
+          'Pubblicare "{name}" e i suoi file in modo che chiunque possa scaricarli? Se hai già condiviso questo mazzo, la copia condivisa viene aggiornata.',
         noCardsMessage: 'Aggiungi almeno una carta prima di condividere questo mazzo.',
         successTitle: 'Mazzo condiviso',
         successMessage: '"{name}" è ora tra i mazzi della community.',
@@ -362,6 +384,14 @@ export const it: Language = {
         server: 'Il servizio della community ha avuto un problema. Riprova più tardi.',
         notOwner: 'Questo mazzo è stato condiviso da un altro dispositivo, quindi non può essere aggiornato da questo.',
         invalid: 'Questo mazzo non può essere condiviso. Controlla che abbia un titolo e carte complete.',
+        tooLarge:
+          'Questo mazzo, con i suoi file, è troppo grande per essere condiviso con la community. Rimuovi o riduci alcuni file e riprova.',
+        kindMismatch:
+          'La copia condivisa di questo mazzo è stata pubblicata con o senza file in modo diverso da ora, quindi non può essere aggiornata da qui.',
+        packageMismatch:
+          "Questo mazzo è cambiato o non è stato possibile verificarne il file, quindi non è stato scaricato. Ricarica l'elenco e riprova.",
+        filesUnreadable:
+          'Non è stato possibile leggere alcuni file di questo mazzo, quindi non è stato condiviso. Riprova.',
       },
     },
     decks: {

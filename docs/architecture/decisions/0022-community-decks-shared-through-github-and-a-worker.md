@@ -112,6 +112,32 @@ the manifest; no permission is added.
   any text.
 - A deck's text is public and permanent in Git history once shared.
 
+## Amendment 1 — 2026-11-28
+
+Recorded ahead of the work it governs, under [ADR-0025](0025-community-deck-packages.md), with the
+owner's approval. The decision stands — the Worker is the only writer, ownership is the hash of a
+secret the file never holds, one shared module defines the wire format, and a download is a copy.
+What changes:
+
+- **A second endpoint, `POST /package`**, publishes a deck with files as
+  `packages/<deck_id>.zip` plus a manifest `packages/<deck_id>.json` (ADR-0025). `POST` to any
+  other path, the root included, is this record's publish, with its request and responses
+  unchanged, so older apps keep working.
+- **Every file the Worker writes carries `format` and `version`.** A `decks/*.json` gains
+  `"format": "easy-flashcards-deck", "version": 2`; *§3*'s file shape is otherwise unchanged.
+  **No community reader requires them**: the listing, the download and the Worker's reading of an
+  existing file tolerate their absence, so files written before this amendment, or edited by hand,
+  still list and download.
+- **One `deck_id` is one kind.** The root endpoint answers `409 kind_mismatch` when
+  `packages/<deck_id>.json` exists, and `/package` does when `decks/<deck_id>.json` does.
+- **Listing (§7) reads `decks/` and `packages/`**, the second through its manifests only; no zip is
+  fetched to build the list, and the cap on listed decks covers both folders together.
+- **§6 applies to packages**: a downloaded package is a new deck through `addDeck`, keeping
+  `communityId` only when the manifest's `author_hash` is this device's.
+- **The Worker gains `fflate`** (bundled from the repository's dependencies) and the
+  `nodejs_compat` compatibility flag, and stays on the Workers Free plan.
+- Nothing persisted in the app changes: no key, no stored shape; `communityId` keeps its meaning.
+
 ## References
 
 - [ADR-0003](0003-single-context-reducer-store.md), [ADR-0004](0004-versioned-defensive-storage.md),
@@ -120,3 +146,5 @@ the manifest; no permission is added.
 - Source: `src/utils/communityDeck.ts`, `src/utils/sha256.ts`, `src/storage/identityStorage.ts`,
   `src/services/communityDecks.ts`, `src/services/identity.ts`, `src/screens/CommunityDecksScreen.tsx`,
   `worker/src/index.ts`
+- [ADR-0025](0025-community-deck-packages.md) — community deck packages, `format` and `version`
+  written and tolerated, `kind_mismatch` (Amendment 1)

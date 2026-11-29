@@ -2,7 +2,7 @@ import type { Category } from '../types';
 import { resolveCategoryReference, sortCategoriesByName } from './categories';
 import type { Translator } from './i18n';
 
-/** The part of a community deck file the grouping reads; `CommunityDeckFile` fits. */
+/** The part of a community item the grouping reads; a deck file, a package manifest and a `CommunityItem` of either kind fit. */
 export type CommunityFileCategory = { category?: string | null };
 
 /** One Category tile's decks. `category` is null for the Other group. */

@@ -17,8 +17,10 @@ Designer.
 ## Project context
 
 This is **Easy Flashcards**, a React Native app in TypeScript, built and tested on Android. No
-account, no network, no backend. Everything it stores is in AsyncStorage, written by one React
-Context reducer; both sides of a card are HTML, parsed and rendered by the app's own code. The
+account, no backend of its own; its only network calls are the community decks' and packages'. A
+zip package's files live in a folder per deck in the app's private files
+directory; everything else it stores is in AsyncStorage, written by one React Context reducer;
+both sides of a card are HTML, parsed and rendered by the app's own code. The
 standards you review against are:
 
 1. `AGENTS.md` — conventions, project layout, state ownership, the storage keys, the definition of

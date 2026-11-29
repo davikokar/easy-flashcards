@@ -1,4 +1,5 @@
-import type { DeckStore } from './publish';
+import { Buffer } from 'node:buffer';
+import type { PackageStore } from './publishPackage';
 
 export type Env = {
   /** A fine-grained token with Contents read and write on the one repository. */
@@ -24,9 +25,10 @@ function fromBase64(encoded: string): string {
   return new TextDecoder().decode(bytes);
 }
 
-export function githubStore(env: Env, fetcher: typeof fetch = fetch): DeckStore {
+export function githubStore(env: Env, fetcher: typeof fetch = fetch): PackageStore {
   const url = (path: string) =>
     `https://api.github.com/repos/${env.GITHUB_REPO}/contents/${path}`;
+  const ref = env.GITHUB_BRANCH ? `?ref=${encodeURIComponent(env.GITHUB_BRANCH)}` : '';
   const headers = {
     Authorization: `Bearer ${env.GITHUB_TOKEN}`,
     Accept: 'application/vnd.github+json',
@@ -34,9 +36,34 @@ export function githubStore(env: Env, fetcher: typeof fetch = fetch): DeckStore 
     'User-Agent': 'easy-flashcards-community-worker',
   };
 
+  async function put(
+    path: string,
+    content: string,
+    sha: string | undefined,
+    message: string,
+  ): Promise<'ok' | 'conflict'> {
+    const response = await fetcher(url(path), {
+      method: 'PUT',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message,
+        content,
+        ...(env.GITHUB_BRANCH ? { branch: env.GITHUB_BRANCH } : {}),
+        ...(sha ? { sha } : {}),
+      }),
+    });
+    // 409 and 422 both mean the file changed since it was read, or appeared meanwhile.
+    if (response.status === 409 || response.status === 422) {
+      return 'conflict';
+    }
+    if (!response.ok) {
+      throw new Error(`GitHub write failed with status ${response.status}`);
+    }
+    return 'ok';
+  }
+
   return {
     async read(path) {
-      const ref = env.GITHUB_BRANCH ? `?ref=${encodeURIComponent(env.GITHUB_BRANCH)}` : '';
       const response = await fetcher(`${url(path)}${ref}`, { headers });
       if (response.status === 404) {
         return null;
@@ -51,25 +78,35 @@ export function githubStore(env: Env, fetcher: typeof fetch = fetch): DeckStore 
       return { sha: data.sha, text: fromBase64(data.content) };
     },
 
-    async write(path, text, sha, message) {
-      const response = await fetcher(url(path), {
-        method: 'PUT',
-        headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message,
-          content: toBase64(text),
-          ...(env.GITHUB_BRANCH ? { branch: env.GITHUB_BRANCH } : {}),
-          ...(sha ? { sha } : {}),
-        }),
+    // The object media type returns the sha of a file of any size and leaves its content empty above
+    // 1 MB; below that the content comes too, so the sha is cut out of the text instead of parsing it.
+    async sha(path) {
+      const response = await fetcher(`${url(path)}${ref}`, {
+        headers: { ...headers, Accept: 'application/vnd.github.object+json' },
       });
-      // 409 and 422 both mean the file changed since it was read, or appeared meanwhile.
-      if (response.status === 409 || response.status === 422) {
-        return 'conflict';
+      if (response.status === 404) {
+        return null;
       }
       if (!response.ok) {
-        throw new Error(`GitHub write failed with status ${response.status}`);
+        throw new Error(`GitHub sha lookup failed with status ${response.status}`);
       }
-      return 'ok';
+      // A base64 `content` holds no quote, so the only `"sha":"` in a file object is its own.
+      const found = /"sha"\s*:\s*"([0-9a-f]{40,64})"/.exec(await response.text());
+      if (found === null) {
+        throw new Error('GitHub returned an unexpected file shape');
+      }
+      return found[1];
+    },
+
+    write(path, text, sha, message) {
+      return put(path, toBase64(text), sha, message);
+    },
+
+    // `Buffer` over the same memory: no copy of the bytes, and base64 runs natively (nodejs_compat).
+    writeBytes(path, bytes, sha, message) {
+      const base64 = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64');
+      return put(path, base64, sha, message);
     },
   };
 }
+

@@ -128,6 +128,22 @@ for the required format and status rules.
 > first `versionCode` bump means Android now rejects an in-place install of an older build, so
 > "nothing blocks a downgrade" no longer holds, though uninstalling first, a shared `versionCode`
 > or adb's `-d` flag still allow one. No decision changes, and nothing persisted changes.
+> ADR-0023, ADR-0024 and ADR-0025 were recorded ahead of their work, together with Amendment 1 to
+> ADR-0001, Amendment 10 to ADR-0003, Amendment 6 to ADR-0004, Amendment 6 to ADR-0011,
+> Amendment 6 to ADR-0016, Amendment 5 to ADR-0017, Amendment 2 to ADR-0019 and Amendment 1 to
+> ADR-0022: a deck can be imported from a zip package holding its JSON and supporting files (SVG,
+> PNG, JPEG, CSS), which are stored per deck under `deck-files/<deckId>/` in the app's private
+> files directory — a persisted location outside AsyncStorage, linked by deck id alone, with no
+> storage key or stored shape changed — and such a deck exports only as a zip (`fflate`). Its card
+> faces on the Study screen are rendered in a sandboxed `react-native-webview`. Packages are
+> shared through a second Worker endpoint under `packages/`, capped at 3 MB to fit the Workers
+> Free plan. ARCHITECTURE.md now describes ADR-0023, ADR-0024 and ADR-0025 (§2, §3, §5, §6, §7
+> and §8); their device-only claims remain unverified, because no device was attached when the
+> work landed. ADR-0024 Amendment 2 and ADR-0025 Amendment 2 record a review of the build: a card
+> of a deck with files arrives with blank faces until its pages report a height, which misses
+> ADR-0024's flip requirement and is release-blocking until a device spike or the persistent
+> WebView; the Study screen reads every file of the deck; deck CSS loses `url(#…)` references; the
+> Worker publishes an uploaded zip byte for byte and can leave a claimable zip without a manifest.
 
 ### Index
 
@@ -155,3 +171,6 @@ for the required format and status rules.
 | [ADR-0020](decisions/0020-ui-text-translated-through-typed-catalogue.md) | UI text is translated through an in-repo typed catalogue, and the language follows the device | Active | 2026-11-05 |
 | [ADR-0021](decisions/0021-settings-screen-language-choice-and-tip-purchase.md) | A Settings screen holds a stored language choice, the app's links, and a one-off tip purchase | Active | 2026-11-06 |
 | [ADR-0022](decisions/0022-community-decks-shared-through-github-and-a-worker.md) | Community decks are shared through a public GitHub repository and a Cloudflare Worker, with no accounts | Active | 2026-11-09 |
+| [ADR-0023](decisions/0023-deck-packages-zip-import-export-and-deck-files.md) | A deck can be imported from a zip package, its supporting files are kept per deck in the app's private files directory, and such a deck is exported back as a zip | Active | 2026-11-28 |
+| [ADR-0024](decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md) | The card faces of a deck with files are rendered in a sandboxed WebView | Active | 2026-11-28 |
+| [ADR-0025](decisions/0025-community-deck-packages.md) | Community deck packages — shared zips under `packages/`, a second Worker endpoint, and a size cap chosen to fit the Workers Free plan | Active | 2026-11-28 |

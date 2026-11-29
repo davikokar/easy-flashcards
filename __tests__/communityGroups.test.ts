@@ -8,6 +8,7 @@ import {
   groupCommunityDecks,
   selectionOfCommunityGroup,
 } from '../src/utils/communityGroups';
+import { mergeCommunityItems } from '../src/utils/communityPackage';
 
 function custom(id: string, name: string): Category {
   return { id, name, color: '#ed6e6e', icon: 'history', createdAt: 1 };
@@ -165,6 +166,55 @@ describe('groupCommunityDecks', () => {
     groupCommunityDecks(files, [], englishT);
 
     expect(files.map(f => f.deck_id)).toEqual(['d2', 'd1']);
+  });
+});
+
+describe('groupCommunityDecks with decks and packages', () => {
+  function manifestItem(id: string, category: string | null) {
+    return {
+      manifest: {
+        deck_id: id,
+        author_hash: 'a'.repeat(64),
+        title: id,
+        description: '',
+        category,
+        card_count: 271,
+        size: 1000,
+      },
+      zipUrl: `https://raw/${id}.zip`,
+    };
+  }
+
+  it('groups both kinds under one category and keeps each item\'s kind', () => {
+    const d1 = '11111111-1111-4111-8111-111111111111';
+    const d2 = '22222222-2222-4222-8222-222222222222';
+    const d3 = '33333333-3333-4333-8333-333333333333';
+    const items = mergeCommunityItems(
+      [file(d1, 'default_geography'), file(d3, null)],
+      [manifestItem(d2, 'default_geography')],
+    );
+
+    const groups = groupCommunityDecks(items, [], englishT);
+
+    expect(groups.map(group => group.category?.id ?? null)).toEqual(['default_geography', null]);
+    expect(groups[0].files.map(item => [item.deck_id, item.kind])).toEqual([
+      [d1, 'json'],
+      [d2, 'package'],
+    ]);
+    expect(groups[1].files.map(item => item.kind)).toEqual(['json']);
+  });
+
+  it('groups a manifest by a custom category name like a deck file', () => {
+    const customs = [custom('category_a', 'Chess')];
+    const id = '44444444-4444-4444-8444-444444444444';
+
+    const groups = groupCommunityDecks(
+      mergeCommunityItems([], [manifestItem(id, ' cHESS ')]),
+      customs,
+      englishT,
+    );
+
+    expect(groups.map(group => group.category?.id)).toEqual(['category_a']);
   });
 });
 

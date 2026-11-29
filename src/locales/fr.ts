@@ -32,6 +32,13 @@ export const fr: Language = {
         expandA11yLabel: 'Afficher le titre en entier',
         collapseA11yLabel: 'Réduire le titre',
       },
+      fileSize: {
+        kilobytes: '{size} ko',
+        megabytes: '{size} Mo',
+      },
+      richText: {
+        imagePlaceholder: '[image]',
+      },
       counts: {
         decks: {
           one: '{count} paquet',
@@ -116,6 +123,18 @@ export const fr: Language = {
         noUsableRows:
           'Aucune ligne exploitable trouvée. Chaque ligne doit avoir une question et une réponse.',
         unreadable: 'Impossible de lire le fichier sélectionné.',
+        zipCorrupt:
+          'Impossible de lire le fichier zip. Il est peut-être endommagé ou dans un format non pris en charge.',
+        zipEncrypted: 'Ce fichier zip est protégé par un mot de passe. Supprimez le mot de passe et réessayez.',
+        zipTooLarge: 'Ce fichier zip, ou son contenu, est trop volumineux pour être importé.',
+        zipNoDeckFile:
+          'Aucun fichier de paquet trouvé. Le zip doit contenir un fichier de paquet JSON à sa racine.',
+        zipSeveralDeckFiles:
+          "Le zip contient plusieurs fichiers JSON. Ne gardez qu'un seul fichier de paquet.",
+        zipUnsafePath:
+          "Le zip contient un fichier dont le chemin n'est pas sûr, il n'a donc pas été importé.",
+        filesNotSaved:
+          "Les fichiers du paquet n'ont pas pu être enregistrés sur cet appareil, le paquet n'a donc pas été importé.",
       },
       importAlert: {
         successTitle: 'Paquet importé',
@@ -130,6 +149,10 @@ export const fr: Language = {
         skippedCards: {
           one: '{count} carte incomplète ignorée.',
           other: '{count} cartes incomplètes ignorées.',
+        },
+        missingFiles: {
+          one: '{count} fichier utilisé par les cartes était absent du zip.',
+          other: '{count} fichiers utilisés par les cartes étaient absents du zip.',
         },
         failedTitle: "Échec de l'importation",
         failedWithDetails:
@@ -357,6 +380,8 @@ export const fr: Language = {
         confirmMessage:
           'Publier "{name}" pour que tout le monde puisse le télécharger ? Si vous avez déjà partagé ce paquet, la copie partagée est mise à jour.',
         confirmButton: 'Partager',
+        confirmWithFilesMessage:
+          'Publier "{name}" et ses fichiers pour que tout le monde puisse les télécharger\u00a0? Si vous avez déjà partagé ce paquet, la copie partagée est mise à jour.',
         noCardsMessage: 'Ajoutez au moins une carte avant de partager ce paquet.',
         successTitle: 'Paquet partagé',
         successMessage: '"{name}" fait maintenant partie des paquets de la communauté.',
@@ -367,6 +392,14 @@ export const fr: Language = {
         server: 'Le service de la communauté a rencontré un problème. Réessayez plus tard.',
         notOwner: "Ce paquet a été partagé depuis un autre appareil, il ne peut donc pas être mis à jour depuis celui-ci.",
         invalid: 'Ce paquet ne peut pas être partagé. Vérifiez qu\'il a un titre et des cartes complètes.',
+        tooLarge:
+          'Ce paquet, avec ses fichiers, est trop volumineux pour être partagé avec la communauté. Supprimez ou réduisez certains fichiers et réessayez.',
+        kindMismatch:
+          "La copie partagée de ce paquet a été publiée avec ou sans fichiers, différemment de l'état actuel du paquet, elle ne peut donc pas être mise à jour d'ici.",
+        packageMismatch:
+          "Ce paquet a changé ou son fichier n'a pas pu être vérifié, il n'a donc pas été téléchargé. Rechargez la liste et réessayez.",
+        filesUnreadable:
+          "Certains fichiers de ce paquet n'ont pas pu être lus, il n'a donc pas été partagé. Réessayez.",
       },
     },
     decks: {

@@ -29,6 +29,13 @@ const messages: Catalogue = {
       expandA11yLabel: 'Hiện đầy đủ tiêu đề',
       collapseA11yLabel: 'Thu gọn tiêu đề',
     },
+    fileSize: {
+      kilobytes: '{size} KB',
+      megabytes: '{size} MB',
+    },
+    richText: {
+      imagePlaceholder: '[hình ảnh]',
+    },
     counts: {
       decks: {
         other: '{count} bộ thẻ',
@@ -106,6 +113,13 @@ const messages: Catalogue = {
         'Không tìm thấy dòng tiêu đề. Dòng đầu tiên không trống và không phải chú thích "#" phải có cột "question" và cột "answer", phân tách bằng dấu phẩy, dấu chấm phẩy, tab hoặc một ký hiệu khác.',
       noUsableRows: 'Không tìm thấy dòng dùng được. Mỗi dòng cần có câu hỏi và câu trả lời.',
       unreadable: 'Không đọc được tệp đã chọn.',
+      zipCorrupt: 'Không đọc được tệp zip. Tệp có thể bị hỏng hoặc dùng định dạng không được hỗ trợ.',
+      zipEncrypted: 'Tệp zip này được bảo vệ bằng mật khẩu. Hãy xóa mật khẩu rồi thử lại.',
+      zipTooLarge: 'Tệp zip này, hoặc nội dung bên trong, quá lớn để nhập.',
+      zipNoDeckFile: 'Không tìm thấy tệp bộ thẻ. Tệp zip phải chứa một tệp bộ thẻ JSON ở cấp cao nhất.',
+      zipSeveralDeckFiles: 'Tệp zip chứa nhiều hơn một tệp JSON. Hãy chỉ giữ một tệp bộ thẻ.',
+      zipUnsafePath: 'Tệp zip chứa một tệp có đường dẫn không an toàn nên chưa được nhập.',
+      filesNotSaved: 'Không thể lưu các tệp của bộ thẻ trên thiết bị này nên bộ thẻ chưa được nhập.',
     },
     importAlert: {
       successTitle: 'Đã nhập bộ thẻ',
@@ -117,6 +131,9 @@ const messages: Catalogue = {
       },
       skippedCards: {
         other: 'Đã bỏ qua {count} thẻ chưa đầy đủ.',
+      },
+      missingFiles: {
+        other: 'Có {count} tệp mà các thẻ sử dụng bị thiếu trong tệp zip.',
       },
       failedTitle: 'Nhập thất bại',
       failedWithDetails: 'Không thể nhập tệp: {details}',
@@ -340,6 +357,8 @@ const messages: Catalogue = {
       confirmMessage:
         'Công khai "{name}" để mọi người có thể tải xuống? Nếu bạn đã chia sẻ bộ thẻ này trước đó, bản sao đã chia sẻ sẽ được cập nhật.',
       confirmButton: 'Chia sẻ',
+      confirmWithFilesMessage:
+        'Công khai "{name}" cùng các tệp của bộ thẻ để mọi người có thể tải xuống? Nếu bạn đã chia sẻ bộ thẻ này trước đó, bản sao đã chia sẻ sẽ được cập nhật.',
       noCardsMessage: 'Hãy thêm ít nhất một thẻ trước khi chia sẻ bộ thẻ này.',
       successTitle: 'Đã chia sẻ bộ thẻ',
       successMessage: '"{name}" hiện đã có trong các bộ thẻ của cộng đồng.',
@@ -350,6 +369,14 @@ const messages: Catalogue = {
       server: 'Dịch vụ của cộng đồng gặp sự cố. Hãy thử lại sau.',
       notOwner: 'Bộ thẻ này được chia sẻ từ thiết bị khác nên không thể cập nhật từ thiết bị này.',
       invalid: 'Không thể chia sẻ bộ thẻ này. Hãy kiểm tra bộ thẻ có tiêu đề và các thẻ đầy đủ.',
+      tooLarge:
+        'Bộ thẻ này cùng các tệp quá lớn để chia sẻ với cộng đồng. Hãy xóa hoặc thu nhỏ bớt tệp rồi thử lại.',
+      kindMismatch:
+        'Bản sao đã chia sẻ của bộ thẻ này được công khai có hoặc không có tệp khác với hiện tại nên không thể cập nhật từ đây.',
+      packageMismatch:
+        'Bộ thẻ này đã thay đổi hoặc không thể kiểm tra tệp của nó nên chưa được tải xuống. Hãy tải lại danh sách rồi thử lại.',
+      filesUnreadable:
+        'Không thể đọc một số tệp của bộ thẻ này nên chưa được chia sẻ. Hãy thử lại.',
     },
   },
   decks: {

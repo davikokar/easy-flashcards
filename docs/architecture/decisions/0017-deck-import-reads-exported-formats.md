@@ -368,6 +368,35 @@ What does not move: every file key, every `# key:` line, the `format` value, the
 translated text. Import behaves identically in every language. Tests assert `code`, not the
 message. Nothing persisted changes: no storage key, no stored shape, no store action.
 
+## Amendment 5 — 2026-11-28
+
+Recorded ahead of the work it governs, under
+[ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md), with the owner's approval. The
+decision stands — import reads exactly the formats ADR-0016 and ADR-0019 define, CSV and JSON by
+every rule above — and gains a third input, the deck package.
+
+- **A zip is recognised before any text is read**, by its first four bytes (`50 4B 03 04`, or
+  `50 4B 05 06`), and goes through ADR-0023's archive rules. Every other file goes on to
+  `detectDeckFormat` unchanged. Amendment 1's rule — content, not file name or MIME type, decides —
+  applies to the zip check too. The picker's MIME list gains `application/zip` and
+  `application/x-zip-compressed`; `*/*` stays.
+- **The deck file inside a zip is read by `parseDeckJson`, unchanged and strict**: `format` and
+  `version` are required, as for a JSON picked on its own. `deck_id` and `author_hash` are unknown
+  keys and ignored. The deck is named after its title, else after the zip's file name, and
+  `sourceFileName` is the zip's name.
+- **`DeckImportError` gains codes** (Amendment 4's mechanism): `zipCorrupt`, `zipEncrypted`,
+  `zipTooLarge`, `zipNoDeckFile`, `zipSeveralDeckFiles`, `zipUnsafePath` and `filesNotSaved`, each
+  with a catalogue message. A deck file inside a zip that fails `parseDeckJson` keeps that parser's
+  codes.
+- **A package whose cards reference missing files still imports**; the success alert adds a
+  whole-sentence plural for how many distinct referenced files were missing (ADR-0023).
+- **The import is still one `addDeck` dispatch**; the files are staged before it and committed
+  after it, and a failed commit deletes the deck again (ADR-0023, ADR-0003 Amendment 10).
+- A **Download** from the Community decks screen of a shared package goes through this same
+  pipeline ([ADR-0025](0025-community-deck-packages.md)).
+- Nothing in AsyncStorage changes: no key, no stored shape, no store action. The deck's files are
+  persisted outside it, as ADR-0023 and ADR-0004 Amendment 6 record.
+
 ## References
 
 - [ADR-0016](0016-deck-export-file-formats.md) — the formats read here; amended by this record
@@ -386,6 +415,10 @@ message. Nothing persisted changes: no storage key, no stored shape, no store ac
 - [ADR-0001](0001-own-the-html-renderer.md) — card text is HTML
 - [ADR-0012](0012-custom-categories-third-storage-key.md) — built-in and custom category ids
 - [ADR-0015](0015-answers-carry-a-timestamp-under-v2-keys.md) — counters equal the answer log
+- [ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md) — the deck package, a third
+  input recognised by its bytes (Amendment 5)
+- [ADR-0025](0025-community-deck-packages.md) — a downloaded package goes through the same
+  pipeline (Amendment 5)
 - [`src/utils/csv.ts`](../../../src/utils/csv.ts) — the CSV parser, widened by this record
 - [`src/utils/deckImport.ts`](../../../src/utils/deckImport.ts) — created by the work:
   `DeckImportError`, `ParsedCard`, `parseDeckJson`; `detectDeckFormat` (Amendment 1)

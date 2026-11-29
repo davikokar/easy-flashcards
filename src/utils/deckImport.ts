@@ -1,5 +1,6 @@
 import { isDefaultCategoryId } from './categories';
 import { DECK_FILE_FORMAT, DECK_FILE_VERSION } from './deckExport';
+import { hasZipSignature } from './zipArchive';
 
 export type DeckImportFormat = 'csv' | 'json';
 
@@ -22,7 +23,14 @@ export type DeckImportErrorCode =
   | 'noCards'
   | 'noHeader'
   | 'noUsableRows'
-  | 'unreadable';
+  | 'unreadable'
+  | 'zipCorrupt'
+  | 'zipEncrypted'
+  | 'zipTooLarge'
+  | 'zipNoDeckFile'
+  | 'zipSeveralDeckFiles'
+  | 'zipUnsafePath'
+  | 'filesNotSaved';
 
 /** `message` is English, for diagnostics; the user is shown a catalogue message chosen by `code`. */
 export class DeckImportError extends Error {
@@ -47,6 +55,14 @@ const NO_CARDS_MESSAGE = 'No usable cards found. Every card needs a question and
 
 export function stripBom(input: string): string {
   return input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
+}
+
+/** How many leading bytes of a picked file `isDeckPackage` needs. */
+export const PACKAGE_SIGNATURE_BYTES = 4;
+
+/** True when the file starts a zip. Decided from the bytes alone, before any text is read (ADR-0017 Amendment 5). */
+export function isDeckPackage(leadingBytes: Uint8Array): boolean {
+  return hasZipSignature(leadingBytes.subarray(0, PACKAGE_SIGNATURE_BYTES));
 }
 
 /** Chooses the parser from the content alone: file name and MIME type are unreliable on `content://` URIs. */

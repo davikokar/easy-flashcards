@@ -31,9 +31,11 @@ import {
   validateCustomSeparator,
 } from '../utils/deckExport';
 import { filterByTitle } from '../utils/search';
-import { DeckImportError } from '../utils/deckImport';
+import { importFailureMessage, importSuccessMessage } from '../utils/importMessages';
 import { shuffle } from '../utils/shuffle';
-import { ExportCancelledError, exportDeck } from '../services/exportDeck';
+import { ExportCancelledError, exportDeck, exportDeckPackage } from '../services/exportDeck';
+import { addDeckWithFiles } from '../services/addDeckWithFiles';
+import { hasDeckFiles } from '../services/deckFiles';
 import { ImportCancelledError, pickAndParseDeck } from '../services/importDeck';
 import { CommunityError } from '../services/communityDecks';
 import { shareDeckToCommunity } from '../services/shareDeck';
@@ -45,6 +47,9 @@ type Props = CompositeScreenProps<
 >;
 
 const START_DEBOUNCE_MS = 1000;
+
+// A deck with files exports only as a zip (ADR-0023); every other deck as CSV or JSON.
+type ExportRequest = DeckExportOptions | { format: 'zip' };
 
 export default function DecksScreen({ navigation }: Props) {
   const { decks, sessions, categories, error, addDeck, deleteDeck, setDeckCommunityId, startSession } =
@@ -109,40 +114,36 @@ export default function DecksScreen({ navigation }: Props) {
     setIsImporting(true);
     try {
       const imported = await pickAndParseDeck();
-      const deck = addDeck({
-        name: imported.deckName ?? t('importExport.defaultDeckName'),
-        description: imported.description,
-        categoryId: imported.categoryRef,
-        sourceFileName: imported.fileName,
-        cards: imported.cards,
-      });
-      const skipped = imported.skipped;
-      const skippedMessage =
-        imported.format === 'csv'
-          ? t('importExport.importAlert.skippedRows', { count: skipped })
-          : t('importExport.importAlert.skippedCards', { count: skipped });
+      const deck = await addDeckWithFiles(
+        {
+          name: imported.deckName ?? t('importExport.defaultDeckName'),
+          description: imported.description,
+          categoryId: imported.categoryRef,
+          sourceFileName: imported.fileName,
+          cards: imported.cards,
+        },
+        imported.package?.staged ?? null,
+        { addDeck, deleteDeck },
+      );
       Alert.alert(
         t('importExport.importAlert.successTitle'),
-        t('importExport.importAlert.successMessage', {
+        importSuccessMessage(t, {
           name: deck.name,
-          count: deck.cards.length,
-        }) + (skipped > 0 ? `\n${skippedMessage}` : ''),
+          cardCount: deck.cards.length,
+          skipped: imported.skipped,
+          skippedUnit: imported.format === 'csv' ? 'rows' : 'cards',
+          missingFiles: imported.package?.missingFileCount ?? 0,
+        }),
       );
     } catch (importError) {
       if (importError instanceof ImportCancelledError) {
         return;
       }
-      let message = t('importExport.importAlert.failedUnknown');
-      if (importError instanceof DeckImportError) {
-        message = t(`importExport.importErrors.${importError.code}`);
-      } else if (importError instanceof Error) {
-        message = t('importExport.importAlert.failedWithDetails', { details: importError.message });
-      }
-      Alert.alert(t('importExport.importAlert.failedTitle'), message);
+      Alert.alert(t('importExport.importAlert.failedTitle'), importFailureMessage(t, importError));
     } finally {
       setIsImporting(false);
     }
-  }, [addDeck, t]);
+  }, [addDeck, deleteDeck, t]);
 
   const startShare = useCallback(
     async (deck: Deck) => {
@@ -172,7 +173,7 @@ export default function DecksScreen({ navigation }: Props) {
   );
 
   const confirmShare = useCallback(
-    (deck: Deck) => {
+    async (deck: Deck) => {
       if (deck.cards.length === 0) {
         Alert.alert(
           t('community.shareAlert.confirmTitle'),
@@ -180,9 +181,12 @@ export default function DecksScreen({ navigation }: Props) {
         );
         return;
       }
+      const withFiles = await hasDeckFiles(deck.id).catch(() => false);
       Alert.alert(
         t('community.shareAlert.confirmTitle'),
-        t('community.shareAlert.confirmMessage', { name: deck.name }),
+        t(withFiles ? 'community.shareAlert.confirmWithFilesMessage' : 'community.shareAlert.confirmMessage', {
+          name: deck.name,
+        }),
         [
           { text: t('common.actions.cancel'), style: 'cancel' },
           { text: t('community.shareAlert.confirmButton'), onPress: () => startShare(deck) },
@@ -294,13 +298,13 @@ export default function DecksScreen({ navigation }: Props) {
   }, [customSeparator]);
 
   const startExport = useCallback(
-    async (options: DeckExportOptions) => {
+    async (request: ExportRequest, deckId: string | null = exportDeckId) => {
       // The ref, not the state, is the guard: state is stale until the next render.
       if (exportInFlight.current) {
         return;
       }
       // Read again by id: the deck may have been deleted since its menu opened.
-      const deck = decks.find(candidate => candidate.id === exportDeckId);
+      const deck = decks.find(candidate => candidate.id === deckId);
       if (!deck) {
         setCustomVisible(false);
         Alert.alert(t('importExport.exportAlert.failedTitle'), t('importExport.exportAlert.deckGone'));
@@ -309,7 +313,11 @@ export default function DecksScreen({ navigation }: Props) {
       exportInFlight.current = true;
       setIsExportingDeck(true);
       try {
-        const name = await exportDeck(deck, findCategory(deck.categoryId, categories), options);
+        const category = findCategory(deck.categoryId, categories);
+        const name =
+          request.format === 'zip'
+            ? await exportDeckPackage(deck, category)
+            : await exportDeck(deck, category, request);
         setCustomVisible(false);
         Alert.alert(
           t('importExport.exportAlert.successTitle'),
@@ -335,6 +343,18 @@ export default function DecksScreen({ navigation }: Props) {
     [decks, categories, exportDeckId, t],
   );
 
+  // Asked of the file system each time: whether a deck has files is never stored.
+  const openExport = useCallback(
+    async (deck: Deck) => {
+      setExportDeckId(deck.id);
+      if (await hasDeckFiles(deck.id)) {
+        startExport({ format: 'zip' }, deck.id);
+      } else {
+        setExportMenu('format');
+      }
+    },
+    [startExport],
+  );
   const exportFormatItems = useMemo(
     () => [
       { label: EXPORT_FORMAT_NAMES.json, icon: 'file' as const, onPress: () => startExport({ format: 'json' }) },
@@ -439,10 +459,7 @@ export default function DecksScreen({ navigation }: Props) {
                 {
                   label: t('decks.deckOptionsMenu.exportItem'),
                   icon: 'export',
-                  onPress: () => {
-                    setExportDeckId(item.id);
-                    setExportMenu('format');
-                  },
+                  onPress: () => openExport(item),
                 },
                 {
                   label: t('decks.deckOptionsMenu.shareItem'),
