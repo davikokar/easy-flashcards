@@ -30,6 +30,10 @@ The suite is **unit tests, and nothing renders**. It covers:
 - the storage loaders, one test file per module in `src/storage/`, with
   `@react-native-async-storage/async-storage` replaced by a `jest.mock` in each test file. That is
   the only mock in the suite;
+- the Worker's publish logic, `worker/src/publish.ts` and `worker/src/publishPackage.ts`, in
+  `__tests__/communityWorker.test.ts` and `__tests__/communityPackageWorker.test.ts`, over an
+  in-memory store the test builds — not the request handling in `worker/src/index.ts` or the
+  GitHub store in `worker/src/github.ts`;
 - the category drawables in `src/assets/category-icons/`, read as text by
   `__tests__/categories.test.ts`: their file names must be exactly `CATEGORY_ICONS`, and none may
   contain `android:tint`. That checks the files against the key list, not that they render — a
@@ -39,7 +43,13 @@ There are no component tests and no end-to-end tests. Specifically:
 
 - `react-test-renderer` is a dev dependency and **nothing imports it**.
 - There is no `@testing-library/react-native` and no `jest-native`.
-- Nothing mocks the document picker or the filesystem, so `src/services/` is untested.
+- Nothing mocks the document picker or the filesystem, so `src/services/` is untested — among
+  them `deckFiles.ts`, `communityPackages.ts`, `importDeck.ts` and `exportDeck.ts`, which read,
+  write and move a deck's files and zips.
+- `react-native-webview` is native and nothing in the suite loads it, so `WebCardFace` and the
+  Study screen's wiring of it are untested, and so is `CARD_PAGE_SCRIPT` in
+  `src/utils/cardDocument.ts`: the page script runs only inside the WebView.
+  `cardDocument.test.ts` checks the page that is built, not what the script does in it.
 
 So a screen, a component, a service, or the wiring in `DecksContext.tsx` — the provider's effects
 and the functions it exposes — can break with the whole suite green. When your change is in one of
@@ -80,6 +90,10 @@ make a brief easier.
   Amendment 4); a test may still assert it, but the code is the contract.
 - A round trip is built literally too: `csv.test.ts` and `deckImport.test.ts` serialise a deck
   built in the test with `deckExport.ts` and parse the result, rather than reading an exported file.
+- **A zip is built in memory too**, with `writeZip` from `src/utils/zipArchive.ts`, from files
+  whose bytes the test writes literally — as `zipArchive.test.ts`, `deckPackage.test.ts`,
+  `communityPackage.test.ts` and `communityPackageWorker.test.ts` do. No test reads a zip, an
+  image or a stylesheet from disk; the shipped-file checks above are the only disk reads.
 - Test the tolerance that is deliberate. `parseHtml` absorbing an unclosed tag and
   `fileUriToPath` leaving a stray `%` alone are both decisions, and a test is what stops the next
   person "fixing" them.
@@ -107,8 +121,9 @@ make a brief easier.
 
 ## Which modules a test may import
 
-`src/utils/`, `src/locales/`, `src/types.ts`, `src/theme.ts`, `src/state/reducer.ts`, and the
-modules in `src/storage/` with AsyncStorage mocked. Nothing else loads cleanly: `src/i18n/`,
+`src/utils/`, `src/locales/`, `src/types.ts`, `src/theme.ts`, `src/state/reducer.ts`, the
+modules in `src/storage/` with AsyncStorage mocked, and `worker/src/publish.ts` and
+`worker/src/publishPackage.ts`. Nothing else loads cleanly: `src/i18n/`,
 `src/services/` (including `deviceLocale.ts`), `src/state/DecksContext.tsx`, screens and
 components import `react-native` or a native module. `useT()` and the device-language reading are
 therefore untested.

@@ -5,12 +5,20 @@ Guidance for AI agents working in this repository.
 ## Project
 
 **Easy Flashcards** is a React Native flashcards app, built and tested on Android. The user
-imports a deck from a local CSV or JSON file, studies it card by card, and the app records how well each
+imports a deck from a local CSV or JSON file, or from a zip package holding a deck JSON with its
+images and CSS, studies it card by card, and the app records how well each
 card is known. It has no account and no backend of its own: everything the app stores lives
-in AsyncStorage on the device, one key per module (see *Storage keys*). Its only network calls are
-the community decks' ([ADR-0022](docs/architecture/decisions/0022-community-decks-shared-through-github-and-a-worker.md)).
+in AsyncStorage on the device, one key per module (see *Storage keys*), except a package's files,
+which live in a folder per deck in the app's private files directory
+([ADR-0023](docs/architecture/decisions/0023-deck-packages-zip-import-export-and-deck-files.md)).
+Its only network calls are the community decks' and packages'
+([ADR-0022](docs/architecture/decisions/0022-community-decks-shared-through-github-and-a-worker.md),
+[ADR-0025](docs/architecture/decisions/0025-community-deck-packages.md)).
 Both sides of a card carry a small subset of HTML, which
-the app parses and renders itself. Prefer clear, conventional code over clever abstractions, and
+the app parses and renders itself, except on the Study screen for a deck with files, whose faces
+render in a sandboxed WebView
+([ADR-0024](docs/architecture/decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md)).
+Prefer clear, conventional code over clever abstractions, and
 explain non-obvious decisions in short commit messages.
 
 ## Tech stack
@@ -42,7 +50,8 @@ explain non-obvious decisions in short commit messages.
   [src/state/reducer.ts](src/state/reducer.ts). No Redux, no Zustand, no MobX
   ([ADR-0003](docs/architecture/decisions/0003-single-context-reducer-store.md)).
 - **Persistence:** AsyncStorage, one key per module in `src/storage/`, every key written whole on
-  every state change. See *Storage keys* below.
+  every state change. See *Storage keys* below. A deck package's files are the one thing stored
+  elsewhere, as plain files on disk (ADR-0023).
 - **Dependency injection:** none. Modules import each other directly, and pure logic is kept in
   Android-free files so it can be tested without mocking anything.
 - **CSV and JSON files:** PapaParse, wrapped by [src/utils/csv.ts](src/utils/csv.ts) to read CSV
@@ -51,11 +60,24 @@ explain non-obvious decisions in short commit messages.
   with the built-in `JSON` object; there is no JSON library
   ([ADR-0016](docs/architecture/decisions/0016-deck-export-file-formats.md),
   [ADR-0017](docs/architecture/decisions/0017-deck-import-reads-exported-formats.md)). Both files
-  are format version 2, whose `DECK_FILE_FORMAT` and `DECK_FILE_VERSION` live once in
+  are format version 2, whose `DECK_FILE_FORMAT` and `DECK_FILE_VERSION` live in
   `deckExport.ts` ([ADR-0019](docs/architecture/decisions/0019-deck-file-format-version-2.md)),
-  and carry the same metadata — title, description and category reference — which both importers
+  with a second copy in `src/utils/communityDeck.ts`, which the Worker bundles without PapaParse,
+  held equal by a test ([ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) §3,
+  [ADR-0025](docs/architecture/decisions/0025-community-deck-packages.md)), and carry the same
+  metadata — title, description and category reference — which both importers
   read back; in CSV it is the `# title:`, `# description:` and `# category:` comment lines
   (ADR-0019 Amendment 1).
+- **Zip packages:** `fflate` (pure JavaScript) inflates and writes archives, and is imported only by
+  [src/utils/zipArchive.ts](src/utils/zipArchive.ts), which reads the central directory itself;
+  the archive rules and limits are [src/utils/deckPackage.ts](src/utils/deckPackage.ts) for import
+  and export, and [src/utils/communityPackage.ts](src/utils/communityPackage.ts) for shared
+  packages, a second copy of the same rules that the Worker bundles too
+  ([ADR-0023](docs/architecture/decisions/0023-deck-packages-zip-import-export-and-deck-files.md)
+  Amendment 1). A deck's files are read and written only by
+  [src/services/deckFiles.ts](src/services/deckFiles.ts), the one module that builds a
+  `deck-files` path; the pure path rules are [src/utils/deckFilesPaths.ts](src/utils/deckFilesPaths.ts).
+  A deck with files exports only as a zip.
 - **File access:** `@react-native-documents/picker` to choose and save files, and
   `@dr.pogodin/react-native-fs` to read the picked `content://` URI. See *Dependency traps* below.
 - **In-app purchase:** `react-native-iap` and its peer `react-native-nitro-modules`, both native,
@@ -74,9 +96,22 @@ explain non-obvious decisions in short commit messages.
   through the app-only [src/utils/communityGroups.ts](src/utils/communityGroups.ts); the grouping
   is derived, never stored, and changes nothing on the wire or in the Worker
   ([ADR-0014](docs/architecture/decisions/0014-deck-belongs-to-one-category.md) Amendment 9).
+  A deck with files is shared as a zip package through the Worker's `POST /package` and stored as
+  `packages/<deck_id>.zip` beside a small manifest; the list reads manifests only, and a zip is
+  fetched when the user taps Download. The shared caps, the check order and what the owner must
+  deploy are [ADR-0025](docs/architecture/decisions/0025-community-deck-packages.md) and its
+  Amendment 1.
 - **HTML:** parsed and rendered in-repo — [src/utils/html.ts](src/utils/html.ts) and
   [src/components/RichText.tsx](src/components/RichText.tsx)
-  ([ADR-0001](docs/architecture/decisions/0001-own-the-html-renderer.md)).
+  ([ADR-0001](docs/architecture/decisions/0001-own-the-html-renderer.md)) — everywhere except the
+  Study screen's card faces of a deck with files.
+- **WebView:** `react-native-webview` (native) renders those faces, imported only by
+  [src/components/WebCardFace.tsx](src/components/WebCardFace.tsx). The page — its Content
+  Security Policy, the deck's CSS, images as `data:` URIs and the card HTML passed as data — is
+  built by the pure [src/utils/cardDocument.ts](src/utils/cardDocument.ts), and the face's
+  decisions by [src/utils/cardFaceView.ts](src/utils/cardFaceView.ts). Never import it from
+  `src/utils/` or anywhere else, never give it a URL, and never use it outside those faces
+  ([ADR-0024](docs/architecture/decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md)).
 - **UI text: an in-repo typed catalogue
   ([ADR-0020](docs/architecture/decisions/0020-ui-text-translated-through-typed-catalogue.md)).**
   Every user-facing text the app has today lives in `src/locales/` (English, the source of the
@@ -90,9 +125,10 @@ explain non-obvious decisions in short commit messages.
   [android/build.gradle](android/build.gradle); app config in
   [android/app/build.gradle](android/app/build.gradle).
 - **Tests:** Jest with `@react-native/jest-preset`, under [__tests__/](__tests__/): pure logic in
-  `src/utils/`, the catalogue in `src/locales/`, the reducer, and the storage loaders with
-  AsyncStorage mocked. Nothing renders, and there are no component or end-to-end tests — see
-  *Known gaps*.
+  `src/utils/`, the catalogue in `src/locales/`, the reducer, the storage loaders with
+  AsyncStorage mocked, and the Worker's publish logic (`worker/src/publish.ts`,
+  `worker/src/publishPackage.ts`) over an in-memory store. Nothing renders, and there are no
+  component or end-to-end tests — see *Known gaps*.
 
 ## Project layout
 
@@ -329,7 +365,19 @@ the owning document instead, so that adding an ADR or a screen does not touch an
   deck through `addDeck`, and carries a `communityId` only when the file's `author_hash` is the
   hash of this device's `author_uuid`
   ([ADR-0022](docs/architecture/decisions/0022-community-decks-shared-through-github-and-a-worker.md)).
-  Never write `author_uuid` into a file, a log or a repository.
+  Never write `author_uuid` into a file, a log or a repository. For a package, both the manifest's
+  and the deck file's `author_hash` must match, and `setDeckCommunityId` is dispatched only once
+  the device's own check of the package passes
+  ([ADR-0025](docs/architecture/decisions/0025-community-deck-packages.md) Amendment 1).
+- **A deck's files are linked by its id, never by a field.** `Deck` has no marker and the decks key
+  keeps its shape; whether a deck has files is asked of the file system when it matters. A zip
+  import and a package download both stage the files, add the deck with one `addDeck`, then commit
+  the folder, deleting the deck again if the commit fails — applied in one place,
+  [src/services/addDeckWithFiles.ts](src/services/addDeckWithFiles.ts). The context's `deleteDeck`
+  removes the folder after its dispatch, best effort; the reducer never touches files, and
+  *Reset statistics*, `updateDeck` and every session action leave them alone
+  ([ADR-0023](docs/architecture/decisions/0023-deck-packages-zip-import-export-and-deck-files.md),
+  [ADR-0003](docs/architecture/decisions/0003-single-context-reducer-store.md) Amendment 10).
 - **A deck refers to at most one category; a session refers to none.** `Deck.categoryId` is a
   default or custom id, or `null`. A deck file, CSV or JSON, names its category by one string,
   `categoryReference` in [src/utils/categories.ts](src/utils/categories.ts): a built-in's id,
@@ -364,6 +412,14 @@ writing, and normalising it.
 | `@easy-flashcards/categories/v1` | every custom `Category`; never the built-in ones ([ADR-0012](docs/architecture/decisions/0012-custom-categories-third-storage-key.md)) | [src/storage/categoriesStorage.ts](src/storage/categoriesStorage.ts) |
 | `@easy-flashcards/settings/v1` | the language the user chose, `{ language: string \| null }` — a registered language code, or `null` for the device's ([ADR-0021](docs/architecture/decisions/0021-settings-screen-language-choice-and-tip-purchase.md)); loaded and saved by `I18nProvider`, not by `DecksContext` | [src/storage/settingsStorage.ts](src/storage/settingsStorage.ts) |
 | `@easy-flashcards/identity/v1` | the secret that proves this device published a community deck, `{ authorUuid: string }` ([ADR-0022](docs/architecture/decisions/0022-community-decks-shared-through-github-and-a-worker.md)); created on the first share by `src/services/identity.ts`, loaded by no provider, never published — losing it loses the right to update what was shared | [src/storage/identityStorage.ts](src/storage/identityStorage.ts) |
+
+- **A deck's files are not a key.** Zip packages added no key and changed no stored shape. Their
+  files live in `<DocumentDirectoryPath>/deck-files/<deckId>/`, owned by
+  [src/services/deckFiles.ts](src/services/deckFiles.ts), not by `src/storage/`. At launch, only
+  after every key has loaded successfully, a sweep removes staging folders and any folder whose
+  name is not a loaded deck's id; after a failed load nothing is swept
+  ([ADR-0023](docs/architecture/decisions/0023-deck-packages-zip-import-export-and-deck-files.md),
+  [ADR-0004](docs/architecture/decisions/0004-versioned-defensive-storage.md) Amendment 6).
 
 - **Decks and sessions are on `/v2`; categories stayed on `/v1`.** The `/v1` decks and sessions
   keys are orphaned: nothing reads, converts or deletes them, so upgrading showed an empty library
@@ -486,7 +542,10 @@ These are not preferences. Each one cost a session.
 - **`react-native-render-html` does not work on this React version** and must not be reintroduced.
   It sets `defaultProps` on function components, which React 19 ignores, so it fails at render
   rather than at install. The replacement is this repo's own parser and renderer —
-  [ADR-0001](docs/architecture/decisions/0001-own-the-html-renderer.md).
+  [ADR-0001](docs/architecture/decisions/0001-own-the-html-renderer.md). That parser **drops the
+  contents of `<style>`, `<script>`, `<head>` and `<title>`**, and `RichText` shows an `<img>` as
+  its `alt` text, else `common.richText.imagePlaceholder` (`[image]`), so a card of a deck with
+  files reads differently in a list than on the Study screen (ADR-0001 Amendment 1).
 - **`react-native-document-picker` is deprecated.** The successor is
   `@react-native-documents/picker`, which is what `src/services/` uses. Its API is not the old
   one; do not port a snippet across.
@@ -515,6 +574,19 @@ These are not preferences. Each one cost a session.
   installed from Play (an internal test track will do); until then `buyCoffee()` resolves
   `'unavailable'`. Only `src/services/tipJar.ts` imports it, so Jest never loads it
   ([ADR-0021](docs/architecture/decisions/0021-settings-screen-language-choice-and-tip-purchase.md)).
+- **`react-native-webview` is the 17 line, which is New Architecture only**
+  ([ADR-0024](docs/architecture/decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md)
+  Amendment 1). npm's `latest` tag pointed at the older 14 line when it was installed; 17 needs
+  React Native 0.80 or later, and its Android build fails with `newArchEnabled` false. Its peer
+  ranges are `*`, so npm will not warn on a React Native upgrade: check its supported versions by
+  hand. It is native: installing or upgrading it needs a native rebuild, not a Metro reload. Only
+  `src/components/WebCardFace.tsx` imports it — never `src/utils/`, which Jest loads — and the
+  page script it runs cannot be tested under Jest.
+- **`fflate` resolves to a different build in each place.** Jest loads its Node build, while Metro
+  and the Worker's bundler (no `node` condition) take the browser build. Its plain `inflateSync`
+  into a fixed buffer drops overflow silently and its `unzipSync` reports no encryption flag, which
+  is why `src/utils/zipArchive.ts` reads the central directory itself and inflates with streaming
+  `Inflate` (ADR-0023 Amendment 1). Import it only there.
 - **Translation has three platform traps**
   ([ADR-0020](docs/architecture/decisions/0020-ui-text-translated-through-typed-catalogue.md)
   and its Amendments 1 and 3):
@@ -558,11 +630,11 @@ Recorded here so they are not rediscovered as surprises. The full list, with rea
   Header toolbar's **Filter button**, a stub on the Decks and Learn screens, was removed rather
   than built ([ADR-0014](docs/architecture/decisions/0014-deck-belongs-to-one-category.md)
   Amendment 7); the toolbar is the Search button and the App menu. There is no Import format
-  menu: **Import deck from file** opens the picker directly and `detectDeckFormat` chooses CSV or
-  JSON from the file's content
-  ([ADR-0017](docs/architecture/decisions/0017-deck-import-reads-exported-formats.md) Amendment 1).
-  CSV and JSON are the only formats; the XML and JSONL placeholders were removed and are not to
-  come back as stubs (ADR-0017).
+  menu: **Import deck from file** opens the picker directly; a zip is recognised by its first
+  bytes, and otherwise `detectDeckFormat` chooses CSV or JSON from the file's content
+  ([ADR-0017](docs/architecture/decisions/0017-deck-import-reads-exported-formats.md) Amendments 1
+  and 5). CSV, JSON and a zip package are the only formats; the XML and JSONL placeholders were
+  removed and are not to come back as stubs (ADR-0017).
 - **Categories are add-and-delete only, and only the deck form assigns them** — the Category
   field of the Edit deck screen, and of the New deck screen when a deck is created by hand
   (ADR-0014 Amendment 5) — apart
@@ -609,6 +681,16 @@ Recorded here so they are not rediscovered as surprises. The full list, with rea
   the *Export failed* alert's message when the export error carries one, the sample deck, and the
   Android app name. Dates and numbers keep the device's regional format whatever the text
   language, and percentages are not localised.
+- **Zip packages have not been seen running.** No device was attached when they landed: no zip
+  was imported, studied, exported, shared or downloaded on a phone, the folder move and the
+  import limits are unmeasured there, and the WebView flip technique — a WebView inside each
+  face's `Animated.View` — was built without the device spike ADR-0024 asked for, so the owner's
+  "flips exactly like every other card" requirement is unconfirmed. The Worker's `POST /package`
+  has not been deployed: its CPU time on the Free plan, the `sha` lookup against a live GitHub
+  response and React Native's `file://` multipart upload are all unverified
+  ([ADR-0023](docs/architecture/decisions/0023-deck-packages-zip-import-export-and-deck-files.md),
+  [ADR-0024](docs/architecture/decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md),
+  [ADR-0025](docs/architecture/decisions/0025-community-deck-packages.md), each Amendment 1).
 
 ## What to ask before doing
 
@@ -626,6 +708,9 @@ Recorded here so they are not rediscovered as surprises. The full list, with rea
   approved and are ADR-0021's. **Adding a left-to-right language does not**: it is one
   module under `src/locales/`, typed as the full catalogue with its own plural rule, plus its entry
   in `src/locales/index.ts` and its name in `LANGUAGE_NAMES` there (ADR-0020).
+  The WebView rendering pattern was approved by the owner and is ADR-0024's, for the Study
+  screen's card faces of a deck with files only; using a WebView anywhere else, or letting one load
+  a URL, still needs asking, as does any permission a dependency merges in.
 - Changing a storage key, its shape, or what `/v1` means. This is the one class of mistake here
   that the user cannot recover from: it loses their decks and their history rather than failing a
   build.

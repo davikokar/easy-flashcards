@@ -434,12 +434,16 @@ the grouping is derived on every render and never stored.
   in it opens a **Deck level**.
 - **Community deck card** (`CommunityDeckCard`): a deck's row — its **Category square** (in the
   Search results list only; the Deck level passes none, and with none there is no gap), title,
-  description, card count (`{n} card(s)`), a `Yours` pill when this device published it, and the
-  **Download button**. Not the **Deck card**.
+  description, card count (`{n} card(s)`), the **Package size** (`common.fileSize`: `{n} KB` under a
+  megabyte, else `{n} MB`, in English; only on a
+  deck shared with files, next to the card count), a `Yours` pill when this device published it,
+  and the **Download button**. Not the **Deck card**.
 - **Download button**: the primary icon-only Button (`import` glyph) at the end of a Community deck
   card, labelled ``Download {name}``. Adds a copy to the library as a new deck and says so in an
   `Alert`. The guard against a double tap is **screen-wide**: a press on **any** card within a
-  second of the last download is ignored, not only a second press on the same card.
+  second of the last download is ignored, not only a second press on the same card. A deck shared
+  with files is downloaded as a zip: its button shows the Button's loading spinner and every
+  Download button on the screen is disabled until it ends.
 - **Try again** (`community.retryButton`): the action of the load-failure **Empty state**
   (`Could not load decks` plus the error's message). It reloads the list and **resets the screen to
   the Category level with the query cleared**, whatever level was open.
@@ -1187,8 +1191,16 @@ and the words appear only in accessibility labels.
   **Search**.
 - **Rich text** (`RichText`): renders a card's HTML. Supports inline formatting, headings, lists,
   `<br>`, `<hr>`, and `<font color>`; **there is no block layout, no images, and no tables**
-  ([ADR-0001](../../docs/architecture/decisions/0001-own-the-html-renderer.md)). Honours
-  `numberOfLines`, which is what the Card stats rows use.
+  ([ADR-0001](../../docs/architecture/decisions/0001-own-the-html-renderer.md)). An `<img>` shows
+  its `alt` text, or the placeholder `[image]` (`common.richText.imagePlaceholder`) when it has
+  none. Honours `numberOfLines`, which is what the Card stats rows use.
+- **Web card face** (`WebCardFace`): one face of the **Flip card** drawn by a sandboxed WebView
+  instead of **Rich text**, for a deck that has files only ([ADR-0024](../../docs/architecture/decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md)).
+  It shows the card's images and the deck's CSS, takes no touches (tap and swipe behave as for
+  **Rich text**), and is read by a screen reader as the face's plain text. It is on the Study
+  screen only; lists and previews keep **Rich text**. It becomes **Rich text** — for the rest of
+  the Study screen when the WebView errors or its page cannot be built, and for that one face
+  when its page never reports a height. Not a different card: the **Flip card** is the same.
 - **Tab icons** (`DecksIcon`, `LearnIcon`, `CategoriesIcon`, `StatsIcon`, in `TabIcons.tsx`): one
   glyph per tab, drawn from `View`s. `DecksIcon` is also on the `Decks` **Stat tile**.
 

@@ -1,16 +1,21 @@
 import {
+  COMMUNITY_DECK_FORMAT,
+  COMMUNITY_DECK_VERSION,
   MAX_COMMUNITY_CARDS,
   buildCommunityPayload,
   hashAuthor,
   importOfCommunityFile,
+  isNewerThanReadable,
   isOwnedBy,
   isUuid,
   mayWrite,
   parseCommunityFile,
   serializeCommunityFile,
   toCommunityFile,
+  validateCommunityContent,
   validateCommunityPayload,
 } from '../src/utils/communityDeck';
+import { DECK_FILE_FORMAT, DECK_FILE_VERSION } from '../src/utils/deckExport';
 
 const DECK_ID = '0b9f6d1c-5a3e-4f7b-8c2d-1e4a6b8c9d0e';
 const AUTHOR = '7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f';
@@ -173,5 +178,111 @@ describe('the stored file', () => {
       sourceFileName: null,
       cards: [{ question: 'Haus', answer: 'house' }],
     });
+  });
+});
+
+describe('format and version', () => {
+  const payload = (() => {
+    const result = validateCommunityPayload(validBody);
+    if (!result.ok) {
+      throw new Error('fixture');
+    }
+    return result.payload;
+  })();
+
+  it('are the deck file format of the app', () => {
+    expect(COMMUNITY_DECK_FORMAT).toBe(DECK_FILE_FORMAT);
+    expect(COMMUNITY_DECK_VERSION).toBe(DECK_FILE_VERSION);
+  });
+
+  it('are written into a file the Worker builds, and survive serialisation', () => {
+    const file = toCommunityFile(payload);
+
+    expect(file.format).toBe('easy-flashcards-deck');
+    expect(file.version).toBe(2);
+    expect(JSON.parse(serializeCommunityFile(file))).toMatchObject({
+      format: 'easy-flashcards-deck',
+      version: 2,
+      deck_id: DECK_ID,
+      author_hash: hashAuthor(AUTHOR),
+    });
+  });
+
+  it('are read back when the file names them', () => {
+    const parsed = parseCommunityFile(JSON.parse(serializeCommunityFile(toCommunityFile(payload))));
+
+    expect(parsed?.format).toBe('easy-flashcards-deck');
+    expect(parsed?.version).toBe(2);
+  });
+
+  it('are not required: a file from before they were written still parses, without them', () => {
+    const old: Record<string, unknown> = { ...toCommunityFile(payload) };
+    delete old.format;
+    delete old.version;
+
+    const parsed = parseCommunityFile(old);
+
+    expect(parsed).not.toBeNull();
+    expect(parsed && 'format' in parsed).toBe(false);
+    expect(parsed && 'version' in parsed).toBe(false);
+    expect(parsed?.title).toBe('German');
+  });
+
+  it('are left out when they are not the deck format and a number', () => {
+    const file = toCommunityFile(payload);
+
+    expect(parseCommunityFile({ ...file, format: 'other' })).toEqual({ ...file, format: undefined, version: undefined });
+    expect(parseCommunityFile({ ...file, version: 'two' })).toEqual({ ...file, format: undefined, version: undefined });
+  });
+
+  it('make a stored file an importable deck file that the readers still accept', () => {
+    const text = serializeCommunityFile(toCommunityFile(payload));
+
+    expect(parseCommunityFile(JSON.parse(text))?.cards).toEqual(payload.cards);
+    expect(text).not.toContain(AUTHOR);
+  });
+});
+
+describe('isNewerThanReadable', () => {
+  it('is true only for the deck format with a version above the one read', () => {
+    expect(isNewerThanReadable({ format: 'easy-flashcards-deck', version: 3 })).toBe(true);
+    expect(isNewerThanReadable({ format: 'easy-flashcards-deck', version: 2 })).toBe(false);
+    expect(isNewerThanReadable({ format: 'easy-flashcards-deck', version: 1 })).toBe(false);
+    expect(isNewerThanReadable({ format: 'other', version: 99 })).toBe(false);
+    expect(isNewerThanReadable({ version: 99 })).toBe(false);
+    expect(isNewerThanReadable({})).toBe(false);
+  });
+});
+
+describe('validateCommunityContent', () => {
+  it('accepts the content of a deck without ids and trims the text', () => {
+    expect(
+      validateCommunityContent({
+        title: ' T ',
+        description: ' D ',
+        category: ' ',
+        cards: [{ question: 'Q', answer: 'A' }],
+      }),
+    ).toEqual({
+      ok: true,
+      content: { title: 'T', description: 'D', category: null, cards: [{ question: 'Q', answer: 'A' }] },
+    });
+  });
+
+  it('gives the problems validateCommunityPayload reports for the same body', () => {
+    const bodies = [
+      { ...validBody, title: ' ' },
+      { ...validBody, description: 5 },
+      { ...validBody, category: 5 },
+      { ...validBody, cards: [] },
+      { ...validBody, cards: [{ question: 'Q', answer: ' ' }] },
+    ];
+
+    for (const body of bodies) {
+      const content = validateCommunityContent(body);
+      const payload = validateCommunityPayload(body);
+      expect(content.ok).toBe(false);
+      expect(!content.ok && !payload.ok && content.problem).toBe(!payload.ok && payload.problem);
+    }
   });
 });

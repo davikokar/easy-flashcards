@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { StyleProp, Text, TextStyle } from 'react-native';
-import { BLOCK_TAGS, HtmlNode, parseHtml } from '../utils/html';
+import { useT } from '../i18n/I18nProvider';
+import { BLOCK_TAGS, HtmlNode, imageAltText, parseHtml } from '../utils/html';
 import { colors } from '../theme';
 
 type Props = {
@@ -40,7 +41,7 @@ function styleForElement(tag: string, attrs: Record<string, string>): TextStyle 
   return attrs.color ? { ...base, color: attrs.color } : base;
 }
 
-type RenderContext = { ordered: boolean; preserveWhitespace: boolean };
+type RenderContext = { ordered: boolean; preserveWhitespace: boolean; imagePlaceholder: string };
 
 function renderNodes(
   nodes: HtmlNode[],
@@ -71,9 +72,16 @@ function renderNodes(
       return;
     }
 
+    // An image is never drawn here (ADR-0001 Amendment 1): its alt text stands in, else a placeholder.
+    if (node.tag === 'img') {
+      output.push(imageAltText(node.attrs) || context.imagePlaceholder);
+      return;
+    }
+
     const childContext: RenderContext = {
       ordered: node.tag === 'ol' ? true : node.tag === 'ul' ? false : context.ordered,
       preserveWhitespace: context.preserveWhitespace || node.tag === 'pre',
+      imagePlaceholder: context.imagePlaceholder,
     };
 
     const children = renderNodes(node.children, key, childContext);
@@ -97,9 +105,16 @@ function renderNodes(
  * breaks, ...) using nested react-native Text nodes.
  */
 export default function RichText({ html, style, numberOfLines }: Props) {
+  const t = useT();
+  const imagePlaceholder = t('common.richText.imagePlaceholder');
   const content = useMemo(
-    () => renderNodes(parseHtml(html ?? ''), 'n', { ordered: false, preserveWhitespace: false }),
-    [html],
+    () =>
+      renderNodes(parseHtml(html ?? ''), 'n', {
+        ordered: false,
+        preserveWhitespace: false,
+        imagePlaceholder,
+      }),
+    [html, imagePlaceholder],
   );
 
   return (

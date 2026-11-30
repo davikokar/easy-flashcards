@@ -189,6 +189,24 @@ Amendment 1. The decision is unchanged.
   only for a file of either format that carries no description.
 - Nothing persisted changes; `description` keeps its shape and its `''` default.
 
+## Amendment 6 — 2026-11-28
+
+Recorded ahead of the work it governs, under
+[ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md). The decision is unchanged: a
+deck is edited by one `updateDeck` action, and created by hand through one `addDeck`.
+
+- **A deck with files is edited like any deck.** The Edit deck screen changes its title,
+  description, category and card text, including HTML that references the deck's files, and
+  **the files stay as imported**: `updateDeck` neither reads nor writes them. A file no card
+  references any more is kept and still exported; a reference to a file that does not exist shows
+  as a missing image.
+- **The form edits card text as text** and renders no card face, so it never uses a WebView
+  ([ADR-0024](0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md)); the images show
+  only when the deck is studied.
+- **The New deck screen never creates files.** A deck created by hand is always a deck without
+  files.
+- Nothing persisted changes.
+
 ## References
 
 - [`src/types.ts`](../../../src/types.ts) — `Deck.description`
@@ -209,3 +227,5 @@ Amendment 1. The decision is unchanged.
   modes (Amendment 4)
 - [ADR-0019](0019-deck-file-format-version-2.md) — the CSV title and description read back on
   import (Amendment 5; ADR-0019 Amendment 1)
+- [ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md) — editing a deck with files
+  leaves its files alone (Amendment 6)

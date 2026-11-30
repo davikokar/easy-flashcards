@@ -16,8 +16,22 @@ export type CommunityPayload = {
   cards: CommunityCard[];
 };
 
-/** What the Worker writes to `decks/<deck_id>.json`: the payload with the author's hash instead of the secret. */
-export type CommunityDeckFile = Omit<CommunityPayload, 'author_uuid'> & { author_hash: string };
+/** The deck file format a community deck is written in; `deckExport.ts`'s `DECK_FILE_FORMAT` and `DECK_FILE_VERSION` are the same values (a test holds them equal). */
+export const COMMUNITY_DECK_FORMAT = 'easy-flashcards-deck';
+export const COMMUNITY_DECK_VERSION = 2;
+
+/**
+ * What the Worker writes to `decks/<deck_id>.json`: the payload with the author's hash instead of
+ * the secret. `format` and `version` are written always and required by no reader (ADR-0025).
+ */
+export type CommunityDeckFile = Omit<CommunityPayload, 'author_uuid'> & {
+  author_hash: string;
+  format?: typeof COMMUNITY_DECK_FORMAT;
+  version?: number;
+};
+
+/** The deck's own content: what both a posted payload and a package's deck file are checked for. */
+export type CommunityContent = Pick<CommunityPayload, 'title' | 'description' | 'category' | 'cards'>;
 
 export const MAX_COMMUNITY_CARDS = 5000;
 export const MAX_COMMUNITY_TITLE_LENGTH = 200;
@@ -25,10 +39,7 @@ export const MAX_COMMUNITY_DESCRIPTION_LENGTH = 2000;
 export const MAX_COMMUNITY_CATEGORY_LENGTH = 100;
 export const MAX_COMMUNITY_CARD_TEXT_LENGTH = 20000;
 
-export type PayloadProblem =
-  | 'notAnObject'
-  | 'badDeckId'
-  | 'badAuthorUuid'
+export type ContentProblem =
   | 'badTitle'
   | 'badDescription'
   | 'badCategory'
@@ -36,9 +47,19 @@ export type PayloadProblem =
   | 'tooManyCards'
   | 'badCard';
 
+export type PayloadProblem =
+  | 'notAnObject'
+  | 'badDeckId'
+  | 'badAuthorUuid'
+  | ContentProblem;
+
 export type PayloadResult =
   | { ok: true; payload: CommunityPayload }
   | { ok: false; problem: PayloadProblem };
+
+export type ContentResult =
+  | { ok: true; content: CommunityContent }
+  | { ok: false; problem: ContentProblem };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHA256_HEX_PATTERN = /^[0-9a-f]{64}$/;
@@ -47,8 +68,21 @@ export function isUuid(value: unknown): value is string {
   return typeof value === 'string' && UUID_PATTERN.test(value);
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isSha256Hex(value: unknown): value is string {
+  return typeof value === 'string' && SHA256_HEX_PATTERN.test(value);
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** True for a deck file that names its own format and a version newer than this code reads; a missing or unknown `format` is not. */
+export function isNewerThanReadable(value: Record<string, unknown>): boolean {
+  return (
+    value.format === COMMUNITY_DECK_FORMAT &&
+    typeof value.version === 'number' &&
+    value.version > COMMUNITY_DECK_VERSION
+  );
 }
 
 /** The value stored in the public file in place of the secret `author_uuid`. */
@@ -75,18 +109,12 @@ export function buildCommunityPayload(
   };
 }
 
-/** Checks an untrusted POST body; ids come back lower-cased and the title and description trimmed. */
-export function validateCommunityPayload(value: unknown): PayloadResult {
-  if (!isRecord(value)) {
-    return { ok: false, problem: 'notAnObject' };
-  }
-  const { deck_id, author_uuid, title, description, category, cards } = value;
-  if (!isUuid(deck_id)) {
-    return { ok: false, problem: 'badDeckId' };
-  }
-  if (!isUuid(author_uuid)) {
-    return { ok: false, problem: 'badAuthorUuid' };
-  }
+/**
+ * Checks the title, description, category and cards of an untrusted object, the rules a posted
+ * payload and a package's deck file share. The title and description come back trimmed.
+ */
+export function validateCommunityContent(value: Record<string, unknown>): ContentResult {
+  const { title, description, category, cards } = value;
   if (
     typeof title !== 'string' ||
     title.trim() === '' ||
@@ -133,9 +161,7 @@ export function validateCommunityPayload(value: unknown): PayloadResult {
 
   return {
     ok: true,
-    payload: {
-      deck_id: deck_id.toLowerCase(),
-      author_uuid: author_uuid.toLowerCase(),
+    content: {
       title: title.trim(),
       description: typeof description === 'string' ? description.trim() : '',
       category: typeof category === 'string' && category.trim() !== '' ? category : null,
@@ -144,8 +170,37 @@ export function validateCommunityPayload(value: unknown): PayloadResult {
   };
 }
 
+/** Checks an untrusted POST body; ids come back lower-cased and the title and description trimmed. */
+export function validateCommunityPayload(value: unknown): PayloadResult {
+  if (!isRecord(value)) {
+    return { ok: false, problem: 'notAnObject' };
+  }
+  const { deck_id, author_uuid } = value;
+  if (!isUuid(deck_id)) {
+    return { ok: false, problem: 'badDeckId' };
+  }
+  if (!isUuid(author_uuid)) {
+    return { ok: false, problem: 'badAuthorUuid' };
+  }
+  const content = validateCommunityContent(value);
+  if (!content.ok) {
+    return content;
+  }
+
+  return {
+    ok: true,
+    payload: {
+      deck_id: deck_id.toLowerCase(),
+      author_uuid: author_uuid.toLowerCase(),
+      ...content.content,
+    },
+  };
+}
+
 export function toCommunityFile(payload: CommunityPayload): CommunityDeckFile {
   return {
+    format: COMMUNITY_DECK_FORMAT,
+    version: COMMUNITY_DECK_VERSION,
     deck_id: payload.deck_id,
     author_hash: hashAuthor(payload.author_uuid),
     title: payload.title,
@@ -182,7 +237,13 @@ export function parseCommunityFile(value: unknown): CommunityDeckFile | null {
   if (value.title.trim() === '' || cards.length === 0) {
     return null;
   }
+  // Kept when the file names them, left out when it does not: no reader needs either.
+  const named: Pick<CommunityDeckFile, 'format' | 'version'> =
+    value.format === COMMUNITY_DECK_FORMAT && typeof value.version === 'number'
+      ? { format: COMMUNITY_DECK_FORMAT, version: value.version }
+      : {};
   return {
+    ...named,
     deck_id: value.deck_id.toLowerCase(),
     author_hash: authorHash,
     title: value.title.trim(),

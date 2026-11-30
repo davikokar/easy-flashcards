@@ -33,6 +33,13 @@ export const pt: Language = {
         expandA11yLabel: 'Mostrar o título completo',
         collapseA11yLabel: 'Recolher o título',
       },
+      fileSize: {
+        kilobytes: '{size} KB',
+        megabytes: '{size} MB',
+      },
+      richText: {
+        imagePlaceholder: '[imagem]',
+      },
       counts: {
         decks: {
           one: '{count} baralho',
@@ -116,6 +123,15 @@ export const pt: Language = {
         noUsableRows:
           'Nenhuma linha utilizável encontrada. Toda linha precisa de uma pergunta e de uma resposta.',
         unreadable: 'Não foi possível ler o arquivo selecionado.',
+        zipCorrupt: 'Não foi possível ler o arquivo zip. Ele pode estar danificado ou usar um formato não compatível.',
+        zipEncrypted: 'Este arquivo zip é protegido por senha. Remova a senha e tente novamente.',
+        zipTooLarge: 'Este arquivo zip, ou o que ele contém, é grande demais para ser importado.',
+        zipNoDeckFile:
+          'Nenhum arquivo de baralho encontrado. O zip deve conter um arquivo de baralho JSON no nível principal.',
+        zipSeveralDeckFiles: 'O zip contém mais de um arquivo JSON. Mantenha um único arquivo de baralho.',
+        zipUnsafePath: 'O zip contém um arquivo com um caminho inseguro, por isso não foi importado.',
+        filesNotSaved:
+          'Não foi possível salvar os arquivos do baralho neste dispositivo, por isso o baralho não foi importado.',
       },
       importAlert: {
         successTitle: 'Baralho importado',
@@ -130,6 +146,10 @@ export const pt: Language = {
         skippedCards: {
           one: '{count} cartão incompleto ignorado.',
           other: '{count} cartões incompletos ignorados.',
+        },
+        missingFiles: {
+          one: '{count} arquivo usado pelos cartões estava ausente do zip.',
+          other: '{count} arquivos usados pelos cartões estavam ausentes do zip.',
         },
         failedTitle: 'Falha na importação',
         failedWithDetails: 'Não foi possível importar o arquivo: {details}',
@@ -355,6 +375,8 @@ export const pt: Language = {
         confirmMessage:
           'Publicar "{name}" para que qualquer pessoa possa baixá-lo? Se você já compartilhou este baralho, a cópia compartilhada é atualizada.',
         confirmButton: 'Compartilhar',
+        confirmWithFilesMessage:
+          'Publicar "{name}" e seus arquivos para que qualquer pessoa possa baixá-los? Se você já compartilhou este baralho, a cópia compartilhada é atualizada.',
         noCardsMessage: 'Adicione pelo menos um cartão antes de compartilhar este baralho.',
         successTitle: 'Baralho compartilhado',
         successMessage: '"{name}" agora está nos baralhos da comunidade.',
@@ -365,6 +387,14 @@ export const pt: Language = {
         server: 'O serviço da comunidade teve um problema. Tente novamente mais tarde.',
         notOwner: 'Este baralho foi compartilhado de outro dispositivo, então não pode ser atualizado a partir deste.',
         invalid: 'Este baralho não pode ser compartilhado. Verifique se ele tem um título e cartões completos.',
+        tooLarge:
+          'Este baralho, com seus arquivos, é grande demais para ser compartilhado com a comunidade. Remova ou reduza alguns arquivos e tente novamente.',
+        kindMismatch:
+          'A cópia compartilhada deste baralho foi publicada com ou sem arquivos de forma diferente do estado atual, então não pode ser atualizada a partir daqui.',
+        packageMismatch:
+          'Este baralho mudou ou seu arquivo não pôde ser verificado, por isso não foi baixado. Recarregue a lista e tente novamente.',
+        filesUnreadable:
+          'Alguns arquivos deste baralho não puderam ser lidos, por isso ele não foi compartilhado. Tente novamente.',
       },
     },
     decks: {

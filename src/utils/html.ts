@@ -4,6 +4,10 @@ export type HtmlNode =
 
 const VOID_TAGS = new Set(['br', 'hr', 'img', 'input', 'meta', 'link']);
 
+// Elements whose contents are never card text (ADR-0001 Amendment 1). The parser drops the
+// element with everything inside it, up to its end tag, and the raw text is not scanned for tags.
+const RAW_TEXT_TAGS = new Set(['style', 'script', 'title']);
+
 export const BLOCK_TAGS = new Set([
   'p',
   'div',
@@ -101,6 +105,27 @@ function implicitCloseIndex(stack: Array<{ tag: string }>, tag: string): number 
 }
 
 /**
+ * Where parsing resumes after the opening `tag` of an element whose contents are dropped, which
+ * ends at `from`. `style`, `script` and `title` hold raw text up to their end tag, or to the end of
+ * the input when it never comes, as in a browser. A `head` ends at `</head>` or where a `<body`
+ * starts; with neither, only its tag is dropped, so a stray `<head>` cannot take the card with it.
+ */
+function endOfDroppedContents(source: string, tag: string, from: number): number {
+  if (tag === 'head') {
+    const headEnd = /<\/head\s*>|<body(?=[\s>/])/gi;
+    headEnd.lastIndex = from;
+    const found = headEnd.exec(source);
+    if (found === null) {
+      return from;
+    }
+    return found[0].startsWith('<body') ? found.index : headEnd.lastIndex;
+  }
+  const end = new RegExp(`</${tag}(?=[\\s/>])[^>]*>`, 'gi');
+  end.lastIndex = from;
+  return end.exec(source) === null ? source.length : end.lastIndex;
+}
+
+/**
  * Tolerant parser for the small HTML subset used in flashcards; unknown or
  * unbalanced tags never throw, they are kept as plain text or auto-closed.
  */
@@ -132,6 +157,10 @@ export function parseHtml(source: string): HtmlNode[] {
           stack.pop();
         }
       }
+    } else if (RAW_TEXT_TAGS.has(tag) || tag === 'head') {
+      if (!rawAttrs.trimEnd().endsWith('/')) {
+        tagPattern.lastIndex = endOfDroppedContents(source, tag, tagPattern.lastIndex);
+      }
     } else if (VOID_TAGS.has(tag) || rawAttrs.trimEnd().endsWith('/')) {
       current().push({
         type: 'element',
@@ -162,10 +191,19 @@ export function parseHtml(source: string): HtmlNode[] {
   return root;
 }
 
+/** The text an `<img>` stands for in a place that cannot draw it: its `alt`, trimmed, or `''`. */
+export function imageAltText(attrs: Record<string, string>): string {
+  return (attrs.alt ?? '').trim();
+}
+
 function appendPlainText(nodes: HtmlNode[], parts: string[]): void {
   for (const node of nodes) {
     if (node.type === 'text') {
       parts.push(node.text);
+      continue;
+    }
+    if (node.tag === 'img') {
+      parts.push(imageAltText(node.attrs));
       continue;
     }
     // A break or block boundary becomes a space so words on either side never fuse.

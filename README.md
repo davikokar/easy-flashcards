@@ -1,16 +1,17 @@
 # Easy Flashcards
 
-Android flashcards app built with React Native. Import decks from local CSV or JSON files, study
-them card by card, and track how well you know each card.
+Android flashcards app built with React Native. Import decks from local CSV or JSON files, or from
+zip packages that bring images and CSS along, study them card by card, and track how well you know
+each card.
 
 ## Features
 
 - **Bottom tab navigation** with a *Decks* tab (import or create decks and start sessions), a
   *Learn* tab (your sessions, and where you study them), a *Categories* tab and a *Statistics* tab.
 - **Deck import** from any local file through the Android system file picker: *Import deck from
-  file* opens the picker straight away, and the app tells CSV from JSON by the file's content —
-  a file starting with `{` or `[` is read as JSON, anything else as CSV — whatever its name or
-  extension.
+  file* opens the picker straight away, and the app tells a zip package, CSV and JSON apart by the
+  file's content — a zip by its first bytes, a file starting with `{` or `[` as JSON, anything else
+  as CSV — whatever its name or extension.
   - **CSV**: columns `Question` and `Answer` (header matching is case-insensitive), separated by a
     comma, semicolon, tab or any single symbol the export accepts; a `# title:`, `# description:`
     or `# category:` comment line above the header gives the deck its title, description and —
@@ -19,6 +20,9 @@ them card by card, and track how well you know each card.
   - **JSON**: a deck file exported by the app, bringing its title, description and — when it
     exists on this device — its category; without a title the deck is named after the file. See
     [Export formats](#export-formats).
+  - **Zip package**: one deck JSON file with its images (SVG, PNG, JPEG) and CSS, whose cards are
+    then shown with those images and styles when you study them. See
+    [Deck package (.zip)](#deck-package-zip).
   - BOM and CRLF tolerant; incomplete rows or cards are skipped and reported, and a file that
     cannot be read is refused with the reason. Every imported card starts with no statistics.
 - **Deck editing**: *Edit deck* in a deck's menu opens a form for the deck's title, an optional
@@ -37,16 +41,20 @@ them card by card, and track how well you know each card.
   comma, semicolon or tab as the separator, or type any single character that is not a letter, a
   digit, whitespace, a double quote or `#`. Statistics and sessions are not exported. Both formats
   import back with the title, description and cards, and the category when it exists on this
-  device. See [Export formats](#export-formats).
+  device. A deck imported from a zip package that brought files is exported only as a zip, with
+  all its files, so nothing is lost. See [Export formats](#export-formats).
 - **Community decks**: *Import from community* in the add deck menu lists decks other people
   shared, grouped by category — pick a category, or *Other*, to see its decks, or search titles
   across all of them — and adds a copy of the one you download; *Share to community* in a deck's menu publishes
   the deck, or updates the copy you shared before, after you confirm. There are no accounts: the
   app makes a secret identifier on first share and only the device that holds it can update a
   deck, so losing the app's data loses that right. Shared decks are public and kept in a GitHub
-  repository, written through a Cloudflare Worker (see [worker](worker)). Everything else in the
+  repository, written through a Cloudflare Worker (see [worker](worker)). A deck with files is
+  shared and downloaded as a zip package of at most 3 MB; see
+  [Deck package (.zip)](#deck-package-zip). Everything else in the
   app works offline.
-  ([ADR-0022](docs/architecture/decisions/0022-community-decks-shared-through-github-and-a-worker.md))
+  ([ADR-0022](docs/architecture/decisions/0022-community-decks-shared-through-github-and-a-worker.md),
+  [ADR-0025](docs/architecture/decisions/0025-community-deck-packages.md))
 - **Study sessions** with an animated card flip, three icon feedback buttons — *Not Ok* (cross),
   *Okeish* (question mark) and *Ok* (tick) — a progress indicator, and an end-of-session summary
   that offers to review the cards you missed or were unsure of, or to study the whole deck again
@@ -76,6 +84,10 @@ them card by card, and track how well you know each card.
   any order and ignoring case. On *Statistics* the overall totals stay unfiltered.
 - **HTML formatting** on both sides of a card: `<b>`, `<i>`, `<u>`, `<s>`, `<br />`, `<p>`,
   `<ul>`/`<ol>`/`<li>`, `<h1>`-`<h6>`, `<code>`, `<mark>`, `<font color="...">`, HTML entities.
+  The contents of `<style>`, `<script>`, `<head>` and `<title>` are not shown, and an image shows
+  as its `alt` text, or `[image]`. On the study screen, the cards of a deck with files are shown
+  with their images and CSS instead, in a sandboxed web view that runs no script from the card and
+  loads nothing from the network.
 - **Statistics** on the *Statistics* tab: an overall success rate in a ring split into ok / okeish
   / not ok, with totals for decks, cards, reviews and sessions; then a card per deck with its
   category, its ok / okeish / not ok split, and its card, session and review counts and last
@@ -115,7 +127,9 @@ them card by card, and track how well you know each card.
   the terms. The store link and the two legal links are placeholders until the real ones exist,
   and the purchase only works once its product exists in the Play Console and the app is
   installed from Google Play.
-- Everything is stored on-device with AsyncStorage. Each answer is saved the moment you give it,
+- Everything is stored on-device with AsyncStorage, except a deck package's files, which are kept
+  in the app's private files folder and deleted with their deck. Each answer is saved the moment
+  you give it,
   so leaving a session early loses nothing and you can resume it later from the *Learn* tab.
 
 ## Upgrading
@@ -202,6 +216,38 @@ whitespace, and a deck exported with no cards cannot be imported. The full speci
 [ADR-0016](docs/architecture/decisions/0016-deck-export-file-formats.md), the import rules
 [ADR-0017](docs/architecture/decisions/0017-deck-import-reads-exported-formats.md), and version 2
 [ADR-0019](docs/architecture/decisions/0019-deck-file-format-version-2.md).
+
+## Deck package (.zip)
+
+A deck package is a zip file holding one deck JSON file — the JSON of
+[Export formats](#export-formats), with its `format` and `version` — and the files its cards use:
+images (`.svg`, `.png`, `.jpg`, `.jpeg`) and stylesheets (`.css`). The JSON file sits at the root
+of the zip, or inside one folder that holds everything; cards refer to images by their path inside
+the package, and every CSS file applies to every card. Other files are ignored. On the study
+screen the cards are shown with their images and styles, in a sandboxed web view that runs no
+script from the card and loads nothing from the network; everywhere else an image shows as its
+`alt` text, or `[image]`.
+
+**Not yet seen on a device**: none of the package features — zip import and export, the web view
+card faces, and sharing or downloading a package — has yet been run on a phone; only their pure
+rules are unit-tested.
+
+**Limits**: a package picked from the device may be up to 25 MB, with at most 2,000 entries,
+50 MB once unpacked, 10 MB per file, 5 MB for the deck file and 1 MB per SVG. A zip that is
+encrypted, has an unsafe path, holds more than one JSON file anywhere in it, or has no JSON file
+at its root (or in its one top folder) is refused; a lone JSON file in a deeper folder counts as
+no deck file.
+
+**Export**: a deck imported from a package that brought files exports only as a zip: `deck.json`
+at the root, in format version 2 without statistics, and every file at its own path, so it
+imports back as it was.
+
+**Sharing**: sharing such a deck to the community uploads a zip rebuilt for the purpose — a compact
+deck file that also carries the shared deck's id and the author's hash, plus the deck's files —
+which may be at most 3 MB, with a deck file of at most 400,000 bytes unpacked. Downloading one
+adds a new deck with its files.
+The rules are [ADR-0023](docs/architecture/decisions/0023-deck-packages-zip-import-export-and-deck-files.md)
+and [ADR-0025](docs/architecture/decisions/0025-community-deck-packages.md).
 
 ## Languages
 

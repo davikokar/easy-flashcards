@@ -28,6 +28,13 @@ const messages: Catalogue = {
       expandA11yLabel: 'Ganzen Titel anzeigen',
       collapseA11yLabel: 'Titel verkürzen',
     },
+    fileSize: {
+      kilobytes: '{size} KB',
+      megabytes: '{size} MB',
+    },
+    richText: {
+      imagePlaceholder: '[Bild]',
+    },
     counts: {
       decks: {
         one: '{count} Stapel',
@@ -111,6 +118,17 @@ const messages: Catalogue = {
       noUsableRows:
         'Keine verwendbaren Zeilen gefunden. Jede Zeile braucht eine Frage und eine Antwort.',
       unreadable: 'Die ausgewählte Datei konnte nicht gelesen werden.',
+      zipCorrupt:
+        'Die zip-Datei konnte nicht gelesen werden. Sie ist möglicherweise beschädigt oder hat ein nicht unterstütztes Format.',
+      zipEncrypted: 'Diese zip-Datei ist passwortgeschützt. Entferne das Passwort und versuche es erneut.',
+      zipTooLarge: 'Diese zip-Datei oder ihr Inhalt ist zu groß für den Import.',
+      zipNoDeckFile:
+        'Keine Stapeldatei gefunden. Die zip-Datei muss auf oberster Ebene eine JSON-Stapeldatei enthalten.',
+      zipSeveralDeckFiles: 'Die zip-Datei enthält mehr als eine JSON-Datei. Behalte nur eine Stapeldatei.',
+      zipUnsafePath:
+        'Die zip-Datei enthält eine Datei mit einem unsicheren Pfad und wurde deshalb nicht importiert.',
+      filesNotSaved:
+        'Die Dateien des Stapels konnten auf diesem Gerät nicht gespeichert werden, deshalb wurde der Stapel nicht importiert.',
     },
     importAlert: {
       successTitle: 'Stapel importiert',
@@ -125,6 +143,10 @@ const messages: Catalogue = {
       skippedCards: {
         one: '{count} unvollständige Karte übersprungen.',
         other: '{count} unvollständige Karten übersprungen.',
+      },
+      missingFiles: {
+        one: '{count} von den Karten verwendete Datei fehlte in der zip-Datei.',
+        other: '{count} von den Karten verwendete Dateien fehlten in der zip-Datei.',
       },
       failedTitle: 'Import fehlgeschlagen',
       failedWithDetails: 'Die Datei konnte nicht importiert werden: {details}',
@@ -351,6 +373,8 @@ const messages: Catalogue = {
       confirmMessage:
         '"{name}" veröffentlichen, damit jeder den Stapel herunterladen kann? Wenn du diesen Stapel schon geteilt hast, wird die geteilte Kopie aktualisiert.',
       confirmButton: 'Teilen',
+      confirmWithFilesMessage:
+        '"{name}" und die zugehörigen Dateien veröffentlichen, damit jeder sie herunterladen kann? Wenn du diesen Stapel schon geteilt hast, wird die geteilte Kopie aktualisiert.',
       noCardsMessage: 'Füge mindestens eine Karte hinzu, bevor du diesen Stapel teilst.',
       successTitle: 'Stapel geteilt',
       successMessage: '"{name}" ist jetzt in den Community-Stapeln.',
@@ -361,6 +385,14 @@ const messages: Catalogue = {
       server: 'Beim Community-Dienst ist ein Problem aufgetreten. Versuche es später erneut.',
       notOwner: 'Dieser Stapel wurde von einem anderen Gerät geteilt und kann von diesem Gerät nicht aktualisiert werden.',
       invalid: 'Dieser Stapel kann nicht geteilt werden. Prüfe, ob er einen Titel und vollständige Karten hat.',
+      tooLarge:
+        'Dieser Stapel ist mit seinen Dateien zu groß, um ihn in der Community zu teilen. Entferne oder verkleinere einige Dateien und versuche es erneut.',
+      kindMismatch:
+        'Die geteilte Kopie dieses Stapels wurde mit oder ohne Dateien veröffentlicht, anders als der Stapel jetzt ist, und kann deshalb von hier aus nicht aktualisiert werden.',
+      packageMismatch:
+        'Dieser Stapel hat sich geändert oder seine Datei konnte nicht geprüft werden, deshalb wurde er nicht heruntergeladen. Lade die Liste neu und versuche es erneut.',
+      filesUnreadable:
+        'Einige Dateien dieses Stapels konnten nicht gelesen werden, deshalb wurde er nicht geteilt. Versuche es erneut.',
     },
   },
   decks: {

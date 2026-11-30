@@ -1,8 +1,24 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import RichText from './RichText';
+import WebCardFace, { WebFaceSource } from './WebCardFace';
 import { useT } from '../i18n/I18nProvider';
 import { colors, radius, spacing } from '../theme';
+import { CardTheme } from '../utils/cardDocument';
+
+const CARD_FONT_SIZE = 20;
+const CARD_LINE_HEIGHT = 28;
+
+// The page's base CSS, so a WebView face reads like a RichText one.
+const WEB_FACE_THEME: CardTheme = {
+  textColor: colors.text,
+  mutedTextColor: colors.textMuted,
+  codeBackground: colors.surfaceAlt,
+  markBackground: colors.warning,
+  markTextColor: colors.background,
+  fontSize: CARD_FONT_SIZE,
+  lineHeight: CARD_LINE_HEIGHT,
+};
 
 type Props = {
   /** What is shown first. The labels are roles, not fields: in an inverted session this is the card's answer. */
@@ -11,11 +27,20 @@ type Props = {
   back: string;
   flipped: boolean;
   onFlip: () => void;
+  /** Set for a deck with files: its faces are drawn by a sandboxed WebView instead of RichText (ADR-0024). */
+  webFaces?: WebFaceSource | null;
 };
 
-export default function FlipCard({ front, back, flipped, onFlip }: Props) {
+// Both faces mount with the card, so a WebView face is already loaded when flipped to and the swap stays native.
+export default function FlipCard({ front, back, flipped, onFlip, webFaces }: Props) {
   const t = useT();
   const progress = useRef(new Animated.Value(0)).current;
+  const renderFace = (html: string) =>
+    webFaces ? (
+      <WebCardFace html={html} source={webFaces} theme={WEB_FACE_THEME} textStyle={styles.cardText} />
+    ) : (
+      <RichText html={html} style={styles.cardText} />
+    );
 
   useEffect(() => {
     Animated.timing(progress, {
@@ -56,7 +81,7 @@ export default function FlipCard({ front, back, flipped, onFlip }: Props) {
       <Animated.View style={[styles.card, styles.absoluteFill, frontStyle]}>
         <Text style={styles.sideLabel}>{t('study.flipCard.questionLabel')}</Text>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <RichText html={front} style={styles.cardText} />
+          {renderFace(front)}
         </ScrollView>
         <Text style={styles.hint}>{t('study.flipCard.revealHint')}</Text>
       </Animated.View>
@@ -64,7 +89,7 @@ export default function FlipCard({ front, back, flipped, onFlip }: Props) {
       <Animated.View style={[styles.card, styles.absoluteFill, styles.cardBack, backStyle]}>
         <Text style={styles.sideLabel}>{t('study.flipCard.answerLabel')}</Text>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <RichText html={back} style={styles.cardText} />
+          {renderFace(back)}
         </ScrollView>
         <Text style={styles.hint}>{t('study.flipCard.backHint')}</Text>
       </Animated.View>
@@ -115,8 +140,8 @@ const styles = StyleSheet.create({
   },
   cardText: {
     color: colors.text,
-    fontSize: 20,
-    lineHeight: 28,
+    fontSize: CARD_FONT_SIZE,
+    lineHeight: CARD_LINE_HEIGHT,
     textAlign: 'center',
   },
   hint: {

@@ -20,10 +20,15 @@ function body(overrides: Record<string, unknown> = {}): string {
 
 function memoryStore(files: Record<string, string> = {}) {
   const writes: { path: string; text: string; sha: string | undefined }[] = [];
+  const shaLookups: string[] = [];
   let conflict = false;
   const store: DeckStore = {
     async read(path): Promise<StoredFile | null> {
       return path in files ? { sha: `sha-of-${path}`, text: files[path] } : null;
+    },
+    async sha(path) {
+      shaLookups.push(path);
+      return path in files ? `sha-of-${path}` : null;
     },
     async write(path, text, sha) {
       if (conflict) {
@@ -34,7 +39,7 @@ function memoryStore(files: Record<string, string> = {}) {
       return 'ok';
     },
   };
-  return { store, writes, files, setConflict: () => (conflict = true) };
+  return { store, writes, files, shaLookups, setConflict: () => (conflict = true) };
 }
 
 describe('publishDeck', () => {
@@ -119,6 +124,43 @@ describe('publishDeck', () => {
     setConflict();
 
     expect(await publishDeck(body(), store)).toEqual({ status: 409, body: { error: 'conflict' } });
+  });
+
+  it('refuses a deck id that is already a package and writes nothing', async () => {
+    const { store, writes } = memoryStore({ [`packages/${DECK_ID}.json`]: '{}' });
+
+    const result = await publishDeck(body(), store);
+
+    expect(result).toEqual({ status: 409, body: { error: 'kind_mismatch' } });
+    expect(writes).toHaveLength(0);
+  });
+
+  it('refuses an update of a deck whose id has since become a package', async () => {
+    const { store, writes } = memoryStore({
+      [PATH]: JSON.stringify({ deck_id: DECK_ID, author_uuid: AUTHOR, title: 'Old', cards: [{ question: 'a', answer: 'b' }] }),
+      [`packages/${DECK_ID}.json`]: '{}',
+    });
+
+    const result = await publishDeck(body(), store);
+
+    expect(result).toEqual({ status: 409, body: { error: 'kind_mismatch' } });
+    expect(writes).toHaveLength(0);
+  });
+
+  it('looks for the package manifest of the same id, without reading it', async () => {
+    const { store, shaLookups } = memoryStore();
+
+    await publishDeck(body(), store);
+
+    expect(shaLookups).toEqual([`packages/${DECK_ID}.json`]);
+  });
+
+  it('is not blocked by a package of another id', async () => {
+    const { store } = memoryStore({ [`packages/${OTHER}.json`]: '{}' });
+
+    const result = await publishDeck(body(), store);
+
+    expect(result).toEqual({ status: 200, body: { ok: true, created: true } });
   });
 
   it.each([

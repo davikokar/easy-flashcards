@@ -228,6 +228,27 @@ that decision is "a decision that says otherwise".
   in this store; the provider's key holds a language and nothing else without a new decision.
 - A new storage key is added; nothing in the three existing keys changes.
 
+## Amendment 10 — 2026-11-28
+
+Recorded ahead of the work it governs, under
+[ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md). The decision is unchanged — one
+store, one reducer, no new action, and `DecksContextValue` keeps its shape. The provider's mount
+load and its `deleteDeck` gain a side effect on the deck-files folder, which is not state and is
+not in the store:
+
+- **The load runs the deck-files sweep before `loaded`.** After every key has loaded successfully,
+  the provider asks `src/storage/deckFilesStorage.ts` to remove staging folders and every folder
+  whose name is not a loaded deck's id, then dispatches `loaded`. A sweep failure is swallowed and
+  never becomes `loadFailed`; after a failed load there is no sweep.
+- **`deleteDeck` removes the deck's folder.** It dispatches as before and then removes
+  `deck-files/<deckId>/`, best effort, failures swallowed. The reducer's `deleteDeck` case is
+  unchanged and stays pure.
+- **An import with files is still one `addDeck` dispatch.** The caller stages the files, calls
+  `addDeck`, and moves the staging folder under the returned id; if the move fails it calls
+  `deleteDeck` and reports the failure. Whether a deck has files is never held in state: it is
+  asked of the file system when needed.
+- Nothing in AsyncStorage changes: no key, no stored shape.
+
 ## References
 
 - [`src/state/reducer.ts`](../../../src/state/reducer.ts)
@@ -244,4 +265,6 @@ that decision is "a decision that says otherwise".
   (Amendment 6); a CSV import passes its title and description (Amendment 7)
 - [ADR-0020](0020-ui-text-translated-through-typed-catalogue.md) — the read-only i18n context,
   which is not a store (Amendment 8)
+- [ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md) — the deck-files sweep at load
+  and the folder removed with a deck (Amendment 10)
 - [ARCHITECTURE.md §2, §3](../ARCHITECTURE.md)

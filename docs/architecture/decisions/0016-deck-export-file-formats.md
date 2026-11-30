@@ -355,6 +355,27 @@ Amendment 1. The formats are unchanged; what the importer reads back from a CSV 
   through its title. The sample still imports as `Sample deck`.
 - Nothing persisted changes, and nothing new is written.
 
+## Amendment 6 — 2026-11-28
+
+Recorded ahead of the work it governs, under
+[ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md), with the owner's approval. The
+two formats above are unchanged, and so is everything about exporting a deck without files.
+
+- **A deck with files exports only as a zip.** *Flow*'s *"It lets the user choose **JSON** or
+  **CSV**"* holds only for a deck without files. For a deck with files, **Export to file** offers no format
+  choice and goes straight to the save dialog: CSV or JSON would drop the files and leave the cards
+  referencing images that are not there.
+- **The zip holds `deck.json`**, this record's JSON at version 2 written by `serializeDeckJson`,
+  **and every file of the deck's folder at its stored path**, CSS and unreferenced files included.
+  *What is exported* applies to `deck.json` unchanged: no progress data and no identity — no
+  `deck_id` or `author_hash` either.
+- **Saving reuses *Saving* and Amendment 1**: a fixed cache name, `easy-flashcards-export.zip`;
+  `saveDocuments` with `application/zip` and the title made safe plus `.zip`; the cache file
+  deleted once the dialog returns.
+- **It round-trips**: the importer reads it back as a package (ADR-0023), files and all.
+- Export sample deck (Amendment 3) is unchanged; the sample has no files.
+- Nothing persisted changes.
+
 ## References
 
 - [`src/utils/csv.ts`](../../../src/utils/csv.ts) — the importer, unchanged by this record
@@ -379,4 +400,6 @@ Amendment 1. The formats are unchanged; what the importer reads back from a CSV 
   (Amendment 5; ADR-0019 Amendment 1)
 - `@react-native-documents/picker` `saveDocuments` — `fileName` and `mimeType` are Android-only;
   on iOS the target name is taken from the source URI
+- [ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md) — a deck with files exports
+  only as a zip (Amendment 6)
 - [ARCHITECTURE.md](../ARCHITECTURE.md) — links to this record now that the work has landed

@@ -15,6 +15,8 @@ export type StoredFile = { sha: string; text: string };
 /** The deck repository as the publisher needs it; the real one is GitHub's contents API. */
 export interface DeckStore {
   read(path: string): Promise<StoredFile | null>;
+  /** The blob sha of the file, or null when there is none. Never returns the content. */
+  sha(path: string): Promise<string | null>;
   /** `sha` is the existing file's, or undefined when creating. */
   write(path: string, text: string, sha: string | undefined, message: string): Promise<'ok' | 'conflict'>;
 }
@@ -31,7 +33,7 @@ function parseExisting(text: string): CommunityDeckFile | null {
   }
 }
 
-/** Creates `decks/<deck_id>.json`, or updates it only when the payload's author secret matches its stored hash. */
+/** Creates `decks/<deck_id>.json`, or updates it only when the payload's author secret matches its stored hash. A `deck_id` that is already a package is refused (ADR-0025). */
 export async function publishDeck(bodyText: string, store: DeckStore): Promise<PublishResult> {
   if (bodyText.length > MAX_BODY_CHARS) {
     return { status: 413, body: { error: 'too_large' } };
@@ -49,6 +51,9 @@ export async function publishDeck(bodyText: string, store: DeckStore): Promise<P
 
   const { payload } = checked;
   const path = `decks/${payload.deck_id}.json`;
+  if ((await store.sha(`packages/${payload.deck_id}.json`)) !== null) {
+    return { status: 409, body: { error: 'kind_mismatch' } };
+  }
   const existing = await store.read(path);
   if (existing !== null) {
     const current = parseExisting(existing.text);

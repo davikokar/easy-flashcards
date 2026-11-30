@@ -13,6 +13,7 @@ import { DeckEdit } from '../utils/deckEdit';
 import { loadCategories, saveCategories } from '../storage/categoriesStorage';
 import { loadDecks, saveDecks } from '../storage/decksStorage';
 import { loadSessions, saveSessions } from '../storage/sessionsStorage';
+import { deleteDeckFiles, sweepDeckFiles } from '../services/deckFiles';
 import { State, initialState, reducer } from './reducer';
 
 type SessionOptions = { inverted: boolean };
@@ -85,7 +86,12 @@ export function DecksProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     Promise.all([loadDecks(), loadSessions(), loadCategories()])
-      .then(([decks, sessions, categories]) => {
+      .then(async ([decks, sessions, categories]) => {
+        if (cancelled) {
+          return;
+        }
+        // Never after a failed load: the loaded decks are what the sweep compares with.
+        await sweepDeckFiles(decks.map(deck => deck.id));
         if (!cancelled) {
           dispatch({ type: 'loaded', decks, sessions, categories });
         }
@@ -158,6 +164,12 @@ export function DecksProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const deleteDeck = useCallback<DecksContextValue['deleteDeck']>(deckId => {
+    dispatch({ type: 'deleteDeck', deckId });
+    // Best effort: the launch sweep removes the folder if this fails.
+    deleteDeckFiles(deckId).catch(() => undefined);
+  }, []);
+
   const startSession = useCallback<DecksContextValue['startSession']>(
     (deck, options, cardIds) => {
       const session = createSession(deck, options, cardIds);
@@ -195,7 +207,7 @@ export function DecksProvider({ children }: { children: React.ReactNode }) {
       getSession: sessionId => state.sessions.find(session => session.id === sessionId),
       addDeck,
       updateDeck,
-      deleteDeck: deckId => dispatch({ type: 'deleteDeck', deckId }),
+      deleteDeck,
       setDeckCommunityId: (deckId, communityId) =>
         dispatch({ type: 'setDeckCommunityId', deckId, communityId }),
       startSession,
@@ -211,7 +223,7 @@ export function DecksProvider({ children }: { children: React.ReactNode }) {
       addCategory,
       deleteCategory: categoryId => dispatch({ type: 'deleteCategory', categoryId }),
     }),
-    [state, addDeck, updateDeck, startSession, replaySession, addCategory],
+    [state, addDeck, updateDeck, deleteDeck, startSession, replaySession, addCategory],
   );
 
   return <DecksContext.Provider value={value}>{children}</DecksContext.Provider>;

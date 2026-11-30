@@ -17,6 +17,12 @@ type Props = {
   cardCount: number;
   /** Published from this device, so the user may update it. */
   mine: boolean;
+  /** A package's download size, already formatted; null for a deck without files. */
+  sizeLabel: string | null;
+  /** A download of this deck is running: the Download button shows a spinner. */
+  downloading: boolean;
+  /** Another deck is downloading, so this button waits. */
+  downloadDisabled: boolean;
   onDownload: () => void;
 };
 
@@ -26,6 +32,9 @@ export default function CommunityDeckCard({
   category,
   cardCount,
   mine,
+  sizeLabel,
+  downloading,
+  downloadDisabled,
   onDownload,
 }: Props) {
   const t = useT();
@@ -43,6 +52,7 @@ export default function CommunityDeckCard({
         ) : null}
         <View style={styles.meta}>
           <Text style={styles.count}>{t('common.counts.cards', { count: cardCount })}</Text>
+          {sizeLabel !== null ? <Text style={styles.count}>{sizeLabel}</Text> : null}
           {mine ? (
             <View style={styles.pill}>
               <Text style={styles.pillText}>{t('community.yoursBadge')}</Text>
@@ -54,6 +64,8 @@ export default function CommunityDeckCard({
         variant="primary"
         accessibilityLabel={t('community.downloadA11yLabel', { name: title })}
         icon={renderDownloadIcon}
+        loading={downloading}
+        disabled={downloadDisabled}
         onPress={onDownload}
       />
     </View>

@@ -28,6 +28,13 @@ const messages: Catalogue = {
       expandA11yLabel: 'Mostrar el título completo',
       collapseA11yLabel: 'Acortar el título',
     },
+    fileSize: {
+      kilobytes: '{size} KB',
+      megabytes: '{size} MB',
+    },
+    richText: {
+      imagePlaceholder: '[imagen]',
+    },
     counts: {
       decks: {
         one: '{count} mazo',
@@ -111,6 +118,15 @@ const messages: Catalogue = {
       noUsableRows:
         'No se encontraron filas utilizables. Cada fila necesita una pregunta y una respuesta.',
       unreadable: 'No se pudo leer el archivo seleccionado.',
+      zipCorrupt: 'No se pudo leer el archivo zip. Puede estar dañado o usar un formato no compatible.',
+      zipEncrypted: 'Este archivo zip está protegido con contraseña. Quita la contraseña e inténtalo de nuevo.',
+      zipTooLarge: 'Este archivo zip, o su contenido, es demasiado grande para importarlo.',
+      zipNoDeckFile:
+        'No se encontró ningún archivo de mazo. El zip debe contener un archivo de mazo JSON en su nivel superior.',
+      zipSeveralDeckFiles: 'El zip contiene más de un archivo JSON. Deja un solo archivo de mazo.',
+      zipUnsafePath: 'El zip contiene un archivo con una ruta no segura, por lo que no se importó.',
+      filesNotSaved:
+        'No se pudieron guardar los archivos del mazo en este dispositivo, por lo que el mazo no se importó.',
     },
     importAlert: {
       successTitle: 'Mazo importado',
@@ -125,6 +141,10 @@ const messages: Catalogue = {
       skippedCards: {
         one: '{count} tarjeta incompleta omitida.',
         other: '{count} tarjetas incompletas omitidas.',
+      },
+      missingFiles: {
+        one: 'Falta en el zip {count} archivo usado por las tarjetas.',
+        other: 'Faltan en el zip {count} archivos usados por las tarjetas.',
       },
       failedTitle: 'Error al importar',
       failedWithDetails: 'No se pudo importar el archivo: {details}',
@@ -349,6 +369,8 @@ const messages: Catalogue = {
       confirmMessage:
         '¿Publicar "{name}" para que cualquiera pueda descargarlo? Si ya compartiste este mazo, se actualiza la copia compartida.',
       confirmButton: 'Compartir',
+      confirmWithFilesMessage:
+        '¿Publicar "{name}" y sus archivos para que cualquiera pueda descargarlos? Si ya compartiste este mazo, se actualiza la copia compartida.',
       noCardsMessage: 'Añade al menos una tarjeta antes de compartir este mazo.',
       successTitle: 'Mazo compartido',
       successMessage: '"{name}" ya está en los mazos de la comunidad.',
@@ -359,6 +381,14 @@ const messages: Catalogue = {
       server: 'El servicio de la comunidad tuvo un problema. Inténtalo de nuevo más tarde.',
       notOwner: 'Este mazo se compartió desde otro dispositivo, por lo que no se puede actualizar desde este.',
       invalid: 'Este mazo no se puede compartir. Comprueba que tenga un título y tarjetas completas.',
+      tooLarge:
+        'Este mazo, con sus archivos, es demasiado grande para compartirlo con la comunidad. Quita o reduce algunos archivos e inténtalo de nuevo.',
+      kindMismatch:
+        'La copia compartida de este mazo se publicó con o sin archivos de forma distinta a la actual, por lo que no se puede actualizar desde aquí.',
+      packageMismatch:
+        'Este mazo cambió o no se pudo comprobar su archivo, por lo que no se descargó. Recarga la lista e inténtalo de nuevo.',
+      filesUnreadable:
+        'No se pudieron leer algunos archivos de este mazo, por lo que no se compartió. Inténtalo de nuevo.',
     },
   },
   decks: {

@@ -10,9 +10,11 @@ import { useT } from '../i18n/I18nProvider';
 import { useDecks } from '../state/DecksContext';
 import { DecksStackParamList } from '../navigation/types';
 import { CommunityError, CommunityErrorCode, fetchCommunityDecks } from '../services/communityDecks';
+import { downloadCommunityPackage } from '../services/communityPackages';
+import { addDeckWithFiles } from '../services/addDeckWithFiles';
 import { loadAuthorUuid } from '../storage/identityStorage';
 import { categoryDisplayName, resolveCategoryReference } from '../utils/categories';
-import { CommunityDeckFile, importOfCommunityFile, isOwnedBy } from '../utils/communityDeck';
+import { importOfCommunityFile, isOwnedBy } from '../utils/communityDeck';
 import {
   CommunityGroup,
   CommunityGroupSelection,
@@ -20,6 +22,9 @@ import {
   groupCommunityDecks,
   selectionOfCommunityGroup,
 } from '../utils/communityGroups';
+import { CommunityItem, CommunityPackageItem, communityItemCardCount } from '../utils/communityPackage';
+import { formatFileSize } from '../utils/fileSize';
+import { importFailureMessage, importSuccessMessage } from '../utils/importMessages';
 import { filterByTitle } from '../utils/search';
 import { colors, spacing } from '../theme';
 
@@ -30,19 +35,22 @@ type Status = 'loading' | 'ready' | 'error';
 const DOWNLOAD_DEBOUNCE_MS = 1000;
 
 export default function CommunityDecksScreen({ navigation }: Props) {
-  const { categories, addDeck } = useDecks();
+  const { categories, addDeck, deleteDeck } = useDecks();
   const t = useT();
   const [status, setStatus] = useState<Status>('loading');
   const [errorCode, setErrorCode] = useState<CommunityErrorCode>('network');
-  const [files, setFiles] = useState<CommunityDeckFile[]>([]);
+  const [items, setItems] = useState<CommunityItem[]>([]);
   const [authorUuid, setAuthorUuid] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   // null is the Category level; otherwise the Deck level of that group.
   const [selection, setSelection] = useState<CommunityGroupSelection | null>(null);
+  // The deck id of the package being downloaded; every Download button waits while one is.
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const downloadInFlight = useRef(false);
   const lastDownloadAt = useRef(0);
   const loadId = useRef(0);
 
-  const groups = useMemo(() => groupCommunityDecks(files, categories, t), [files, categories, t]);
+  const groups = useMemo(() => groupCommunityDecks(items, categories, t), [items, categories, t]);
   const activeGroup = useMemo(
     () => (selection === null ? undefined : findCommunityGroup(groups, selection)),
     [groups, selection],
@@ -86,7 +94,7 @@ export default function CommunityDecksScreen({ navigation }: Props) {
         loadAuthorUuid().catch(() => null),
       ]);
       if (thisLoad === loadId.current) {
-        setFiles(list);
+        setItems(list);
         setAuthorUuid(uuid);
         setStatus('ready');
       }
@@ -103,28 +111,72 @@ export default function CommunityDecksScreen({ navigation }: Props) {
   }, [load]);
 
   // The Deck level searches within its group; the Category level, across every group.
-  const visibleFiles = useMemo(
-    () => filterByTitle(activeGroup ? activeGroup.files : files, query, file => file.title),
-    [activeGroup, files, query],
+  const visibleItems = useMemo(
+    () => filterByTitle(activeGroup ? activeGroup.files : items, query, item => item.title),
+    [activeGroup, items, query],
   );
-  const showGrid = activeGroup === undefined && files.length > 0 && query.trim() === '';
+  const showGrid = activeGroup === undefined && items.length > 0 && query.trim() === '';
 
   const openGroup = useCallback((group: CommunityGroup) => {
     setSelection(selectionOfCommunityGroup(group));
     setQuery('');
   }, []);
 
+  const downloadPackage = useCallback(
+    async (item: CommunityPackageItem) => {
+      // The ref, not the state, is the guard: state is stale until the next render.
+      downloadInFlight.current = true;
+      setDownloadingId(item.deck_id);
+      try {
+        const downloaded = await downloadCommunityPackage(item);
+        const deck = await addDeckWithFiles(
+          {
+            name: downloaded.deck.title ?? item.title,
+            description: downloaded.deck.description,
+            // The manifest's category, which is also what the screen groups by.
+            categoryId: item.category,
+            sourceFileName: null,
+            cards: downloaded.deck.cards,
+            ...(downloaded.isOwn ? { communityId: item.deck_id } : {}),
+          },
+          downloaded.staged,
+          { addDeck, deleteDeck },
+        );
+        Alert.alert(
+          t('importExport.importAlert.successTitle'),
+          importSuccessMessage(t, {
+            name: deck.name,
+            cardCount: deck.cards.length,
+            skipped: downloaded.deck.skippedCards,
+            skippedUnit: 'cards',
+            missingFiles: downloaded.missingFileCount,
+          }),
+        );
+      } catch (downloadError) {
+        Alert.alert(t('importExport.importAlert.failedTitle'), importFailureMessage(t, downloadError));
+      } finally {
+        downloadInFlight.current = false;
+        setDownloadingId(null);
+      }
+    },
+    [addDeck, deleteDeck, t],
+  );
+
   const download = useCallback(
-    (file: CommunityDeckFile) => {
+    (item: CommunityItem) => {
       // A double tap would otherwise add the copy twice.
-      if (Date.now() - lastDownloadAt.current < DOWNLOAD_DEBOUNCE_MS) {
+      if (downloadInFlight.current || Date.now() - lastDownloadAt.current < DOWNLOAD_DEBOUNCE_MS) {
         return;
       }
       lastDownloadAt.current = Date.now();
-      const own = authorUuid !== null && isOwnedBy(file, authorUuid);
+      if (item.kind === 'package') {
+        downloadPackage(item);
+        return;
+      }
+      const own = authorUuid !== null && isOwnedBy(item, authorUuid);
       const deck = addDeck({
-        ...importOfCommunityFile(file),
-        ...(own ? { communityId: file.deck_id } : {}),
+        ...importOfCommunityFile(item),
+        ...(own ? { communityId: item.deck_id } : {}),
       });
       Alert.alert(
         t('importExport.importAlert.successTitle'),
@@ -134,7 +186,7 @@ export default function CommunityDecksScreen({ navigation }: Props) {
         }),
       );
     },
-    [addDeck, authorUuid, t],
+    [addDeck, authorUuid, downloadPackage, t],
   );
 
   if (status === 'loading') {
@@ -160,7 +212,7 @@ export default function CommunityDecksScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      {files.length > 0 ? (
+      {items.length > 0 ? (
         <SearchBar
           autoFocus={false}
           value={query}
@@ -210,13 +262,14 @@ export default function CommunityDecksScreen({ navigation }: Props) {
         </ScrollView>
       ) : (
         <FlatList
-          data={visibleFiles}
-          keyExtractor={file => file.deck_id}
+          data={visibleItems}
+          extraData={downloadingId}
+          keyExtractor={item => item.deck_id}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerStyle={[styles.listContent, files.length === 0 && styles.listContentEmpty]}
+          contentContainerStyle={[styles.listContent, items.length === 0 && styles.listContentEmpty]}
           ListEmptyComponent={
-            files.length === 0 ? (
+            items.length === 0 ? (
               <EmptyState title={t('community.emptyTitle')} message={t('community.emptyMessage')} />
             ) : (
               <EmptyState
@@ -232,8 +285,11 @@ export default function CommunityDecksScreen({ navigation }: Props) {
               title={item.title}
               description={item.description}
               category={activeGroup ? null : resolveCategoryReference(item.category, categories)}
-              cardCount={item.cards.length}
+              cardCount={communityItemCardCount(item)}
               mine={authorUuid !== null && isOwnedBy(item, authorUuid)}
+              sizeLabel={item.kind === 'package' && item.size > 0 ? formatFileSize(item.size, t) : null}
+              downloading={downloadingId === item.deck_id}
+              downloadDisabled={downloadingId !== null}
               onDownload={() => download(item)}
             />
           )}

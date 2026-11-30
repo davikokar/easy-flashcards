@@ -5,6 +5,9 @@
 name = "autumn-dew-fc59"
 main = "src/index.ts"
 compatibility_date = "2025-01-01"
+# POST /package (ADR-0025) base64-encodes zips with the native Buffer, which needs this flag.
+# Workers Free plan: do not add [limits], which is paid-plan only.
+compatibility_flags = ["nodejs_compat"]
 
 [vars]
 GITHUB_REPO = "davikokar/community-decks"
