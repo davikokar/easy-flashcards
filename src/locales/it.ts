@@ -526,6 +526,7 @@ export const it: Language = {
       },
       headerToolbar: {
         clearCompletedItem: 'Rimuovi sessioni completate',
+        discardUncompletedItem: 'Scarta sessioni non terminate',
       },
       emptyState: {
         noSessionsTitle: 'Ancora nessuna sessione',
@@ -553,6 +554,15 @@ export const it: Language = {
         title: 'Scarta sessione',
         message:
           'Scartare la sessione non terminata di "{deckName}"? Anche le sue risposte vengono rimosse dalle Statistiche.',
+      },
+      discardUncompletedSessionsAlert: {
+        title: 'Scarta sessioni non terminate',
+        nothingToDiscard: 'Nessuna sessione non terminata da scartare.',
+        message: {
+          one: "Scartare {count} sessione non terminata? Anche le sue risposte vengono rimosse dalle Statistiche. L'operazione non può essere annullata.",
+          other:
+            "Scartare {count} sessioni non terminate? Anche le loro risposte vengono rimosse dalle Statistiche. L'operazione non può essere annullata.",
+        },
       },
       clearSessionAlert: {
         title: 'Rimuovi sessione',

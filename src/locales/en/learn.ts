@@ -5,6 +5,7 @@ export const learn = {
   },
   headerToolbar: {
     clearCompletedItem: 'Clear completed sessions',
+    discardUncompletedItem: 'Discard uncompleted sessions',
   },
   emptyState: {
     noSessionsTitle: 'No sessions yet',
@@ -31,6 +32,15 @@ export const learn = {
     title: 'Discard session',
     message:
       'Discard the unfinished session for "{deckName}"? Its answers are also removed from Statistics.',
+  },
+  discardUncompletedSessionsAlert: {
+    title: 'Discard uncompleted sessions',
+    nothingToDiscard: 'No uncompleted sessions to discard.',
+    message: {
+      one: 'Discard {count} unfinished session? Its answers are also removed from Statistics. This cannot be undone.',
+      other:
+        'Discard {count} unfinished sessions? Their answers are also removed from Statistics. This cannot be undone.',
+    },
   },
   clearSessionAlert: {
     title: 'Clear session',

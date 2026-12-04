@@ -516,6 +516,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'Tamamlanan oturumları temizle',
+      discardUncompletedItem: 'Bitmemiş oturumları at',
     },
     emptyState: {
       noSessionsTitle: 'Henüz oturum yok',
@@ -542,6 +543,15 @@ const messages: Catalogue = {
       title: 'Oturumu at',
       message:
         '"{deckName}" destesindeki bitmemiş oturum atılsın mı? Cevapları da istatistiklerden kaldırılır.',
+    },
+    discardUncompletedSessionsAlert: {
+      title: 'Bitmemiş oturumları at',
+      nothingToDiscard: 'Atılacak bitmemiş oturum yok.',
+      message: {
+        one: '{count} bitmemiş oturum atılsın mı? Cevapları da istatistiklerden kaldırılır. Bu işlem geri alınamaz.',
+        other:
+          '{count} bitmemiş oturum atılsın mı? Cevapları da istatistiklerden kaldırılır. Bu işlem geri alınamaz.',
+      },
     },
     clearSessionAlert: {
       title: 'Oturumu temizle',

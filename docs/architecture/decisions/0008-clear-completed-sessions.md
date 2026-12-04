@@ -219,6 +219,114 @@ archiving, and a cleared session's answers count in every timeframe. One detail 
 The sessions key is now `@easy-flashcards/sessions/v2`
 ([ADR-0004](0004-versioned-defensive-storage.md) Amendment 4); `clearedAt` keeps its meaning there.
 
+## Amendment 3 — 2026-12-04
+
+The project owner asked that clearing a session by swiping its card should not ask for
+confirmation. The decision above is unchanged — clearing is archiving, a cleared session stays
+stored and is counted by every statistic, and only a completed session can be cleared. Two details
+are recorded here:
+
+- **Swipe to clear is one more way to clear one session.** It landed without an amendment, as a
+  gesture onto the existing `clearSession`: dragging a completed, not-yet-cleared Session card to
+  the right past a threshold clears it. An active session's card does not move, so the gesture can
+  never reach `deleteSession`. Its rules are pure, in
+  [`src/utils/swipeToClear.ts`](../../../src/utils/swipeToClear.ts).
+- **The swipe clears without a confirmation.** Once the card has slid off the row, the Learn screen
+  calls `clearSession` directly; no `Alert` is shown. The reasons:
+  - **Clearing deletes nothing.** The session, its results and the card counters are untouched,
+    and every statistic reads the same before and after. What a confirmation protects here is the
+    session's place in the Learn list, not the user's data.
+  - **A swipe is a deliberate gesture.** It has to be mostly sideways, rightward, and released past
+    a distance or as a fling from far enough; a shorter drag springs back, and an active card does
+    not move at all. The thresholds are unchanged by this amendment.
+  - **A confirmation after the gesture defeats it.** The swipe exists to clear quickly; asking
+    again makes it slower than the menu item it accelerates.
+- **Every other path keeps its confirmation.** **Clear session** in the Session options menu — the
+  way to clear without a gesture, and the one screen-reader users have — **Clear completed
+  sessions**, which clears many at once, and every path that really deletes: **Discard session**,
+  *Delete deck* and *Reset statistics*. No delete is ever unconfirmed. The UI vocabulary's rule
+  that a destructive action is confirmed by an `Alert` gains this one exception, and the wording
+  of it belongs there.
+
+**There is still no undo or restore**, and this makes the *Negative* consequence above costlier: a
+mistaken swipe now hides a session with no chance to cancel, and its error-review state
+([ADR-0009](0009-error-review-marks-cards-fixed.md)) is hidden with it. Its data stays intact and
+counted. This amendment does not mitigate that. An undo after a swipe would need no storage change
+— `clearedAt: null` on a completed session is already a valid record — but it would need a new
+reducer action that un-clears a session, which reverses this record's *Retention* rule for that
+case; it is not decided here and would be a further amendment.
+
+## Amendment 4 — 2026-12-04
+
+Recorded ahead of the work it governs. The project owner asked that discarding unfinished sessions
+get the same two shortcuts clearing has: an item in the Learn screen's **App menu** that discards
+every one, and a swipe to the right on an unfinished session's card that discards it with no
+confirmation. The decision above is unchanged — clearing is archiving, only a completed session can
+be cleared, and **Discard session** is a real delete that withdraws the session's answers from its
+deck's card counters (Amendment 2). What is added, and what it reverses:
+
+- **Discard uncompleted sessions**, a destructive item in the Learn screen's App menu after
+  **Clear completed sessions**, with the `delete` glyph. It calls a new reducer action,
+  **`deleteActiveSessions`**, exposed as `deleteActiveSessions()` on `DecksContextValue`
+  ([ADR-0003](0003-single-context-reducer-store.md)). In **one dispatch** it removes every active
+  session (`completedAt === null`) and withdraws each one's results from its deck's card counters,
+  never below zero, exactly as `deleteSession` does for one. Completed sessions, cleared or not,
+  are untouched, and so is every deck with no active session. With no active session it returns the
+  state unchanged.
+- **One action, not `deleteSession` in a loop.** A loop would keep the counters right after each
+  dispatch, but the set to delete would be chosen by the screen from the state it last rendered,
+  and each id would go to an action that does not check the session is still active. The action
+  chooses the set in the reducer, against the state it changes, as `clearCompletedSessions` does;
+  there is one state change and one save; and the reducer test can hold the counters equal to the
+  answer log across it ([ADR-0015](0015-answers-carry-a-timestamp-under-v2-keys.md)).
+- **The menu item keeps a confirmation.** An `Alert` gives the number of sessions and says their
+  answers are also removed from Statistics, with **Cancel** and a destructive **Discard**; with
+  none to discard it says so and dispatches nothing. The owner asked for no confirmation on the
+  swipe only, and this item deletes several sessions' answers at once with no undo — the most
+  destructive action on the screen. This is recorded as an assumption; the owner can reverse it
+  with a further amendment.
+- **Swipe to discard.** Dragging an **active** Session card to the right — which until now did not
+  move at all — reveals a danger-red area on its left holding the `delete` glyph, and releasing it
+  past the threshold calls `deleteSession` for that session **at once, with no `Alert`**. A
+  completed card keeps **Swipe to clear** (Amendment 3). Both gestures use the same pure rules and
+  thresholds, in [`src/utils/swipeToClear.ts`](../../../src/utils/swipeToClear.ts), and one row
+  component serves both.
+- **This reverses two lines of Amendment 3, for the swipe only.** Amendment 3 recorded that an
+  active session's card does not move, "so the gesture can never reach `deleteSession`", and that
+  "no delete is ever unconfirmed". Both stop holding for Swipe to discard, because the owner asked
+  for it. Amendment 3's main reason does **not** carry over: clearing deletes nothing, and a
+  discard deletes the session and its answers, which leave every statistic, All time included, and
+  lower its cards' counters. Nothing takes that back. What remains of the reasoning is that the
+  swipe is a deliberate, mostly sideways gesture past a threshold, and that a confirmation after it
+  would defeat it. **Every other delete keeps its confirmation**: **Discard session** in the
+  Session options menu — still the way to discard without a gesture, and what screen-reader users
+  have — **Discard uncompleted sessions**, *Delete deck* and *Reset statistics*.
+- **`deleteSession` now refuses a completed session.** It returns the state unchanged for an
+  unknown id **or a session that is not active**. No caller passes a completed one today; the guard
+  makes sure an unconfirmed gesture, or a later caller, cannot withdraw a completed session's
+  answers. The *Negative* consequence above that "`deleteSession` still deletes whatever it is
+  given", and Amendment 2's note repeating it, no longer hold. *Delete deck* and *Reset statistics*
+  do not go through `deleteSession` and are unchanged.
+- **Unaffected:** an active session's `fixedCardIds` is always empty
+  ([ADR-0009](0009-error-review-marks-cards-fixed.md)), so no review state is lost; an active
+  session with no answers is removed and changes no counter; an answer whose card has left the
+  deck is skipped, as Amendment 2's withdrawal already does. [ADR-0005](0005-answers-recorded-immediately.md)
+  Amendment 4's one exception to "there is no undo" — Discard withdraws its answers — now has a
+  bulk path and an unconfirmed gesture; the exception itself is unchanged, so ADR-0005 is not
+  amended. ADR-0003 governs the new action as written ("a new operation is a new action plus a new
+  function", and its Amendment 1: the `Action` union is the list), so it is not amended either.
+- **Nothing persisted changes.** No key, no stored shape.
+
+The *Negative* side grows. **A mistaken swipe on an active card now loses real answers**, with no
+chance to cancel and nothing to undo, where a mistaken Swipe to clear only hid a session. Active
+cards also gain a horizontal drag beside their **Resume** button and Session options menu; the
+claim rule is unchanged, and a tap still reaches both. `DecksContextValue` gains a function, and
+every screen consumes it. **An undo is not decided here.** It would need no storage change — a
+reducer action that puts the discarded session back and adds its results to the counters again,
+plus a transient control to offer it, which the app does not have — but because the withdrawal
+never takes a counter below zero, re-adding is exact only when no counter was clamped. It is the
+recommended follow-up and would be a further amendment.
+
 ## References
 
 - [ADR-0002](0002-sessions-are-snapshots.md) — amended by this record (Amendment 1)
@@ -232,14 +340,20 @@ The sessions key is now `@easy-flashcards/sessions/v2`
 - [ADR-0009](0009-error-review-marks-cards-fixed.md) — the review state a cleared original keeps
   (Amendment 1)
 - [ADR-0015](0015-answers-carry-a-timestamp-under-v2-keys.md) — Discard withdraws its answers
-  (Amendment 2)
+  (Amendment 2); the counters stay equal to the answer log across a bulk discard (Amendment 4)
 - [`src/types.ts`](../../../src/types.ts) — `Session`
 - [`src/storage/sessionsStorage.ts`](../../../src/storage/sessionsStorage.ts)
-- [`src/state/reducer.ts`](../../../src/state/reducer.ts) — `deleteSession`, `deleteDeck`,
-  `resetDeckStats`, `startSession`
+- [`src/state/reducer.ts`](../../../src/state/reducer.ts) — `deleteSession` (an active session
+  only; a completed one leaves the state unchanged), `deleteActiveSessions` (Amendment 4),
+  `deleteDeck`, `resetDeckStats`, `startSession`
 - [`src/utils/stats.ts`](../../../src/utils/stats.ts) — `isSessionActive`, `summarizeSessions`,
   `summarizeSessionsByDeck`, `sortSessions`
 - [`src/screens/LearnScreen.tsx`](../../../src/screens/LearnScreen.tsx) — the Session options menu
+  and, since Amendment 3, the unconfirmed swipe; since Amendment 4, the unconfirmed discard swipe
+  and the App menu's Discard uncompleted sessions
+- [`src/components/SessionSwipeRow.tsx`](../../../src/components/SessionSwipeRow.tsx) and
+  [`src/utils/swipeToClear.ts`](../../../src/utils/swipeToClear.ts) — Swipe to clear
+  (Amendment 3) and Swipe to discard (Amendment 4)
 - [ARCHITECTURE.md §2, §3, §5, §8](../ARCHITECTURE.md) — updated for this record by the change that
   implemented it, and links back to it
 - [AGENTS.md](../../../AGENTS.md) — *Storage keys*, *What to ask before doing*

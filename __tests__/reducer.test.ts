@@ -572,6 +572,19 @@ describe('reducer: deleteSession and clearing', () => {
     expect(reducer(state, { type: 'deleteSession', sessionId: 'zzz' })).toBe(state);
   });
 
+  it('returns the same state for a completed session, cleared or not', () => {
+    const counted: Card = { ...card('a'), okCount: 1, lastReviewedAt: 7 };
+    const done = session('done', 'd', {
+      completedAt: 5,
+      results: [{ cardId: 'a', answer: 'ok', answeredAt: 5 }],
+    });
+    const cleared = session('cleared', 'd', { completedAt: 5, clearedAt: 6 });
+    const state = stateOf([{ ...deck('d', []), cards: [counted] }], [done, cleared]);
+
+    expect(reducer(state, { type: 'deleteSession', sessionId: 'done' })).toBe(state);
+    expect(reducer(state, { type: 'deleteSession', sessionId: 'cleared' })).toBe(state);
+  });
+
   describe('withdrawing answers', () => {
     const counted = (id: string, okCount: number, okeishCount: number, notOkCount: number): Card => ({
       ...card(id),
@@ -682,6 +695,123 @@ describe('reducer: deleteSession and clearing', () => {
   });
 });
 
+describe('reducer: deleteActiveSessions', () => {
+  const counted = (id: string, okCount: number, okeishCount: number, notOkCount: number): Card => ({
+    ...card(id),
+    okCount,
+    okeishCount,
+    notOkCount,
+    lastReviewedAt: 7,
+  });
+  const answered = (cardId: string, answer: Answer): SessionResult => ({
+    cardId,
+    answer,
+    answeredAt: 5,
+  });
+
+  it('removes every active session and withdraws its answers from its own deck', () => {
+    const d1: Deck = { ...deck('d1', []), cards: [counted('a', 3, 0, 1), counted('b', 1, 1, 0)] };
+    const d2: Deck = { ...deck('d2', []), cards: [counted('x', 2, 0, 0)] };
+    const state = stateOf(
+      [d1, d2],
+      [
+        session('s1', 'd1', { results: [answered('a', 'ok'), answered('b', 'okeish')] }),
+        session('s2', 'd1', { results: [answered('a', 'notOk')] }),
+        session('s3', 'd2', { results: [answered('x', 'ok')] }),
+      ],
+    );
+
+    const next = reducer(state, { type: 'deleteActiveSessions' });
+
+    expect(next.sessions).toEqual([]);
+    expect(next.decks[0].cards.map(c => [c.okCount, c.okeishCount, c.notOkCount])).toEqual([
+      [2, 0, 0],
+      [1, 0, 0],
+    ]);
+    expect(next.decks[1].cards.map(c => [c.okCount, c.okeishCount, c.notOkCount])).toEqual([[1, 0, 0]]);
+  });
+
+  it('leaves completed sessions, cleared or not, and their counters alone', () => {
+    const d: Deck = { ...deck('d', []), cards: [counted('a', 2, 0, 0)] };
+    const done = session('done', 'd', { completedAt: 5, results: [answered('a', 'ok')] });
+    const cleared = session('cleared', 'd', {
+      completedAt: 5,
+      clearedAt: 6,
+      results: [answered('a', 'ok')],
+    });
+    const state = stateOf(
+      [d],
+      [session('active', 'd', { results: [answered('a', 'ok')] }), done, cleared],
+    );
+
+    const next = reducer(state, { type: 'deleteActiveSessions' });
+
+    expect(next.sessions).toEqual([done, cleared]);
+    expect(next.sessions[0]).toBe(done);
+    expect(next.decks[0].cards[0].okCount).toBe(1);
+  });
+
+  it('removes an active session with no answers and changes no counter', () => {
+    const d: Deck = { ...deck('d', []), cards: [counted('a', 2, 0, 0)] };
+    const state = stateOf([d], [session('s', 'd')]);
+
+    const next = reducer(state, { type: 'deleteActiveSessions' });
+
+    expect(next.sessions).toEqual([]);
+    expect(next.decks[0]).toBe(d);
+  });
+
+  it('never takes a counter below zero and skips an answer whose card was removed', () => {
+    const d: Deck = { ...deck('d', []), cards: [counted('a', 1, 0, 0)] };
+    const state = stateOf(
+      [d],
+      [
+        session('s', 'd', {
+          results: [answered('gone', 'ok'), answered('a', 'ok'), answered('a', 'ok')],
+        }),
+      ],
+    );
+
+    const next = reducer(state, { type: 'deleteActiveSessions' });
+
+    expect(next.decks[0].cards).toHaveLength(1);
+    expect(next.decks[0].cards[0]).toMatchObject({ okCount: 0, okeishCount: 0, notOkCount: 0 });
+  });
+
+  it('removes sessions whose deck no longer exists', () => {
+    const state = stateOf([], [session('s', 'gone', { results: [answered('a', 'ok')] })]);
+
+    expect(reducer(state, { type: 'deleteActiveSessions' }).sessions).toEqual([]);
+  });
+
+  it('keeps the same object for a deck with no active session', () => {
+    const withActive: Deck = { ...deck('d1', []), cards: [counted('a', 1, 0, 0)] };
+    const untouched: Deck = { ...deck('d2', []), cards: [counted('x', 1, 0, 0)] };
+    const state = stateOf(
+      [withActive, untouched],
+      [
+        session('s', 'd1', { results: [answered('a', 'ok')] }),
+        session('done', 'd2', { completedAt: 5, results: [answered('x', 'ok')] }),
+      ],
+    );
+
+    const next = reducer(state, { type: 'deleteActiveSessions' });
+
+    expect(next.decks[0]).not.toBe(withActive);
+    expect(next.decks[1]).toBe(untouched);
+  });
+
+  it('returns the same state when there is no active session', () => {
+    const state = stateOf(
+      [deck('d', ['a'])],
+      [session('done', 'd', { completedAt: 5 }), session('cleared', 'd', { completedAt: 5, clearedAt: 6 })],
+    );
+
+    expect(reducer(state, { type: 'deleteActiveSessions' })).toBe(state);
+    expect(reducer(stateOf([], []), { type: 'deleteActiveSessions' })).toEqual(stateOf([], []));
+  });
+});
+
 describe('reducer: resetDeckStats', () => {
   it('zeroes the deck, drops its sessions and leaves other decks alone', () => {
     const counted: Card = { ...card('a'), okCount: 2, okeishCount: 1, notOkCount: 3, lastReviewedAt: 7 };
@@ -779,7 +909,7 @@ describe('reducer: counters and the answer log', () => {
     at,
   });
 
-  it('stay equal after recording, discarding, editing and resetting', () => {
+  it('stay equal after recording, discarding, editing, resetting and bulk discarding', () => {
     const d1 = deck('d1', ['a', 'b', 'c']);
     const d2 = deck('d2', ['x', 'y']);
     const actions: Action[] = [
@@ -809,6 +939,9 @@ describe('reducer: counters and the answer log', () => {
       { type: 'resetDeckStats', deckId: 'd2' },
       { type: 'startSession', session: session('s4', 'd1', { cardIds: ['a', 'b'] }) },
       answer('s4', 'a', 'ok', 50),
+      { type: 'startSession', session: session('s5', 'd2', { cardIds: ['x', 'y'] }) },
+      answer('s5', 'x', 'ok', 55),
+      { type: 'deleteActiveSessions' },
       { type: 'clearCompletedSessions', at: 60 },
     ];
 
@@ -823,6 +956,6 @@ describe('reducer: counters and the answer log', () => {
       );
     }
 
-    expect(getGlobalStats(state.decks)).toMatchObject({ okCount: 2, okeishCount: 0, notOkCount: 1 });
+    expect(getGlobalStats(state.decks)).toMatchObject({ okCount: 1, okeishCount: 0, notOkCount: 1 });
   });
 });

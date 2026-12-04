@@ -6,6 +6,7 @@ import {
   canRecordAnswer,
   clearCompletedSessionsAt,
   clearSessionAt,
+  isSessionActive,
   prependSessionClearing,
 } from '../utils/stats';
 
@@ -38,6 +39,7 @@ export type Action =
   | { type: 'recordAnswer'; sessionId: string; cardId: string; answer: Answer; at: number }
   | { type: 'recordReviewAnswer'; sessionId: string; cardId: string; answer: Answer }
   | { type: 'deleteSession'; sessionId: string }
+  | { type: 'deleteActiveSessions' }
   | { type: 'clearCompletedSessions'; at: number }
   | { type: 'clearSession'; sessionId: string; at: number }
   | { type: 'resetDeckStats'; deckId: string }
@@ -204,7 +206,7 @@ export function reducer(state: State, action: Action): State {
     }
     case 'deleteSession': {
       const session = state.sessions.find(item => item.id === action.sessionId);
-      if (!session) {
+      if (!session || !isSessionActive(session)) {
         return state;
       }
       return {
@@ -213,6 +215,27 @@ export function reducer(state: State, action: Action): State {
         decks: state.decks.map(deck =>
           deck.id === session.deckId ? withdrawAnswers(deck, session.results) : deck,
         ),
+      };
+    }
+    case 'deleteActiveSessions': {
+      const active = state.sessions.filter(isSessionActive);
+      if (active.length === 0) {
+        return state;
+      }
+      const resultsByDeck = new Map<string, SessionResult[]>();
+      for (const session of active) {
+        resultsByDeck.set(session.deckId, [
+          ...(resultsByDeck.get(session.deckId) ?? []),
+          ...session.results,
+        ]);
+      }
+      return {
+        ...state,
+        sessions: state.sessions.filter(session => !isSessionActive(session)),
+        decks: state.decks.map(deck => {
+          const results = resultsByDeck.get(deck.id);
+          return results && results.length > 0 ? withdrawAnswers(deck, results) : deck;
+        }),
       };
     }
     case 'clearCompletedSessions': {

@@ -24,7 +24,8 @@ export type MenuIconName =
   | 'mail'
   | 'info'
   | 'cup'
-  | 'lock';
+  | 'lock'
+  | 'broom';
 
 type Props = { name: MenuIconName; color: string; size?: number };
 
@@ -236,6 +237,23 @@ function Glyph({ name, color }: { name: MenuIconName; color: string }) {
         <View style={styles.container}>
           <View style={[styles.lockShackle, { borderColor: color }]} />
           <View style={[styles.lockBody, { backgroundColor: color }]} />
+        </View>
+      );
+    case 'broom':
+      return (
+        <View style={styles.container}>
+          <View style={styles.broomTilt}>
+            <View style={[styles.broomHandle, { backgroundColor: color }]} />
+            <View style={[styles.broomBand, { backgroundColor: color }]} />
+            <View style={[styles.broomHead, { borderBottomColor: color }]} />
+            <View style={[styles.broomTooth, styles.broomTooth1, { borderTopColor: color }]} />
+            <View style={[styles.broomTooth, styles.broomTooth2, { borderTopColor: color }]} />
+            <View style={[styles.broomTooth, styles.broomTooth3, { borderTopColor: color }]} />
+          </View>
+          <View style={[styles.broomSparkleBar, styles.broomLargeAcross, { backgroundColor: color }]} />
+          <View style={[styles.broomSparkleBar, styles.broomLargeDown, { backgroundColor: color }]} />
+          <View style={[styles.broomSparkleBar, styles.broomSmallAcross, { backgroundColor: color }]} />
+          <View style={[styles.broomSparkleBar, styles.broomSmallDown, { backgroundColor: color }]} />
         </View>
       );
   }
@@ -789,5 +807,93 @@ const styles = StyleSheet.create({
     width: 12,
     height: 9,
     borderRadius: 2,
+  },
+  // An upright broom (handle, band, trapezoid head, three teeth) in a box turned 45 degrees
+  // clockwise, so the handle points up and right. Parts overlap by half a point to avoid seams.
+  broomTilt: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 20,
+    height: 20,
+    transform: [{ rotate: '45deg' }],
+  },
+  broomHandle: {
+    position: 'absolute',
+    top: 1,
+    left: 9,
+    width: 2,
+    height: 9.5,
+    borderRadius: 1,
+  },
+  broomBand: {
+    position: 'absolute',
+    top: 9,
+    left: 6.5,
+    width: 7,
+    height: 2,
+    borderRadius: 1,
+  },
+  // 5 wide at the top, 9 at the bottom.
+  broomHead: {
+    position: 'absolute',
+    top: 10.5,
+    left: 5.5,
+    width: 9,
+    height: 5.5,
+    borderBottomWidth: 5.5,
+    borderLeftWidth: 2,
+    borderRightWidth: 2,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+  },
+  broomTooth: {
+    position: 'absolute',
+    top: 15.5,
+    width: 0,
+    height: 0,
+    borderTopWidth: 3.5,
+    borderLeftWidth: 1.5,
+    borderRightWidth: 1.5,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+  },
+  broomTooth1: {
+    left: 5.5,
+  },
+  broomTooth2: {
+    left: 8.5,
+  },
+  broomTooth3: {
+    left: 11.5,
+  },
+  // Two plus-shaped sparkles at the upper left, a large one and a small one.
+  broomSparkleBar: {
+    position: 'absolute',
+    borderRadius: 0.75,
+  },
+  broomLargeAcross: {
+    top: 3.75,
+    left: 0.5,
+    width: 7,
+    height: 1.5,
+  },
+  broomLargeDown: {
+    top: 1,
+    left: 3.25,
+    width: 1.5,
+    height: 7,
+  },
+  broomSmallAcross: {
+    top: 1.75,
+    left: 8,
+    width: 5,
+    height: 1.5,
+  },
+  broomSmallDown: {
+    top: 0,
+    left: 9.75,
+    width: 1.5,
+    height: 5,
   },
 });

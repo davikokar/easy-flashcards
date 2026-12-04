@@ -69,11 +69,14 @@ each card.
   not cleared, unfinished first, each with its progress split into ok / okeish / not ok. Resume a
   session in progress. Replay a completed one to play the same cards again as a new session, which
   takes the original's place in the list (the original is cleared, and still counts in
-  Statistics). *Start a new session* in a session's menu studies the whole deck again and leaves
-  the session where it is. Either way the new session keeps the original's direction. Completed
+  Statistics), and keeps the original's direction. Completed
   sessions can also be cleared from the list, one at a time or all at once; they still count in
-  Statistics. Discarding an unfinished session deletes it and takes its answers back out of the
-  statistics.
+  Statistics. To clear one, use its menu, which asks first, or swipe its card to the right, which
+  clears it straight away with no undo; a short swipe springs back. Discarding an unfinished
+  session deletes it and takes its answers back out of the statistics. Use its menu, which asks
+  first, or swipe its card to the right, which discards it straight away with no undo, or discard
+  every unfinished session at once with *Discard uncompleted sessions* in the Learn tab's menu,
+  which asks first.
 - **Error review**: a completed session with cards you missed or were unsure of shows a review
   button with the number still to fix. Reviewing goes through those cards once, in the session's
   order and direction; answering *Ok* marks a card fixed for that session, and the others stay for
@@ -302,7 +305,7 @@ with `npm run android`; reloading the JavaScript in Metro is not enough. The fir
 | --- | --- |
 | [src/navigation](src/navigation) | Bottom tabs + per-tab native stacks |
 | [src/screens](src/screens) | One file per screen: decks, sessions and study, categories, statistics |
-| [src/components](src/components) | Flip card, HTML renderer, buttons, progress bars, the session history chart, dialogs, category tiles, squares and pickers, colour sliders |
+| [src/components](src/components) | Flip card, HTML renderer, buttons, progress bars, the session history chart, the session card's swipe to clear or discard, dialogs, category tiles, squares and pickers, colour sliders |
 | [src/state](src/state) | Context store (`DecksContext.tsx`) over a pure reducer (`reducer.ts`), auto-persisting |
 | [src/storage](src/storage) | AsyncStorage read/write with defensive normalisation, one module per key |
 | [src/services](src/services) | Document picker + file read + CSV or JSON parsing; deck and sample deck export through the save dialog; reading the device language; share, store, mail and link hand-offs; the in-app tip purchase; the community decks' network calls and the author identity |
@@ -322,7 +325,7 @@ with `npm run android`; reloading the JavaScript in Metro is not enough. The fir
   ([src/components/RichText.tsx](src/components/RichText.tsx)) built on nested `Text` nodes.
 - `react-native-svg` draws the session chart on a deck's statistics screen, and is used for data
   charts only: icons are drawn from plain views or Android vector drawables, and card HTML is
-  rendered as text
+  rendered as text, or in a web view for a deck with files
   ([ADR-0018](docs/architecture/decisions/0018-react-native-svg-draws-charts.md)). It is a native
   module, and npm does not check it against the React Native version, so a React Native upgrade
   needs its supported versions checked by hand.

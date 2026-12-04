@@ -300,19 +300,32 @@ the owning document instead, so that adding an ADR or a screen does not touch an
   `clearedAt !== null` (`isSessionCleared` in `stats.ts`): it drops off the Learn screen but stays
   in storage and is still counted by every session statistic. Only a completed session can be
   cleared. **Clear session** on a completed session and **Clear completed sessions** call
-  `clearSession` / `clearCompletedSessions`; the **Replay button** clears its original too, through
+  `clearSession` / `clearCompletedSessions`, each after a confirmation. A Session card swipes to
+  the right through one component, `SessionSwipeRow`, with its rules in
+  `src/utils/swipeToClear.ts`, and the swipe has two actions. **Swipe to clear**, on a completed
+  card, is a second way to clear one session: past the threshold it calls the same `clearSession`
+  **with no confirmation and no undo**
+  ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 3).
+  **Swipe to discard**, on an active card, calls `deleteSession` the same way, **with no
+  confirmation and no undo**, although that is a real delete
+  ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 4). Do not
+  extend that exception to clearing or discarding many sessions: **Clear completed sessions** and
+  **Discard uncompleted sessions** keep their confirmation. The **Replay button** clears its original too, through
   `replaySession`, which starts the new session and clears the source in **one dispatch** — do not
   rebuild it from `startSession` plus `clearSession`
   ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 1).
-  **Discard session** on an active session is the only
-  UI path that deletes one, through `deleteSession`, and it is an undo: in the same dispatch it
-  withdraws the session's answers from its deck's card counters, never below zero, so they leave
-  every statistic ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md)
-  Amendment 2). *Delete deck* and *Reset statistics* still
+  **Discard session** and **Swipe to discard** on an active session, and **Discard uncompleted
+  sessions** in the Learn screen's App menu, are the only UI paths that delete one, and each is an
+  undo: `deleteSession` for one session and `deleteActiveSessions` for every active one — a single
+  dispatch, not `deleteSession` in a loop — withdraw the sessions' answers from their decks' card
+  counters in the same dispatch, never below zero, so they leave every statistic
+  ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md) Amendments 2 and 4).
+  *Delete deck* and *Reset statistics* still
   remove that deck's sessions, cleared ones included
-  ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md)). Do not call
-  `deleteSession` on a completed session — nothing in the reducer stops it, and it would take that
-  session's answers out of the counters and out of every statistic.
+  ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md)). `deleteSession`
+  refuses a completed session: the reducer returns the state unchanged for one, because deleting
+  it would take that session's answers out of the counters and out of every statistic. Keep that
+  guard, and do not route a completed session's removal around it.
 - **An answer is recorded the moment it is given**, not at the end of a session: `recordAnswer`
   appends `{ cardId, answer, answeredAt }` to `session.results` and bumps the card's counters in
   one dispatch, `answeredAt` being the dispatch's `at`
@@ -671,8 +684,10 @@ Recorded here so they are not rediscovered as surprises. The full list, with rea
   `direction="ltr"` on the `NavigationContainer` keep it left-to-right — except that **the first
   launch on a right-to-left device can still be laid out right-to-left once**, because React
   Native reads those settings when it creates the root view. Only `android:supportsRtl="false"` in
-  the manifest would close that, and it has not been approved. The hand-drawn icons and the Study
-  screen's swipe direction assume left-to-right. The language is chosen on the Settings screen,
+  the manifest would close that, and it has not been approved. The hand-drawn icons, the Study
+  screen's swipe direction and the Learn screen's Session card swipe (**Swipe to clear** and
+  **Swipe to discard**) assume left-to-right. The
+  language is chosen on the Settings screen,
   stored, and applied at once (ADR-0020 Amendment 4); the device's language is the default,
   read once when `I18nProvider` mounts, so a device-language change made while the app runs is
   followed only after a restart. **The migrated UI has not been seen on a device in any

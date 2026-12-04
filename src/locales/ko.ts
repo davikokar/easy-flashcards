@@ -506,6 +506,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: '완료한 세션 지우기',
+      discardUncompletedItem: '끝나지 않은 세션 버리기',
     },
     emptyState: {
       noSessionsTitle: '아직 세션이 없어요',
@@ -532,6 +533,14 @@ const messages: Catalogue = {
       title: '세션 버리기',
       message:
         '"{deckName}" 덱의 끝나지 않은 세션을 버릴까요? 답변도 통계에서 삭제돼요.',
+    },
+    discardUncompletedSessionsAlert: {
+      title: '끝나지 않은 세션 버리기',
+      nothingToDiscard: '버릴 미완료 세션이 없어요.',
+      message: {
+        other:
+          '끝나지 않은 세션 {count}개를 버릴까요? 답변도 통계에서 삭제돼요. 이 작업은 되돌릴 수 없어요.',
+      },
     },
     clearSessionAlert: {
       title: '세션 지우기',

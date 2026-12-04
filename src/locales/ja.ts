@@ -508,6 +508,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: '完了したセッションをクリア',
+      discardUncompletedItem: '未完了のセッションを破棄',
     },
     emptyState: {
       noSessionsTitle: 'セッションがまだありません',
@@ -534,6 +535,14 @@ const messages: Catalogue = {
       title: 'セッションを破棄',
       message:
         '「{deckName}」の未完了のセッションを破棄しますか？その回答も統計から削除されます。',
+    },
+    discardUncompletedSessionsAlert: {
+      title: '未完了のセッションを破棄',
+      nothingToDiscard: '破棄できる未完了のセッションはありません。',
+      message: {
+        other:
+          '未完了の{count}件のセッションを破棄しますか？その回答も統計から削除されます。この操作は元に戻せません。',
+      },
     },
     clearSessionAlert: {
       title: 'セッションをクリア',

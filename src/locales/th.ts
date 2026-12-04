@@ -508,6 +508,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'ล้างเซสชันที่เสร็จสิ้น',
+      discardUncompletedItem: 'ละทิ้งเซสชันที่ยังไม่จบ',
     },
     emptyState: {
       noSessionsTitle: 'ยังไม่มีเซสชัน',
@@ -534,6 +535,14 @@ const messages: Catalogue = {
       title: 'ละทิ้งเซสชัน',
       message:
         'ละทิ้งเซสชันที่ยังไม่จบของ "{deckName}" หรือไม่ คำตอบของเซสชันจะถูกนำออกจากสถิติด้วย',
+    },
+    discardUncompletedSessionsAlert: {
+      title: 'ละทิ้งเซสชันที่ยังไม่จบ',
+      nothingToDiscard: 'ไม่มีเซสชันที่ยังไม่จบให้ละทิ้ง',
+      message: {
+        other:
+          'ละทิ้ง {count} เซสชันที่ยังไม่จบหรือไม่ คำตอบของเซสชันจะถูกนำออกจากสถิติด้วย และไม่สามารถย้อนกลับได้',
+      },
     },
     clearSessionAlert: {
       title: 'ล้างเซสชัน',

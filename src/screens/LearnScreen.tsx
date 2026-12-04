@@ -7,6 +7,7 @@ import EmptyState from '../components/EmptyState';
 import HeaderToolbar from '../components/HeaderToolbar';
 import SearchBar from '../components/SearchBar';
 import SessionCard from '../components/SessionCard';
+import SessionSwipeRow from '../components/SessionSwipeRow';
 import { useT } from '../i18n/I18nProvider';
 import { useDecks } from '../state/DecksContext';
 import { LearnStackParamList, RootTabParamList } from '../navigation/types';
@@ -41,6 +42,7 @@ export default function LearnScreen({ navigation }: Props) {
     deleteSession,
     clearSession,
     clearCompletedSessions,
+    deleteActiveSessions,
   } = useDecks();
   const t = useT();
   const openSettings = useOpenSettings();
@@ -52,6 +54,7 @@ export default function LearnScreen({ navigation }: Props) {
     [ordered, query],
   );
   const clearableCount = useMemo(() => clearableSessionCount(sessions), [sessions]);
+  const activeCount = useMemo(() => sessions.filter(isSessionActive).length, [sessions]);
   const reviewStates = useMemo(() => {
     const states = new Map<string, ReturnType<typeof getReviewState>>();
     for (const session of ordered) {
@@ -111,6 +114,28 @@ export default function LearnScreen({ navigation }: Props) {
     );
   }, [clearableCount, clearCompletedSessions, t]);
 
+  const confirmDiscardUncompleted = useCallback(() => {
+    if (activeCount === 0) {
+      Alert.alert(
+        t('learn.discardUncompletedSessionsAlert.title'),
+        t('learn.discardUncompletedSessionsAlert.nothingToDiscard'),
+      );
+      return;
+    }
+    Alert.alert(
+      t('learn.discardUncompletedSessionsAlert.title'),
+      t('learn.discardUncompletedSessionsAlert.message', { count: activeCount }),
+      [
+        { text: t('common.actions.cancel'), style: 'cancel' },
+        {
+          text: t('common.actions.discard'),
+          style: 'destructive',
+          onPress: deleteActiveSessions,
+        },
+      ],
+    );
+  }, [activeCount, deleteActiveSessions, t]);
+
   const toolbar = useMemo(
     () => (
       <HeaderToolbar
@@ -120,15 +145,28 @@ export default function LearnScreen({ navigation }: Props) {
         menuItems={[
           {
             label: t('learn.headerToolbar.clearCompletedItem'),
-            icon: 'delete',
+            icon: 'broom',
             destructive: true,
             onPress: confirmClearCompleted,
+          },
+          {
+            label: t('learn.headerToolbar.discardUncompletedItem'),
+            icon: 'delete',
+            destructive: true,
+            onPress: confirmDiscardUncompleted,
           },
         ]}
         onOpenSettings={openSettings}
       />
     ),
-    [toggleSearch, searchOpen, confirmClearCompleted, t, openSettings],
+    [
+      toggleSearch,
+      searchOpen,
+      confirmClearCompleted,
+      confirmDiscardUncompleted,
+      t,
+      openSettings,
+    ],
   );
 
   useLayoutEffect(() => {
@@ -247,33 +285,38 @@ export default function LearnScreen({ navigation }: Props) {
                 }
               : undefined;
           return (
-            <SessionCard
-              deckName={item.deckName}
-              description={sessionDescriptions.get(item.id) ?? ''}
-              category={sessionCategories.get(item.id) ?? null}
-              isActive={isActive}
-              inverted={item.inverted}
-              answeredCount={item.results.length}
-              cardCount={cardCount}
-              tally={tally}
-              shares={sessionProgressShares(tally, cardCount)}
-              startedLabel={formatDate(item.startedAt, t)}
-              menuItems={[
-                {
-                  label: isActive
-                    ? t('learn.sessionOptionsMenu.discardItem')
-                    : t('learn.sessionOptionsMenu.clearItem'),
-                  icon: 'delete',
-                  destructive: true,
-                  onPress: () => confirmDelete(item),
-                },
-              ]}
-              onResume={
-                isActive ? () => navigation.navigate('Study', { sessionId: item.id }) : undefined
-              }
-              onReplay={isActive ? undefined : () => replay(item)}
-              review={review}
-            />
+            <SessionSwipeRow
+              key={item.id}
+              action={isActive ? 'discard' : 'clear'}
+              onSwipe={() => (isActive ? deleteSession(item.id) : clearSession(item.id))}>
+              <SessionCard
+                deckName={item.deckName}
+                description={sessionDescriptions.get(item.id) ?? ''}
+                category={sessionCategories.get(item.id) ?? null}
+                isActive={isActive}
+                inverted={item.inverted}
+                answeredCount={item.results.length}
+                cardCount={cardCount}
+                tally={tally}
+                shares={sessionProgressShares(tally, cardCount)}
+                startedLabel={formatDate(item.startedAt, t)}
+                menuItems={[
+                  {
+                    label: isActive
+                      ? t('learn.sessionOptionsMenu.discardItem')
+                      : t('learn.sessionOptionsMenu.clearItem'),
+                    icon: isActive ? 'delete' : 'broom',
+                    destructive: true,
+                    onPress: () => confirmDelete(item),
+                  },
+                ]}
+                onResume={
+                  isActive ? () => navigation.navigate('Study', { sessionId: item.id }) : undefined
+                }
+                onReplay={isActive ? undefined : () => replay(item)}
+                review={review}
+              />
+            </SessionSwipeRow>
           );
         }}
       />

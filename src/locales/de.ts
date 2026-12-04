@@ -525,6 +525,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'Abgeschlossene Sitzungen entfernen',
+      discardUncompletedItem: 'Unvollständige Sitzungen verwerfen',
     },
     emptyState: {
       noSessionsTitle: 'Noch keine Sitzungen',
@@ -552,6 +553,15 @@ const messages: Catalogue = {
       title: 'Sitzung verwerfen',
       message:
         'Die unvollständige Sitzung für „{deckName}“ verwerfen? Ihre Antworten werden auch aus der Statistik entfernt.',
+    },
+    discardUncompletedSessionsAlert: {
+      title: 'Unvollständige Sitzungen verwerfen',
+      nothingToDiscard: 'Keine unvollständigen Sitzungen zum Verwerfen.',
+      message: {
+        one: '{count} unvollständige Sitzung verwerfen? Ihre Antworten werden auch aus der Statistik entfernt. Das lässt sich nicht rückgängig machen.',
+        other:
+          '{count} unvollständige Sitzungen verwerfen? Ihre Antworten werden auch aus der Statistik entfernt. Das lässt sich nicht rückgängig machen.',
+      },
     },
     clearSessionAlert: {
       title: 'Sitzung entfernen',

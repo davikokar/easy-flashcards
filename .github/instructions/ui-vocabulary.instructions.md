@@ -115,15 +115,15 @@ Statistics screens; the Categories screen mounts it (boxed) directly, with no Se
 navigator sets no default `headerRight`. It takes optional `extraItems` so a
 screen can add items without `AppMenu` gaining store knowledge: each root screen overrides
 `headerRight` itself (via `navigation.setOptions`), and the Learn screen's Header toolbar passes
-`menuItems` that supply **Clear completed sessions**.
+`menuItems` that supply **Clear completed sessions** and **Discard uncompleted sessions**.
 
 ## Header and menus
 
 - **App menu** (`AppMenu`, labelled `App menu`): the three-dot control at the right of the header
   on every tab's root screen — inside the **Header toolbar** on the Decks, Learn and Statistics
   screens, and on its own on the Categories screen (boxed in both). Holds **Export sample deck**
-  and **Settings**, which opens the **Settings screen**; on the Learn screen it also holds **Clear completed sessions**,
-  first. Detail screens do not show it. Aliases: **the
+  and **Settings**, which opens the **Settings screen**; on the Learn screen it also holds two items,
+  first **Clear completed sessions** and then **Discard uncompleted sessions**. Detail screens do not show it. Aliases: **the
   header menu**, **the overflow menu**
 - **Kebab menu** (`KebabMenu`): the reusable three-dot control. Default label `More options`;
   callers override it. Opens a **Menu sheet**. Has a `plain` variant (bare dots) and a `boxed`
@@ -142,8 +142,8 @@ screen can add items without `AppMenu` gaining store knowledge: each root screen
   marked by colour alone. Every other sheet is a list of actions and marks nothing.
 - **Menu icon** (`MenuIcon`): the small glyph on a menu item, and also used outside menus (the
   **Header toolbar**, the **Search bar**, the **Card search field**, the **Sort button**, the
-  **Deck meta row**, the **Session card footer**, the **Stat tiles** and
-  the **Remove card button**). The available names
+  **Deck meta row**, the **Session card footer**, the **Stat tiles**, the **Remove card button**, the
+  **Clear swipe area** and the **Discard swipe area**). The available names
   are the `MenuIconName` type in
   [src/components/MenuIcons.tsx](../../src/components/MenuIcons.tsx), and every glyph is drawn from
   nested `View`s. An optional `size` scales a glyph from its 20-point grid. **Reuse an existing
@@ -155,7 +155,11 @@ screen can add items without `AppMenu` gaining store knowledge: each root screen
   down) is the **Sort button**'s glyph and means ordering the list, not narrowing it. `back` (a
   left-pointing arrow: a triangular head and a stem) is the **Back to sessions** action's glyph and
   means leaving the Study screen's summary for the Learn list; it is not the header's back arrow,
-  which the navigator draws.
+  which the navigator draws. `broom` (a small broom tilted 45 degrees, handle at the upper right,
+  with two plus-shaped sparkles at the upper left) is the glyph of **clearing**: the session is
+  hidden from the Learn list and its results are kept. It is on **Clear completed sessions**,
+  **Clear session** and the **Clear swipe area**. It is not `delete`, which stays for **Discard
+  session**, **Discard uncompleted sessions**, the **Discard swipe area** and every real deletion (decks, cards, categories, **Reset statistics**).
 - **Export sample deck dialog** (in `AppMenu`): the centred `Modal` explaining the two sample
   files it saves, a CSV and a JSON of the same deck — how the CSV is laid out, what the JSON adds
   back, and that basic HTML is allowed, in a body that scrolls — with **Export** and **Cancel**
@@ -322,8 +326,8 @@ outcomes.
 - **Inverted session**: a session whose faces are swapped — the Flip card's front shows each
   card's answer and its back the question
   ([ADR-0010](../../docs/architecture/decisions/0010-inverted-sessions.md)). The direction is fixed
-  when the session is created and never changes. It is kept by the **Replay button**, **Start a
-  new session** and **Study the whole deck again**, and a **Review pass** shows the faces in the
+  when the session is created and never changes. It is kept by the **Replay button** and **Study
+  the whole deck again**, and a **Review pass** shows the faces in the
   original session's direction. Only starting from a deck chooses a direction; the plain **Start
   session button** is never inverted. Statistics do not distinguish it.
 - **Export to file**: the item in the **Deck options menu** (`export` glyph, **before Delete deck**
@@ -559,8 +563,8 @@ sections below say where the two differ; everything else applies to both.
   **clears the original** (a **Cleared session**: the completed Session card leaves the list and a
   new active one takes its place), keeps the original's **inverted** setting, and opens the
   new session in the Study screen. No confirmation. If the deck is gone or no card resolves it
-  shows a `Deck unavailable` alert and changes nothing. Not **Start a new session** in the Session
-  options menu, which is also counted and over the whole deck but clears nothing.
+  shows a `Deck unavailable` alert and changes nothing. Not **Study the whole deck again** on the
+  **Session summary**, which is also counted and over the whole deck but clears nothing.
 - **Review errors button**: the warning icon-only Button with a `replay` glyph, shown **only on a
   completed session that ever had missed or unsure cards** (hidden when it never had any, and when
   its deck no longer resolves), to the left of the Replay button. Labelled ``Review the {n} missed
@@ -584,25 +588,74 @@ sections below say where the two differ; everything else applies to both.
 - **Cleared session**: a completed session the user removed from the Learn list
   ([ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md)). It is hidden
   from the Learn screen but kept and **still counted everywhere** (Sessions tile, Deck meta row,
-  Figures ribbon, Session history card), and there is no way to show it again. A session becomes cleared in three ways:
-  **Clear session** (one), **Clear completed sessions** (all), and the **Replay button**
-  (the replayed one). Say "clear", never "delete", for this; only
-  **Discard session** really deletes. An active session cannot be cleared.
+  Figures ribbon, Session history card), and there is no way to show it again. A session becomes cleared in four ways:
+  **Clear session** (one), **Swipe to clear** (one, by gesture), **Clear completed sessions** (all),
+  and the **Replay button** (the replayed one). Say "clear", never "delete", for this; only
+  **Discard session**, **Swipe to discard** and **Discard uncompleted sessions** really delete, and
+  only an active session. An active session cannot be cleared.
 - **Clear completed sessions**: the destructive item at the top of the **App menu** on the Learn
-  screen (delete glyph). With nothing to clear it alerts `No completed sessions to clear.`;
+  screen (`broom` glyph). With nothing to clear it alerts `No completed sessions to clear.`;
   otherwise an `Alert` says how many completed sessions will be removed from the list and that
   their results stay in Statistics, with **Cancel** and a destructive **Clear**.
+- **Discard uncompleted sessions**: the destructive item in the **App menu** on the Learn screen,
+  after **Clear completed sessions** (`delete` glyph). A real delete of **every active session**
+  at once, which also **removes their answers from Statistics**
+  ([ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 4).
+  It keeps its confirmation: an `Alert` gives how many sessions will be discarded and says their
+  answers are removed from Statistics, with **Cancel** and a destructive **Discard**; with no
+  active session it alerts that there is nothing to discard and changes nothing. Completed
+  sessions, cleared or not, are never touched. Not **Discard session**, which discards one, and
+  not **Clear completed sessions**, which archives and deletes nothing.
+- **Swipe to clear**: the gesture that clears one session — dragging a **completed, not-yet-cleared**
+  Session card to the right, which reveals the **Clear swipe area** on its left. Releasing past a
+  threshold slides the card off and **clears the session at once, with no confirmation** — the
+  owner's explicit request
+  ([ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 3);
+  there is no `Alert` and no cancel step, and nothing undoes it. A shorter drag springs back and
+  clears nothing. It is for **completed** cards only: it only ever offers **Clear session**, and
+  deletes nothing; an **active** card swipes to discard instead (**Swipe to discard**). A swipe to
+  the left does nothing. It is an
+  accelerator, not the only path — **Clear session** in the **Session options menu** stays the
+  way to do it without a gesture, keeps its `clearSessionAlert` confirmation, and is what
+  screen-reader users have instead of the swipe. Not the
+  **Study screen**'s flip card swipe, which moves between cards. One component, `SessionSwipeRow`
+  (`action: 'clear' | 'discard'`), serves both swipes with the same gesture rules.
+- **Swipe to discard**: the gesture that discards one session — dragging an **active** Session
+  card to the right, which reveals the **Discard swipe area** on its left. Releasing past the same
+  threshold as **Swipe to clear** slides the card off and **discards the session at once, with no
+  confirmation** — the owner's explicit request
+  ([ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 4);
+  there is no `Alert` and no cancel step, and **nothing undoes it**. A shorter drag springs back
+  and discards nothing, and a swipe to the left does nothing. Unlike a clear, a discard is a real
+  delete: the session's answers leave every statistic. It is an accelerator, not the only path —
+  **Discard session** in the **Session options menu** stays the way to do it without a gesture,
+  keeps its `discardSessionAlert` confirmation, and is what screen-reader users have instead of the
+  swipe. A **completed** card never swipes to discard. Not **Swipe to clear**, which archives and
+  deletes nothing, and not the **Study screen**'s flip card swipe.
+- **Clear swipe area**: the `colors.success` area revealed on the left of a Session card while it
+  is moved by **Swipe to clear**, holding the `broom` **Menu icon** tinted `colors.background`.
+  Decoration for the gesture only: hidden from accessibility, and faded in as the card is
+  moved, so nothing of it shows at rest. Green because clearing keeps the results, unlike **Discard session**,
+  which is danger red. Not a button and not the **Clear completed sessions** item, though both
+  show the `broom` glyph.
+- **Discard swipe area**: the `colors.danger` area revealed on the left of a Session card while it
+  is moved by **Swipe to discard**, holding the `delete` **Menu icon** tinted `colors.background`.
+  Built and behaving as the **Clear swipe area** — hidden from accessibility, faded in as the card
+  is moved, nothing of it at rest — and red because a discard loses the session's answers. Not a
+  button and not the **Discard uncompleted sessions** item or **Discard session**, though all
+  show the `delete` glyph.
 - **Session options menu**: the Kebab menu on a Session card, labelled
   ``Options for the {deck name} session``. Its Menu sheet is titled with the deck name, after the
-  session's deck's **Category square** when it has a category. Holds **Start a new session** (a
-  counted session over the whole deck, in deck order, keeping the session's **inverted** setting; it clears nothing and
-  shows `Deck unavailable` when the deck is gone or empty) and a destructive item
-  labelled **Discard session** when active (a real delete, which also **removes the session's
-  answers from Statistics** — its Alert says so,
+  session's deck's **Category square** when it has a category. Holds one destructive item,
+  confirmed by an Alert: **Discard session** when the session is active (a real delete, which also
+  **removes the session's answers from Statistics** — its Alert says so,
   [ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 2) and
   **Clear session** when completed
   (archives it as a **Cleared session**; the confirmation says its results stay in Statistics).
-  **Clear session** was **Delete session** before ADR-0008.
+  **Swipe to discard** and **Swipe to clear** are the same two actions by gesture, without the
+  confirmation.
+  **Clear session** carries the `broom` glyph and **Discard session** the `delete` glyph, so the
+  two never look alike. **Clear session** was **Delete session** before ADR-0008.
 - **Sessions empty state**: `No sessions yet` when no session exists at all, and `No sessions to
   show` when sessions exist but every one is cleared (its message says cleared sessions still count
   in Statistics). Both carry a **Go to decks** action.
@@ -1258,7 +1311,17 @@ These are constraints, not suggestions. Each one is load-bearing somewhere.
   `Never`; `formatRate` returns `--`. Both no-data cases are deliberately distinct from `0%`. A date
   keeps the device's regional format, whatever language the text is in.
 - **A destructive action is confirmed by an `Alert`, and its menu item carries `destructive: true`.**
-  Both, every time.
+  Both, every time. There are two documented exceptions, both gestures the owner asked for with no
+  confirmation. **Swipe to clear** clears a completed session with no `Alert` because clearing
+  deletes nothing
+  ([ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 3).
+  **Swipe to discard** discards an active session with no `Alert` even though that **is** a real
+  delete — the session's answers leave every statistic and nothing undoes it
+  ([ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 4); the
+  reasoning is only that the owner asked and that the swipe is a deliberate, mostly sideways drag
+  past a threshold, so do not treat it as a precedent for any other delete. Every menu path —
+  **Clear session**, **Discard session**, **Clear completed sessions** and **Discard uncompleted
+  sessions** — and every other real delete still confirms.
 
 ## Naming and the catalogue
 

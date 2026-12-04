@@ -504,6 +504,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: '清除已完成的学习会话',
+      discardUncompletedItem: '放弃未完成的学习会话',
     },
     emptyState: {
       noSessionsTitle: '还没有学习会话',
@@ -530,6 +531,14 @@ const messages: Catalogue = {
       title: '放弃学习会话',
       message:
         '要放弃“{deckName}”未完成的学习会话吗？它的答案也会从统计中移除。',
+    },
+    discardUncompletedSessionsAlert: {
+      title: '放弃未完成的学习会话',
+      nothingToDiscard: '没有可放弃的未完成学习会话。',
+      message: {
+        other:
+          '要放弃 {count} 个未完成的学习会话吗？它们的答案也会从统计中移除。此操作无法撤销。',
+      },
     },
     clearSessionAlert: {
       title: '清除学习会话',
