@@ -562,7 +562,6 @@ export const pl: Language = {
       },
       headerToolbar: {
         clearCompletedItem: 'Wyczyść ukończone sesje',
-        discardUncompletedItem: 'Odrzuć nieukończone sesje',
       },
       emptyState: {
         noSessionsTitle: 'Brak sesji',
@@ -592,17 +591,6 @@ export const pl: Language = {
         title: 'Odrzuć sesję',
         message:
           'Odrzucić nieukończoną sesję talii "{deckName}"? Jej odpowiedzi zostaną też usunięte ze statystyk.',
-      },
-      discardUncompletedSessionsAlert: {
-        title: 'Odrzuć nieukończone sesje',
-        nothingToDiscard: 'Brak nieukończonych sesji do odrzucenia.',
-        message: {
-          one: 'Odrzucić {count} nieukończoną sesję? Jej odpowiedzi zostaną też usunięte ze statystyk. Tej operacji nie można cofnąć.',
-          few: 'Odrzucić {count} nieukończone sesje? Ich odpowiedzi zostaną też usunięte ze statystyk. Tej operacji nie można cofnąć.',
-          many: 'Odrzucić {count} nieukończonych sesji? Ich odpowiedzi zostaną też usunięte ze statystyk. Tej operacji nie można cofnąć.',
-          other:
-            'Odrzucić {count} nieukończonych sesji? Ich odpowiedzi zostaną też usunięte ze statystyk. Tej operacji nie można cofnąć.',
-        },
       },
       clearSessionAlert: {
         title: 'Wyczyść sesję',

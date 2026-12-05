@@ -523,7 +523,6 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'Limpiar sesiones completadas',
-      discardUncompletedItem: 'Descartar sesiones sin terminar',
     },
     emptyState: {
       noSessionsTitle: 'Aún no hay sesiones',
@@ -551,15 +550,6 @@ const messages: Catalogue = {
       title: 'Descartar sesión',
       message:
         '¿Descartar la sesión sin terminar de "{deckName}"? Sus respuestas también se quitan de Estadísticas.',
-    },
-    discardUncompletedSessionsAlert: {
-      title: 'Descartar sesiones sin terminar',
-      nothingToDiscard: 'No hay sesiones sin terminar que descartar.',
-      message: {
-        one: '¿Descartar {count} sesión sin terminar? Sus respuestas también se quitan de Estadísticas. No se puede deshacer.',
-        other:
-          '¿Descartar {count} sesiones sin terminar? Sus respuestas también se quitan de Estadísticas. No se puede deshacer.',
-      },
     },
     clearSessionAlert: {
       title: 'Limpiar sesión',

@@ -537,7 +537,6 @@ export const fr: Language = {
       },
       headerToolbar: {
         clearCompletedItem: 'Effacer les sessions terminées',
-        discardUncompletedItem: 'Abandonner les sessions inachevées',
       },
       emptyState: {
         noSessionsTitle: 'Aucune session pour le moment',
@@ -565,15 +564,6 @@ export const fr: Language = {
         title: 'Abandonner la session',
         message:
           'Abandonner la session inachevée pour «\u00a0{deckName}\u00a0»\u00a0? Ses réponses sont aussi retirées des statistiques.',
-      },
-      discardUncompletedSessionsAlert: {
-        title: 'Abandonner les sessions inachevées',
-        nothingToDiscard: 'Aucune session inachevée à abandonner.',
-        message: {
-          one: 'Abandonner {count} session inachevée\u00a0? Ses réponses sont aussi retirées des statistiques. Cette action est irréversible.',
-          other:
-            'Abandonner {count} sessions inachevées\u00a0? Leurs réponses sont aussi retirées des statistiques. Cette action est irréversible.',
-        },
       },
       clearSessionAlert: {
         title: 'Effacer la session',

@@ -529,7 +529,6 @@ export const pt: Language = {
       },
       headerToolbar: {
         clearCompletedItem: 'Limpar sessões concluídas',
-        discardUncompletedItem: 'Descartar sessões não concluídas',
       },
       emptyState: {
         noSessionsTitle: 'Nenhuma sessão ainda',
@@ -557,15 +556,6 @@ export const pt: Language = {
         title: 'Descartar sessão',
         message:
           'Descartar a sessão não concluída de "{deckName}"? As respostas dela também são removidas das Estatísticas.',
-      },
-      discardUncompletedSessionsAlert: {
-        title: 'Descartar sessões não concluídas',
-        nothingToDiscard: 'Não há sessões não concluídas para descartar.',
-        message: {
-          one: 'Descartar {count} sessão não concluída? As respostas dela também são removidas das Estatísticas. Não é possível desfazer.',
-          other:
-            'Descartar {count} sessões não concluídas? As respostas delas também são removidas das Estatísticas. Não é possível desfazer.',
-        },
       },
       clearSessionAlert: {
         title: 'Limpar sessão',

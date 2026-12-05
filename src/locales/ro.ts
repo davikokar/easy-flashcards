@@ -549,7 +549,6 @@ export const ro: Language = {
       },
       headerToolbar: {
         clearCompletedItem: 'Elimină sesiunile finalizate',
-        discardUncompletedItem: 'Renunță la sesiunile nefinalizate',
       },
       emptyState: {
         noSessionsTitle: 'Nicio sesiune încă',
@@ -578,16 +577,6 @@ export const ro: Language = {
         title: 'Renunță la sesiune',
         message:
           'Renunți la sesiunea nefinalizată pentru "{deckName}"? Răspunsurile ei sunt eliminate și din Statistici.',
-      },
-      discardUncompletedSessionsAlert: {
-        title: 'Renunță la sesiunile nefinalizate',
-        nothingToDiscard: 'Nu există sesiuni nefinalizate la care să renunți.',
-        message: {
-          one: 'Renunți la {count} sesiune nefinalizată? Răspunsurile ei sunt eliminate și din Statistici. Acțiunea nu poate fi anulată.',
-          few: 'Renunți la {count} sesiuni nefinalizate? Răspunsurile lor sunt eliminate și din Statistici. Acțiunea nu poate fi anulată.',
-          other:
-            'Renunți la {count} de sesiuni nefinalizate? Răspunsurile lor sunt eliminate și din Statistici. Acțiunea nu poate fi anulată.',
-        },
       },
       clearSessionAlert: {
         title: 'Elimină sesiunea',

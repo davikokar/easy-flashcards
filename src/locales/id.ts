@@ -511,7 +511,6 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'Bersihkan sesi selesai',
-      discardUncompletedItem: 'Buang sesi yang belum selesai',
     },
     emptyState: {
       noSessionsTitle: 'Belum ada sesi',
@@ -538,14 +537,6 @@ const messages: Catalogue = {
       title: 'Buang sesi',
       message:
         'Buang sesi yang belum selesai untuk "{deckName}"? Jawabannya juga dihapus dari Statistik.',
-    },
-    discardUncompletedSessionsAlert: {
-      title: 'Buang sesi yang belum selesai',
-      nothingToDiscard: 'Tidak ada sesi yang belum selesai untuk dibuang.',
-      message: {
-        other:
-          'Buang {count} sesi yang belum selesai? Jawabannya juga dihapus dari Statistik. Tindakan ini tidak dapat dibatalkan.',
-      },
     },
     clearSessionAlert: {
       title: 'Bersihkan sesi',

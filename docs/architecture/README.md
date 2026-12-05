@@ -144,17 +144,6 @@ for the required format and status rules.
 > ADR-0024's flip requirement and is release-blocking until a device spike or the persistent
 > WebView; the Study screen reads every file of the deck; deck CSS loses `url(#…)` references; the
 > Worker publishes an uploaded zip byte for byte and can leave a claimable zip without a manifest.
-> ADR-0008 carries an Amendment 3, recorded ahead of the work that makes **Swipe to clear** clear a
-> completed session without a confirmation, at the owner's request; it also records the swipe
-> itself, which landed without an amendment. Every other clear and every delete keeps its
-> confirmation, and there is still no undo. It changes nothing persisted; ARCHITECTURE.md links to
-> it now that the work has landed.
-> ADR-0008 carries an Amendment 4, recorded ahead of the work that adds **Discard uncompleted
-> sessions** to the Learn screen's App menu — one new reducer action, `deleteActiveSessions`,
-> confirmed — and **Swipe to discard** on an active Session card, which discards it with no
-> confirmation at the owner's request. That reverses, for the swipe only, Amendment 3's "no delete
-> is ever unconfirmed"; `deleteSession` also stops accepting a completed session. It changes
-> nothing persisted. ARCHITECTURE.md links to Amendment 4 now that the work has landed.
 
 ### Index
 

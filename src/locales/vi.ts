@@ -506,7 +506,6 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'Gỡ các phiên đã hoàn thành',
-      discardUncompletedItem: 'Bỏ các phiên chưa hoàn thành',
     },
     emptyState: {
       noSessionsTitle: 'Chưa có phiên học',
@@ -533,14 +532,6 @@ const messages: Catalogue = {
       title: 'Bỏ phiên học',
       message:
         'Bỏ phiên chưa hoàn thành của "{deckName}"? Các câu trả lời của phiên cũng bị xóa khỏi Thống kê.',
-    },
-    discardUncompletedSessionsAlert: {
-      title: 'Bỏ các phiên chưa hoàn thành',
-      nothingToDiscard: 'Không có phiên chưa hoàn thành để bỏ.',
-      message: {
-        other:
-          'Bỏ {count} phiên chưa hoàn thành? Các câu trả lời của các phiên cũng bị xóa khỏi Thống kê. Không thể hoàn tác.',
-      },
     },
     clearSessionAlert: {
       title: 'Gỡ phiên học',

@@ -44,7 +44,6 @@ type DecksContextValue = State & {
   recordAnswer: (sessionId: string, cardId: string, answer: Answer) => void;
   recordReviewAnswer: (sessionId: string, cardId: string, answer: Answer) => void;
   deleteSession: (sessionId: string) => void;
-  deleteActiveSessions: () => void;
   clearCompletedSessions: () => void;
   clearSession: (sessionId: string) => void;
   resetDeckStats: (deckId: string) => void;
@@ -218,7 +217,6 @@ export function DecksProvider({ children }: { children: React.ReactNode }) {
       recordReviewAnswer: (sessionId, cardId, answer) =>
         dispatch({ type: 'recordReviewAnswer', sessionId, cardId, answer }),
       deleteSession: sessionId => dispatch({ type: 'deleteSession', sessionId }),
-      deleteActiveSessions: () => dispatch({ type: 'deleteActiveSessions' }),
       clearCompletedSessions: () => dispatch({ type: 'clearCompletedSessions', at: Date.now() }),
       clearSession: sessionId => dispatch({ type: 'clearSession', sessionId, at: Date.now() }),
       resetDeckStats: deckId => dispatch({ type: 'resetDeckStats', deckId }),
