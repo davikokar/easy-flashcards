@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
-  FlatList,
   KeyboardAvoidingView,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -378,10 +378,11 @@ function DeckListEditor({
     </View>
   );
 
-  const renderDeck = ({ item }: { item: Deck }) => {
+  const renderDeck = (item: Deck) => {
     const cardsLabel = t('common.counts.cards', { count: item.cards.length });
     return (
       <CheckRow
+        key={item.id}
         label={item.name}
         checked={draftDeckSet.has(item.id)}
         onChange={checked => toggleDeck(item.id, checked)}
@@ -397,19 +398,18 @@ function DeckListEditor({
   return (
     // The keyboard overlays the window on this device instead of resizing it.
     <KeyboardAvoidingView behavior="padding" style={styles.container}>
-      <FlatList
-        data={sortedDecks}
-        extraData={draftDeckSet}
-        keyExtractor={deck => deck.id}
+      {/* Every deck is rendered: a FlatList's windowing stopped at its first 10 rows below the tall header. */}
+      <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={styles.content}
-        ListHeaderComponent={header}
-        ListEmptyComponent={
+        contentContainerStyle={styles.content}>
+        {header}
+        {sortedDecks.length === 0 ? (
           <Text style={styles.hint}>{t('deckLists.deckListEditScreen.noDecksHint')}</Text>
-        }
-        renderItem={renderDeck}
-      />
+        ) : (
+          sortedDecks.map(renderDeck)
+        )}
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
