@@ -393,18 +393,35 @@ export const fr: Language = {
           },
           duplicate: 'Une liste portant ce nom existe déjà.',
         },
-        categoriesHeading: 'Catégories',
-        categoriesCaption: 'Tous les paquets d\'une catégorie choisie font partie de la liste.',
-        decksHeading: 'Paquets',
-        decksCaption: 'Les paquets que vous choisissez font aussi partie de la liste.',
-        selectedCount: {
-          one: '{count} sélectionné',
-          other: '{count} sélectionnés',
+        selectionHeading: 'Catégories et paquets',
+        selectionCaption: 'Cochez une catégorie pour inclure tous ses paquets, y compris ceux ajoutés plus tard. Ou cochez les paquets un par un.',
+        includedCount: {
+          one: '{count} paquet inclus',
+          other: '{count} paquets inclus',
         },
+        noCategoryHeading: 'Paquets sans catégorie',
+        emptyCategoriesHeading: 'Catégories sans paquet pour le moment',
+        categoryPartialTrailing: '{selected} sur {count}',
+        categoryA11yLabel: {
+          one: '{name}, {count} paquet',
+          other: '{name}, {count} paquets',
+        },
+        categoryPartialA11yLabel: {
+          one: '{name}, {selected} sur {count} paquet sélectionné',
+          other: '{name}, {selected} sur {count} paquets sélectionnés',
+        },
+        categorySelectA11yHint: 'Inclut tous ses paquets, y compris ceux ajoutés plus tard',
+        categoryDeselectA11yHint: 'Retire la catégorie et ses paquets de la liste',
+        deckA11yLabel: {
+          one: '{name}, {count} carte',
+          other: '{name}, {count} cartes',
+        },
+        deckWithDescriptionA11yLabel: {
+          one: '{name}, {description}, {count} carte',
+          other: '{name}, {description}, {count} cartes',
+        },
+        deckInCategoryA11yHint: 'Inclus via sa catégorie. Le décocher retire la catégorie et conserve ses autres paquets.',
         noDecksHint: 'Vous n\'avez pas encore de paquets.',
-      },
-      checkRow: {
-        a11yLabel: '{name}, {details}',
       },
       listOptionsMenu: {
         triggerA11yLabel: 'Options de la liste',

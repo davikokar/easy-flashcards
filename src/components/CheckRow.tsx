@@ -5,14 +5,23 @@ import { colors, radius, spacing } from '../theme';
 
 type Props = {
   label: string;
-  checked: boolean;
+  /** 'mixed' is a partly chosen group: a bar in the box, and `accessibilityState.checked` 'mixed'. */
+  checked: boolean | 'mixed';
+  /** Receives the next state: true unless the row is checked. */
   onChange: (checked: boolean) => void;
   /** Drawn between the box and the label, e.g. a Category square. */
   leading?: React.ReactNode;
+  /** A short muted line under the label; '' or undefined draws nothing. */
+  description?: string;
   /** A short muted figure at the end of the row, e.g. a card count. */
   trailing?: string;
-  /** Defaults to `label`. */
+  /** Moves the row in by one level, for a row that belongs to the row above. */
+  indented?: boolean;
+  /** Draws the label semi-bold. */
+  emphasized?: boolean;
+  /** Defaults to `label`; build it with the description in it, which is not a focus stop of its own. */
   accessibilityLabel?: string;
+  accessibilityHint?: string;
 };
 
 const TICK_SIZE = 18;
@@ -22,23 +31,43 @@ export default function CheckRow({
   checked,
   onChange,
   leading,
+  description,
   trailing,
+  indented,
+  emphasized,
   accessibilityLabel,
+  accessibilityHint,
 }: Props) {
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ checked }}
-      onPress={() => onChange(!checked)}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <View style={[styles.box, checked && styles.boxChecked]}>
-        {checked ? <AnswerIcon name="tick" color={colors.background} size={TICK_SIZE} /> : null}
+      onPress={() => onChange(checked !== true)}
+      style={({ pressed }) => [styles.row, indented && styles.indented, pressed && styles.pressed]}>
+      <View
+        style={[
+          styles.box,
+          checked === true && styles.boxChecked,
+          checked === 'mixed' && styles.boxMixed,
+        ]}>
+        {checked === true ? (
+          <AnswerIcon name="tick" color={colors.background} size={TICK_SIZE} />
+        ) : null}
+        {checked === 'mixed' ? <View style={styles.mixedBar} /> : null}
       </View>
       {leading}
-      <Text style={styles.label} numberOfLines={2}>
-        {label}
-      </Text>
+      <View style={styles.text}>
+        <Text style={[styles.label, emphasized && styles.labelEmphasized]} numberOfLines={2}>
+          {label}
+        </Text>
+        {description ? (
+          <Text style={styles.description} numberOfLines={2}>
+            {description}
+          </Text>
+        ) : null}
+      </View>
       {trailing !== undefined ? (
         <Text style={styles.trailing} numberOfLines={1}>
           {trailing}
@@ -59,6 +88,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.surfaceAlt,
   },
+  indented: {
+    marginLeft: spacing.lg,
+  },
   pressed: {
     opacity: 0.75,
   },
@@ -75,10 +107,29 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
     backgroundColor: colors.primary,
   },
-  label: {
+  boxMixed: {
+    borderColor: colors.primary,
+  },
+  mixedBar: {
+    width: 12,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: colors.primary,
+  },
+  text: {
     flex: 1,
+    gap: spacing.xs / 2,
+  },
+  label: {
     color: colors.text,
     fontSize: 16,
+  },
+  labelEmphasized: {
+    fontWeight: '600',
+  },
+  description: {
+    color: colors.textMuted,
+    fontSize: 12,
   },
   trailing: {
     flexShrink: 0,

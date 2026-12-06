@@ -385,18 +385,35 @@ export const it: Language = {
           },
           duplicate: 'Esiste già un elenco con questo nome.',
         },
-        categoriesHeading: 'Categorie',
-        categoriesCaption: 'Ogni mazzo di una categoria scelta fa parte dell\'elenco.',
-        decksHeading: 'Mazzi',
-        decksCaption: 'Anche i mazzi che scegli fanno parte dell\'elenco.',
-        selectedCount: {
-          one: '{count} selezionato',
-          other: '{count} selezionati',
+        selectionHeading: 'Categorie e mazzi',
+        selectionCaption: 'Seleziona una categoria per includere tutti i suoi mazzi, anche quelli aggiunti in seguito. Oppure seleziona i mazzi uno per uno.',
+        includedCount: {
+          one: '{count} mazzo incluso',
+          other: '{count} mazzi inclusi',
         },
+        noCategoryHeading: 'Mazzi senza categoria',
+        emptyCategoriesHeading: 'Categorie ancora senza mazzi',
+        categoryPartialTrailing: '{selected} di {count}',
+        categoryA11yLabel: {
+          one: '{name}, {count} mazzo',
+          other: '{name}, {count} mazzi',
+        },
+        categoryPartialA11yLabel: {
+          one: '{name}, {selected} di {count} mazzo selezionato',
+          other: '{name}, {selected} di {count} mazzi selezionati',
+        },
+        categorySelectA11yHint: 'Include tutti i suoi mazzi, anche quelli aggiunti in seguito',
+        categoryDeselectA11yHint: 'Rimuove la categoria e i suoi mazzi dall\'elenco',
+        deckA11yLabel: {
+          one: '{name}, {count} carta',
+          other: '{name}, {count} carte',
+        },
+        deckWithDescriptionA11yLabel: {
+          one: '{name}, {description}, {count} carta',
+          other: '{name}, {description}, {count} carte',
+        },
+        deckInCategoryA11yHint: 'Incluso tramite la sua categoria. Deselezionarlo rimuove la categoria e mantiene gli altri suoi mazzi.',
         noDecksHint: 'Non hai ancora nessun mazzo.',
-      },
-      checkRow: {
-        a11yLabel: '{name}, {details}',
       },
       listOptionsMenu: {
         triggerA11yLabel: 'Opzioni dell\'elenco',

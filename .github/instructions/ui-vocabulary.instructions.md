@@ -86,7 +86,7 @@ stack. The two Categories screens are described in more detail under **Categorie
   tab it came from ([ADR-0021](../../docs/architecture/decisions/0021-settings-screen-language-choice-and-tip-purchase.md)).
   Aliases: **settings**, **the preferences screen** (avoid the second)
 - **New list screen** (`DeckListEditScreen`, route `NewDeckList`, no params): the form that creates a
-  **deck list** — a name, a **Categories checklist** and a **Decks checklist**. Titled `New list`.
+  **deck list** — a name and the **Category and deck list**. Titled `New list`.
   Pushed onto the **root stack**, above the tabs, from the **New list button** of the **Manage
   lists dialog**, so the tab bar is hidden there and Back returns to the tab it came from. One
   component, two routes, as the Edit deck screen and the New deck screen are: say **Edit list
@@ -178,9 +178,9 @@ screen can add items without `AppMenu` gaining store knowledge: each root screen
   session**, **Discard uncompleted sessions**, the **Discard swipe area** and every real deletion (decks, cards, categories, **Reset statistics**).
   `filter` (a funnel: a wide top bar over a downward-pointing cone that narrows into a short stem)
   is the **Filter button**'s glyph and means narrowing what a screen shows to a **deck list**; it
-  is not `sort`, which orders a list, and not `search`, which matches text. `eye` (a rounded
-  eye outline with a solid round pupil) and `eyeOff` (the same eye with a slash from its upper
-  left to its lower right) are the two states of the **Visibility toggle**: shown and hidden in the
+  is not `sort`, which orders a list, and not `search`, which matches text. `eye` (an almond
+  outline — a rounded square turned 45 degrees, two opposite corners fully rounded — with a solid
+  round pupil) and `eyeOff` (the same eye with a slash from its upper left to its lower right) are the two states of the **Visibility toggle**: shown and hidden in the
   **Deck list area**. They mean nothing else here. The **Manage lists button** is `settings`,
   the **Edit list button** is `edit` (the pencil) and the **Close lists button** is `close`.
 - **Export sample deck dialog** (in `AppMenu`): the centred `Modal` explaining the two sample
@@ -317,12 +317,18 @@ user data** and is never translated. The rules every screen follows:
   header**, shown only while it is open, **above** the **Search bar** when that is open and, on the
   Statistics screen, above the **Timeframe chips** as well. One horizontal row, 48 points high, with
   `spacing.md` side padding on the screen's `colors.background`: on the left a horizontally scrolling
-  radio group of **List buttons**, then **pinned at the right end**, outside the scrolling part,
-  the **Manage lists button** and the **Close lists button**. **There is no New list button and no
+  radio group of **List buttons**, then, as the last items of the same scrolling row, the
+  **Manage lists button** and the **Close lists button**. **There is no New list button and no
   help button in it**: **New list** is in the **Manage lists dialog**. With every list hidden it
-  holds only the two pinned buttons. Stateless: the screen supplies the lists and callbacks. The
-  scroll group is a `radiogroup` labelled `Deck lists` with `importantForAccessibility="yes"`, and
-  scrolls the selected button into view when the selection changes. **It takes the screen reader's
+  holds only the two icon buttons. Stateless: the screen supplies the lists and callbacks. The
+  scroll group is a `radiogroup` labelled `Deck lists` with `importantForAccessibility="yes"`
+  that wraps only the **List buttons** — the two icon buttons are its siblings in the scroll
+  content, not radios — and scrolls the selected button into view when the selection changes. The
+  row's end padding is 16 points, like the header's end inset, so the two icon buttons sit under
+  the **Header toolbar**'s **Search button** and **App menu** when the **List buttons** fit or the
+  row is scrolled to its end; otherwise they scroll with the list. That alignment is built from
+  the same 36-point squares, 6-point hit slop and 8-point gap, and has **not been measured on a
+  device**. **It takes the screen reader's
   focus when the Filter button opens it** and not when a tab simply shows it already open.
   - **List button**: one pill, `All` or a list's name. A `radio` labelled with the name, with
     `accessibilityState` `{ checked, selected }` both set. **Selected is a `colors.primary` fill with
@@ -334,10 +340,12 @@ user data** and is never translated. The rules every screen follows:
     nothing.
   - **All button**: the first **List button**, text `All`; absent when **All** is hidden.
   - **Manage lists button**: the `settings` glyph in the **Header toolbar**'s bordered 36-point
-    square (`surface` fill, `border` outline, `colors.textMuted` glyph) inside a 48-point touch
-    target, labelled `Manage lists`, hint `Show, hide, add and edit lists`. Opens the **Manage lists
+    square (`surface` fill, `border` outline, `colors.textMuted` 20-point glyph) with a 6-point
+    hit slop, so a 48-point touch target, labelled `Manage lists`, hint `Show, hide, add and edit
+    lists`. Opens the **Manage lists
     dialog**. An **outlined** icon button, not a filled **Button**.
-  - **Close lists button**: the `close` glyph in the same bordered square, labelled `Close deck
+  - **Close lists button**: the `close` glyph in the same bordered square with the same hit slop,
+    labelled `Close deck
     lists`, hint `Removes the filter and hides the lists`. **Removes any filter and closes the
     area in one step**, so the **Filter button** comes back. Not the **Close search button**.
 - **Manage lists dialog** (`ManageListsDialog`, owner `manageListsDialog`): the centred `Modal`
@@ -396,8 +404,9 @@ One component, `DeckListEditScreen` (owner `deckListEditScreen`), on two routes 
 It is a screen, not part of the dialog, because the soft keyboard overlays the window on the test
 phone. It is **modelled on the New category screen and the Edit deck screen**: a draft held on the
 screen, nothing reaching the store until **Save**, one `addDeckList` or `updateDeckList`, the same
-**Discard prompt**, and a form that is a `FlatList` inside a `KeyboardAvoidingView` with
-`behavior="padding"`, so the long **Decks checklist** is virtualised. Top to bottom:
+**Discard prompt**, and a form that is a `ScrollView` inside a `KeyboardAvoidingView` with
+`behavior="padding"`. It renders **every row** rather than a `FlatList`: windowing stopped at its
+first rows below the tall name header. Top to bottom:
 
 - **List name field**: the `Name` **FormField**, at most **30 characters** (typing stops at the
   limit), **auto-focused on the New list screen** and not on the Edit list screen. Beneath it a
@@ -406,19 +415,60 @@ screen, nothing reaching the store until **Save**, one `addDeckList` or `updateD
   name.`, `Use 30 characters or fewer.` or `A list with this name already exists.` — compared
   ignoring case against the other lists (the one being edited excluded) **and against `All`**, in
   the current language and in English, because All is the default list.
-- **Categories checklist**: a heading row — `Categories` with `{n} selected` at its end (a polite
-  live region) — the caption `Every deck in a chosen category is in the list.`, then one **Check
-  row** per category, built-in and custom in **one** alphabetical list by display name, each with
-  its **Category square** (28-point) before the name and the deck count (``{n} deck(s)``) at the
-  end. **There is no "no category" row**: a list cannot select it.
-- **Decks checklist**: a heading row — `Decks` with `{n} selected` — the caption `Decks you choose
-  are in the list as well.`, then one **Check row** per deck, alphabetical by name ignoring case,
-  with its card count (``{n} card(s)``) at the end and **no Category square**. With no deck at all
-  the muted line `You have no decks yet.` stands in for the rows. Only decks that exist are shown:
-  a deck or category deleted while the screen is open drops out of the checklist and of the draft.
+- **Category and deck list** (owner `deckListEditScreen`; built inside the screen, no component of
+  its own): the one list in which categories and decks are chosen together, under one **Selection
+  heading**. It replaces the **Categories checklist** and the **Decks checklist**, whose names are
+  retired ([ADR-0026](../../docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md)
+  Amendment 1). Only decks and categories that exist are shown: one deleted while the screen is open
+  drops out of the list and of the draft.
+  - **Selection heading**: `Categories and decks` (16-point bold, a header) with ``{n} deck(s)
+    included`` at its end (a polite live region; *n* counts the decks that would be in the list,
+    chosen through their category or one by one), and the caption `Check a category to include all
+    its decks, also those added later. Or check decks one by one.`
+  - **Groups**, always in this order, `spacing.md` apart (rows within a group `spacing.xs`):
+    1. **Category groups**: every category that has at least one deck, built-in and custom in
+       **one** alphabetical list by display name, ignoring case — a **Category check row**, then
+       its **Deck check rows**.
+    2. **No-category group**: the **No-category heading**, then the **Deck check rows** of the
+       decks with no category or whose stored category no longer resolves. Present only when such
+       decks exist.
+    3. **Empty-categories group**: the **Empty-categories heading**, then a **Category check row**
+       for every category that has no deck, with no trailing text. Present only when one exists,
+       and shown even when selecting one has nothing to include *today*: a checked category also
+       takes the decks that get it later. With no deck at all the heading is replaced by the muted
+       line `You have no decks yet.`
+  - Within a group the decks are alphabetical by name, ignoring case.
+  - **Category check row**: a **Check row** with the **Category square** (28-point) before the name,
+    the name in 600 weight, and the deck count (``{n} deck(s)``) at the end — in the **mixed state**
+    ``{selected} of {n}`` instead. **There is no "no category" row**: a list cannot select it.
+  - **Deck check row**: a **Check row** **indented** under its category, with no Category square,
+    the deck's name over its **Deck description** (smaller and muted, at most two lines, nothing
+    for `''`) and the card count (``{n} card(s)``) at the end.
+  - **No-category heading** (`Decks with no category`) and **Empty-categories heading**
+    (`Categories with no decks yet`): a **Group heading**, plain 13-point 600-weight
+    `colors.textMuted` text with a header role — **not a row**: no box, no press, no Category
+    square, so it cannot be taken for a category a list could choose.
+  - **Selection rules** — the draft is `categoryIds` and `deckIds`, and a deck shows checked when
+    its id is chosen or its category is:
+    1. **Checking a category** checks every deck under it, and they are no longer kept one by one.
+    2. **Unchecking a category** unchecks every deck under it.
+    3. **Unchecking a deck of a checked category** unchecks the category and keeps the category's
+       other decks checked one by one; the category row turns **mixed** (or unchecked when that
+       was its only deck). The list stops gaining that category's future decks.
+    4. **Checking decks one by one under an unchecked category** shows the category **mixed**, and
+       **never checks it for the user, not even when every deck is checked**: only a checked
+       category gains future decks, so the two lists differ. Pressing a mixed category row checks
+       it (rule 1).
+    5. A deck with no category is chosen one by one only.
+  - **Mixed state** (of a **Check row**): drawn as a `colors.primary` 2-point outline with a
+    centred 12-by-2-point `colors.primary` bar and no fill — between the empty box (`textDim`
+    outline) and the filled, ticked one, so the three states differ by shape and not colour alone.
+    Exposed as `accessibilityState.checked: 'mixed'`.
 - **Save button** (on these screens): the `Save` text button at the end of the header, labelled
   `Save list` (not `Save deck` or `Save category`). **Disabled until the name is valid**, and on
-  the Edit list screen also **until the draft differs from the stored list**. A list with nothing
+  the Edit list screen also **until the draft differs from the stored list** — compared in the
+  canonical form of [ADR-0026](../../docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md)
+  Amendment 1, so opening a list and changing nothing is never a change. A list with nothing
   chosen can be saved; it simply matches nothing. Saving goes back to the screen it came from and
   **does not select the list**. The New list screen ignores a second press (`addDeckList` mints a
   new id every call).
@@ -463,7 +513,8 @@ screen, nothing reaching the store until **Save**, one `addDeckList` or `updateD
   says little, it is read as `{n} cards` (`common.counts.cards`). Shown only on the Deck card. Not
   the **Card count pill** of the Deck identity row, and not the card count of a **Community deck
   card**.
-- **Deck description** (a `Text` in `DeckCard`, `SessionCard` and `DeckStatsCard`): the deck's
+- **Deck description** (a `Text` in `DeckCard`, `SessionCard`, `DeckStatsCard` and, in a smaller
+  size, the **Deck check row** of the **Category and deck list**): the deck's
   description as **plain text** under its title, in a smaller muted font and at most two lines. A
   deck with no description (`''`) draws nothing and takes no space. A **Session card** shows its
   deck's description **as it is now** and none when the deck is gone, as with the category square;
@@ -1047,7 +1098,7 @@ A deck belongs to at most one category
   `colors.background`) centred in it — the category made small enough to sit beside a title. Shown
   at the top left of a **Deck card**, a **Session card** and a **Deck stats card**, inside the **Category field**, and in
   28-point size before the title in the Menu sheet of the **Deck options menu** and the **Session
-  options menu**, in 24-point size inside the **Category pill** of the Deck statistics screen's **Deck identity row**, at the left of a **Community deck card** in the **Search results list** (not at the Deck level), and in 28-point size before each category's name in the **Categories checklist** of the **New list and Edit list screens**. It is
+  options menu**, in 24-point size inside the **Category pill** of the Deck statistics screen's **Deck identity row**, at the left of a **Community deck card** in the **Search results list** (not at the Deck level), and in 28-point size before each category's name in the **Category check rows** of the **Category and deck list** on the **New list and Edit list screens**. It is
   an image for accessibility and has no press behaviour. Not the **Category tile**, which is larger
   and carries the name below it. Do not call it a "badge" (that is the **Review badge**) or a "chip".
 - **Name field**: the `Name` text field on the New category screen (a **FormField**), at most 30
@@ -1455,15 +1506,20 @@ and the words appear only in accessibility labels.
 - **Empty state** (`EmptyState`): every list's empty content — a title, a message, and an optional
   action. Each one's title is listed with its screen above; the **Search empty state** is under
   **Search**, and the **List empty state** under **Deck lists**.
-- **Check row** (`CheckRow`): one row of a multi-select checklist, used by the **Categories
-  checklist** and the **Decks checklist**. A `surfaceAlt` rounded row (`radius.md`) at least 48
+- **Check row** (`CheckRow`): one row of a multi-select checklist, used by the **Category check
+  rows** and **Deck check rows** of the **Category and deck list**. A `surfaceAlt` rounded row
+  (`radius.md`) at least 48
   points high with `spacing.md` side padding, holding a 24-point checkbox, an optional leading
-  element (the **Category square**), the label (up to two lines, 16 points) and an optional muted
-  trailing text (12 points, one line, kept whole). The checkbox is the **Session options**' look —
-  a 2-point `textDim` outline, filled `colors.primary` with a `tick` **Answer icon** in
-  `colors.background` when checked, so the state is never colour alone. A `Pressable` with
-  `accessibilityRole="checkbox"` and its state in `accessibilityState.checked`, labelled with the
-  name and, when there is trailing text, ``{name}, {details}`` (`deckLists.checkRow.a11yLabel`).
+  element (the **Category square**), the label (up to two lines, 16 points; 600 weight when
+  emphasised) with an optional description under it (12 points, `colors.textMuted`, at most two
+  lines) and an optional muted trailing text (12 points, one line, kept whole). It may be
+  **indented** (`spacing.lg` on its left, so it reads as under the row above). The checkbox is the
+  **Session options**' look — a 2-point `textDim` outline, filled `colors.primary` with a `tick`
+  **Answer icon** in `colors.background` when checked, and in the **mixed state** an unfilled
+  `colors.primary` outline with a centred bar — so the state is never colour alone. A `Pressable`
+  with `accessibilityRole="checkbox"` and its state in `accessibilityState.checked` (`true`,
+  `false` or `'mixed'`), labelled by the screen with the whole sentence it wants read. Pressing it
+  asks for the **next** state, which is checked for an unchecked or mixed row.
   Rows are `spacing.xs` apart. Stateless: the screen owns the draft. A checkbox, not a radio: do not
   use the **Category tile**'s `selected` ring for a multi-select. The **Session setup dialog**
   keeps its own older row of the same look.

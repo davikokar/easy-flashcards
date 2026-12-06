@@ -685,8 +685,10 @@ Recorded here so they are not rediscovered as surprises. The full list, with rea
   Category field of the Edit deck and New deck screens, its Deck stats card on the Statistics
   screen and the Category pill of its Deck identity row on the Deck statistics screen
   (ADR-0014 Amendment 6), and nowhere
-  else; the New list and Edit list screens' Categories checklist lists every category with its
-  deck count. Only the Community decks screen groups by category, and what it groups is the
+  else; the New list and Edit list screens' **Category and deck list** shows every category, each
+  that has decks with its deck count and followed by its decks
+  ([ADR-0026](docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md)
+  Amendment 1). Only the Community decks screen groups by category, and what it groups is the
   community's decks, by the category each download would get, with a deck count on its own tiles
   (ADR-0014 Amendment 9). The user's own decks are filtered by category only through a **deck
   list** that chooses the category, on the Decks, Learn and Statistics screens

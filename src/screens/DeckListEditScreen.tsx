@@ -17,15 +17,18 @@ import KebabMenu from '../components/KebabMenu';
 import { useT } from '../i18n/I18nProvider';
 import { useDecks } from '../state/DecksContext';
 import { RootStackParamList } from '../navigation/types';
-import { Deck, DeckList } from '../types';
-import {
-  categoryDisplayName,
-  countDecksInCategory,
-  getAllCategories,
-} from '../utils/categories';
+import { Category, Deck, DeckList } from '../types';
+import { categoryDisplayName, getAllCategories } from '../utils/categories';
 import {
   DECK_LIST_NAME_MAX_LENGTH,
-  resolveDeckListIds,
+  DeckListSelection,
+  canonicalizeSelection,
+  categoryCheckState,
+  countIncludedDecks,
+  groupDecksByCategory,
+  sameSelection,
+  toggleCategoryInSelection,
+  toggleDeckInSelection,
   validateDeckListName,
 } from '../utils/deckLists';
 import { colors, spacing } from '../theme';
@@ -74,15 +77,12 @@ export default function DeckListEditScreen({ navigation, route }: Props) {
   return <DeckListEditor list={list} navigation={navigation} onDeleting={rememberDeleted} />;
 }
 
-function withId(ids: string[], id: string, checked: boolean): string[] {
-  const others = ids.filter(existing => existing !== id);
-  return checked ? [...others, id] : others;
-}
-
-// Both arrays come out of resolveDeckListIds, so each holds an id once.
-function sameIds(a: readonly string[], b: readonly string[]): boolean {
-  const set = new Set(a);
-  return a.length === b.length && b.every(id => set.has(id));
+function GroupHeading({ title }: { title: string }) {
+  return (
+    <Text accessibilityRole="header" style={styles.groupHeading}>
+      {title}
+    </Text>
+  );
 }
 
 function SectionHeading({
@@ -122,27 +122,29 @@ function DeckListEditor({
   const { decks, categories, deckLists, addDeckList, updateDeckList, deleteDeckList } = useDecks();
   const t = useT();
   const [name, setName] = useState(list ? list.name : '');
-  const [selection, setSelection] = useState<{ deckIds: string[]; categoryIds: string[] }>(() =>
-    list
-      ? resolveDeckListIds(list.deckIds, list.categoryIds, decks, categories)
-      : { deckIds: [], categoryIds: [] },
+  const [selection, setSelection] = useState<DeckListSelection>(() =>
+    list ? canonicalizeSelection(list, decks, categories) : { deckIds: [], categoryIds: [] },
   );
   // The name's error stays hidden until the user has typed, so a fresh form is not red.
   const [nameTouched, setNameTouched] = useState(false);
   // Set once the list is saved or deleted, so leaving the screen afterwards is not treated as discarding it.
   const saved = useRef(false);
 
-  // A deck or category deleted elsewhere mid-edit drops out of the draft and the stored list alike.
+  // A deck or category deleted or re-categorised elsewhere mid-edit is resolved in the draft and the stored list alike.
   const draft = useMemo(
-    () => resolveDeckListIds(selection.deckIds, selection.categoryIds, decks, categories),
+    () => canonicalizeSelection(selection, decks, categories),
     [selection, decks, categories],
   );
   const stored = useMemo(
-    () => (list ? resolveDeckListIds(list.deckIds, list.categoryIds, decks, categories) : null),
+    () => (list ? canonicalizeSelection(list, decks, categories) : null),
     [list, decks, categories],
   );
   const draftDeckSet = useMemo(() => new Set(draft.deckIds), [draft.deckIds]);
   const draftCategorySet = useMemo(() => new Set(draft.categoryIds), [draft.categoryIds]);
+  const includedCount = useMemo(
+    () => countIncludedDecks(draft, decks, categories),
+    [draft, decks, categories],
+  );
 
   const allNames = useMemo(() => [t('deckLists.deckListArea.allButton'), 'All'], [t]);
   const validation = useMemo(
@@ -152,37 +154,24 @@ function DeckListEditor({
 
   const isChanged = useMemo(() => {
     if (list && stored) {
-      return (
-        name.trim() !== list.name ||
-        !sameIds(draft.deckIds, stored.deckIds) ||
-        !sameIds(draft.categoryIds, stored.categoryIds)
-      );
+      return name.trim() !== list.name || !sameSelection(draft, stored);
     }
     return name.trim() !== '' || draft.deckIds.length > 0 || draft.categoryIds.length > 0;
   }, [list, stored, name, draft]);
   const canSave = validation.ok && (list === null || isChanged);
 
   const allCategories = useMemo(() => getAllCategories(categories, t), [categories, t]);
-  const sortedDecks = useMemo(
-    () => [...decks].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })),
-    [decks],
-  );
+  const groups = useMemo(() => groupDecksByCategory(decks, allCategories), [decks, allCategories]);
 
   const toggleCategory = useCallback(
-    (categoryId: string, checked: boolean) =>
-      setSelection(previous => ({
-        ...previous,
-        categoryIds: withId(previous.categoryIds, categoryId, checked),
-      })),
-    [],
+    (categoryId: string) =>
+      setSelection(previous => toggleCategoryInSelection(previous, categoryId, decks, categories)),
+    [decks, categories],
   );
   const toggleDeck = useCallback(
-    (deckId: string, checked: boolean) =>
-      setSelection(previous => ({
-        ...previous,
-        deckIds: withId(previous.deckIds, deckId, checked),
-      })),
-    [],
+    (deckId: string) =>
+      setSelection(previous => toggleDeckInSelection(previous, deckId, decks, categories)),
+    [decks, categories],
   );
 
   const saveButton = useMemo(() => {
@@ -312,6 +301,73 @@ function DeckListEditor({
     setName(text.slice(0, DECK_LIST_NAME_MAX_LENGTH));
   };
 
+  const renderCategoryRow = (category: Category, groupDecks: readonly Deck[]) => {
+    const state = categoryCheckState(draft, category.id, decks, categories);
+    const categoryName = categoryDisplayName(category, t);
+    const count = groupDecks.length;
+    const selected = groupDecks.filter(item => draftDeckSet.has(item.id)).length;
+    const partial = state === 'mixed';
+    let trailing: string | undefined;
+    if (partial) {
+      trailing = t('deckLists.deckListEditScreen.categoryPartialTrailing', { selected, count });
+    } else if (count > 0) {
+      trailing = t('common.counts.decks', { count });
+    }
+    return (
+      <CheckRow
+        key={category.id}
+        label={categoryName}
+        checked={state === 'mixed' ? 'mixed' : state === 'checked'}
+        onChange={() => toggleCategory(category.id)}
+        leading={<CategorySquare category={category} size={CATEGORY_SQUARE_SIZE} />}
+        trailing={trailing}
+        emphasized
+        accessibilityLabel={
+          partial
+            ? t('deckLists.deckListEditScreen.categoryPartialA11yLabel', {
+                name: categoryName,
+                selected,
+                count,
+              })
+            : t('deckLists.deckListEditScreen.categoryA11yLabel', { name: categoryName, count })
+        }
+        accessibilityHint={
+          state === 'checked'
+            ? t('deckLists.deckListEditScreen.categoryDeselectA11yHint')
+            : t('deckLists.deckListEditScreen.categorySelectA11yHint')
+        }
+      />
+    );
+  };
+
+  const renderDeckRow = (item: Deck, categoryChecked: boolean) => {
+    const count = item.cards.length;
+    const description = item.description.trim();
+    return (
+      <CheckRow
+        key={item.id}
+        label={item.name}
+        description={description}
+        checked={categoryChecked || draftDeckSet.has(item.id)}
+        onChange={() => toggleDeck(item.id)}
+        trailing={t('common.counts.cards', { count })}
+        indented
+        accessibilityLabel={
+          description
+            ? t('deckLists.deckListEditScreen.deckWithDescriptionA11yLabel', {
+                name: item.name,
+                description,
+                count,
+              })
+            : t('deckLists.deckListEditScreen.deckA11yLabel', { name: item.name, count })
+        }
+        accessibilityHint={
+          categoryChecked ? t('deckLists.deckListEditScreen.deckInCategoryA11yHint') : undefined
+        }
+      />
+    );
+  };
+
   const header = (
     <View style={styles.header}>
       <View style={styles.group}>
@@ -336,79 +392,49 @@ function DeckListEditor({
 
       <View style={styles.section}>
         <SectionHeading
-          title={t('deckLists.deckListEditScreen.categoriesHeading')}
-          selectedLabel={t('deckLists.deckListEditScreen.selectedCount', {
-            count: draft.categoryIds.length,
+          title={t('deckLists.deckListEditScreen.selectionHeading')}
+          selectedLabel={t('deckLists.deckListEditScreen.includedCount', {
+            count: includedCount,
           })}
-          caption={t('deckLists.deckListEditScreen.categoriesCaption')}
+          caption={t('deckLists.deckListEditScreen.selectionCaption')}
         />
-        <View style={styles.rows}>
-          {allCategories.map(category => {
-            const label = categoryDisplayName(category, t);
-            const decksLabel = t('common.counts.decks', {
-              count: countDecksInCategory(decks, category.id),
-            });
-            return (
-              <CheckRow
-                key={category.id}
-                label={label}
-                checked={draftCategorySet.has(category.id)}
-                onChange={checked => toggleCategory(category.id, checked)}
-                leading={<CategorySquare category={category} size={CATEGORY_SQUARE_SIZE} />}
-                trailing={decksLabel}
-                accessibilityLabel={t('deckLists.checkRow.a11yLabel', {
-                  name: label,
-                  details: decksLabel,
-                })}
-              />
-            );
-          })}
+        <View style={styles.groups}>
+          {groups.categoryGroups.map(group => (
+            <View key={group.category.id} style={styles.rows}>
+              {renderCategoryRow(group.category, group.decks)}
+              {group.decks.map(item => renderDeckRow(item, draftCategorySet.has(group.category.id)))}
+            </View>
+          ))}
+          {groups.uncategorized.length > 0 ? (
+            <View style={styles.rows}>
+              <GroupHeading title={t('deckLists.deckListEditScreen.noCategoryHeading')} />
+              {groups.uncategorized.map(item => renderDeckRow(item, false))}
+            </View>
+          ) : null}
+          {groups.emptyCategories.length > 0 ? (
+            <View style={styles.rows}>
+              {decks.length === 0 ? (
+                <Text style={styles.hint}>{t('deckLists.deckListEditScreen.noDecksHint')}</Text>
+              ) : (
+                <GroupHeading title={t('deckLists.deckListEditScreen.emptyCategoriesHeading')} />
+              )}
+              {groups.emptyCategories.map(category => renderCategoryRow(category, []))}
+            </View>
+          ) : null}
         </View>
-      </View>
-
-      <View style={styles.decksHeading}>
-        <SectionHeading
-          title={t('deckLists.deckListEditScreen.decksHeading')}
-          selectedLabel={t('deckLists.deckListEditScreen.selectedCount', {
-            count: draft.deckIds.length,
-          })}
-          caption={t('deckLists.deckListEditScreen.decksCaption')}
-        />
       </View>
     </View>
   );
 
-  const renderDeck = (item: Deck) => {
-    const cardsLabel = t('common.counts.cards', { count: item.cards.length });
-    return (
-      <CheckRow
-        key={item.id}
-        label={item.name}
-        checked={draftDeckSet.has(item.id)}
-        onChange={checked => toggleDeck(item.id, checked)}
-        trailing={cardsLabel}
-        accessibilityLabel={t('deckLists.checkRow.a11yLabel', {
-          name: item.name,
-          details: cardsLabel,
-        })}
-      />
-    );
-  };
-
   return (
     // The keyboard overlays the window on this device instead of resizing it.
     <KeyboardAvoidingView behavior="padding" style={styles.container}>
-      {/* Every deck is rendered: a FlatList's windowing stopped at its first 10 rows below the tall header. */}
+      {/* Every row is rendered: a FlatList's windowing stopped at its first 10 rows below the tall header. */}
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={styles.content}>
         {header}
-        {sortedDecks.length === 0 ? (
-          <Text style={styles.hint}>{t('deckLists.deckListEditScreen.noDecksHint')}</Text>
-        ) : (
-          sortedDecks.map(renderDeck)
-        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -436,8 +462,14 @@ const styles = StyleSheet.create({
   rows: {
     gap: spacing.xs,
   },
-  decksHeading: {
-    paddingBottom: spacing.xs,
+  groups: {
+    gap: spacing.md,
+  },
+  groupHeading: {
+    paddingHorizontal: spacing.xs,
+    color: colors.textMuted,
+    fontSize: 13,
+    fontWeight: '600',
   },
   heading: {
     gap: spacing.xs,

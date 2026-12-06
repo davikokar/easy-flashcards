@@ -120,6 +120,161 @@ export function resolveDeckListIds(
   };
 }
 
+export type DeckListSelection = { deckIds: string[]; categoryIds: string[] };
+
+export type CategoryCheckState = 'checked' | 'mixed' | 'unchecked';
+
+type DeckRef = Pick<Deck, 'id' | 'categoryId'>;
+
+// The id of the deck's category as findCategory resolves it; null for none or a dangling id.
+function resolvedCategoryId(deck: Pick<Deck, 'categoryId'>, categories: readonly Category[]): string | null {
+  return findCategory(deck.categoryId, categories)?.id ?? null;
+}
+
+/**
+ * The editing draft's canonical form (ADR-0026 Amendment 1, rule 1): ids resolved, and no deck in
+ * `deckIds` while its category is in `categoryIds`.
+ */
+export function canonicalizeSelection(
+  selection: DeckListSelection,
+  decks: readonly DeckRef[],
+  categories: readonly Category[],
+): DeckListSelection {
+  const resolved = resolveDeckListIds(selection.deckIds, selection.categoryIds, decks, categories);
+  const chosenCategories = new Set(resolved.categoryIds);
+  const categoryOfDeck = new Map(decks.map(deck => [deck.id, resolvedCategoryId(deck, categories)]));
+  return {
+    categoryIds: resolved.categoryIds,
+    deckIds: resolved.deckIds.filter(id => {
+      const categoryId = categoryOfDeck.get(id) ?? null;
+      return categoryId === null || !chosenCategories.has(categoryId);
+    }),
+  };
+}
+
+/** Whether two selections hold the same ids, ignoring order; both are expected to be resolved. */
+export function sameSelection(a: DeckListSelection, b: DeckListSelection): boolean {
+  const same = (x: readonly string[], y: readonly string[]) => {
+    const set = new Set(x);
+    return x.length === y.length && y.every(id => set.has(id));
+  };
+  return same(a.deckIds, b.deckIds) && same(a.categoryIds, b.categoryIds);
+}
+
+/** Pressing a Category check row: a checked category is removed, any other is chosen with its decks absorbed. */
+export function toggleCategoryInSelection(
+  selection: DeckListSelection,
+  categoryId: string,
+  decks: readonly DeckRef[],
+  categories: readonly Category[],
+): DeckListSelection {
+  const base = canonicalizeSelection(selection, decks, categories);
+  if (findCategory(categoryId, categories) === null) {
+    return base;
+  }
+  if (base.categoryIds.includes(categoryId)) {
+    return { ...base, categoryIds: base.categoryIds.filter(id => id !== categoryId) };
+  }
+  return canonicalizeSelection(
+    { deckIds: base.deckIds, categoryIds: [...base.categoryIds, categoryId] },
+    decks,
+    categories,
+  );
+}
+
+/**
+ * Pressing a Deck check row. A deck included through its category removes the category and keeps
+ * the category's other decks as individual picks (rule 2).
+ */
+export function toggleDeckInSelection(
+  selection: DeckListSelection,
+  deckId: string,
+  decks: readonly DeckRef[],
+  categories: readonly Category[],
+): DeckListSelection {
+  const base = canonicalizeSelection(selection, decks, categories);
+  const target = decks.find(deck => deck.id === deckId);
+  if (!target) {
+    return base;
+  }
+  const categoryId = resolvedCategoryId(target, categories);
+  if (categoryId !== null && base.categoryIds.includes(categoryId)) {
+    const siblings = decks
+      .filter(deck => deck.id !== deckId && resolvedCategoryId(deck, categories) === categoryId)
+      .map(deck => deck.id);
+    return {
+      categoryIds: base.categoryIds.filter(id => id !== categoryId),
+      deckIds: [...base.deckIds, ...siblings],
+    };
+  }
+  return {
+    ...base,
+    deckIds: base.deckIds.includes(deckId)
+      ? base.deckIds.filter(id => id !== deckId)
+      : [...base.deckIds, deckId],
+  };
+}
+
+/** The Category check row's state for a canonical selection: 'mixed' is not chosen but has a deck chosen. */
+export function categoryCheckState(
+  selection: DeckListSelection,
+  categoryId: string,
+  decks: readonly DeckRef[],
+  categories: readonly Category[],
+): CategoryCheckState {
+  if (selection.categoryIds.includes(categoryId)) {
+    return 'checked';
+  }
+  const chosen = new Set(selection.deckIds);
+  const hasChosenDeck = decks.some(
+    deck => chosen.has(deck.id) && resolvedCategoryId(deck, categories) === categoryId,
+  );
+  return hasChosenDeck ? 'mixed' : 'unchecked';
+}
+
+/** How many decks the selection includes, by id or through a chosen category. */
+export function countIncludedDecks(
+  selection: DeckListSelection,
+  decks: readonly DeckRef[],
+  categories: readonly Category[],
+): number {
+  return decks.filter(deck => deckMatchesList(deck, selection, categories)).length;
+}
+
+export type SelectionGroups<D extends Pick<Deck, 'name' | 'categoryId'>> = {
+  /** Categories with at least one deck, in the order of `allCategories`, each with its decks by name. */
+  categoryGroups: { category: Category; decks: D[] }[];
+  /** Decks with no category or a dangling category id, by name. */
+  uncategorized: D[];
+  /** Categories with no deck, in the order of `allCategories`. */
+  emptyCategories: Category[];
+};
+
+/** The combined list's groups. They depend on which decks exist only, never on the selection. */
+export function groupDecksByCategory<D extends Pick<Deck, 'name' | 'categoryId'>>(
+  decks: readonly D[],
+  allCategories: readonly Category[],
+): SelectionGroups<D> {
+  const byName = (a: D, b: D) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+  const known = new Set(allCategories.map(category => category.id));
+  const decksOf = new Map<string, D[]>();
+  const uncategorized: D[] = [];
+  for (const deck of decks) {
+    if (deck.categoryId !== null && known.has(deck.categoryId)) {
+      decksOf.set(deck.categoryId, [...(decksOf.get(deck.categoryId) ?? []), deck]);
+    } else {
+      uncategorized.push(deck);
+    }
+  }
+  return {
+    categoryGroups: allCategories
+      .filter(category => decksOf.has(category.id))
+      .map(category => ({ category, decks: [...(decksOf.get(category.id) ?? [])].sort(byName) })),
+    uncategorized: uncategorized.sort(byName),
+    emptyCategories: allCategories.filter(category => !decksOf.has(category.id)),
+  };
+}
+
 // Non-empty strings, once each, in stored order; [] for anything that is not an array.
 function normalizeIds(value: unknown): string[] {
   if (!Array.isArray(value)) {

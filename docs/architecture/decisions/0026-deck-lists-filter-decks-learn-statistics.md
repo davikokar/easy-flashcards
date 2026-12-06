@@ -348,6 +348,86 @@ above and are the implementer's.
 - **A dangling id can sit in a list indefinitely**, until the list is next saved.
 - `DecksContextValue` gains four values and eight functions; every screen consumes it.
 
+## Amendment 1 — 2026-12-06
+
+Recorded ahead of the work it governs, at the owner's request. The decision above is unchanged.
+This changes **only the editing surface** of the New list and Edit list screens — how a draft list
+is built there — and records the canonical form that surface writes.
+
+- **What changes.** The New list and Edit list screens show categories and decks as **one list**:
+  each category's row is followed by the rows of its decks, and each deck's row shows the deck's
+  `description` in a small font under its name. The owner's rules: if a category is selected, all
+  its decks are selected, and decks that later get that category join the list; if a category is
+  not selected but some of its decks are, only those decks are in the list; and if the user
+  selects a category and then deselects one of its decks, the category is deselected.
+- **What does not change.** The stored shape (`deckIds`, `categoryIds`), the membership rule — a
+  deck is in a list when its id is in `deckIds` or its category, resolved with `findCategory`, is
+  in `categoryIds` — the key `@easy-flashcards/deck-lists/v1`, its loader and every reducer action,
+  `resolveDeckListIds` in `addDeckList` and `updateDeckList` included. "Future decks of a category
+  join" is not new behaviour: it is the derived membership in *Which decks a list holds*. Nothing
+  persisted changes, so no storage amendment to [ADR-0004](0004-versioned-defensive-storage.md) is
+  needed, and none is written.
+
+### The draft's canonical form
+
+The screen holds its draft, compares it and saves it in one canonical form, taken against the
+decks and categories in the store at that moment; a deck's category is resolved with
+`findCategory`.
+
+1. **A deck is never in `deckIds` while its category is in `categoryIds`.** Selecting a category
+   adds its id and removes its decks from `deckIds`. The Edit list screen normalises the stored
+   list it opens the same way, and **Save** writes the canonical form through the unchanged
+   `addDeckList` or `updateDeckList`.
+2. **Deselecting a deck whose category is selected** removes the category from `categoryIds` and
+   adds the category's **other** decks to `deckIds`. The list loses exactly that deck now, and,
+   because the category is no longer selected, it stops gaining the category's future decks.
+3. **Deselecting a category** removes it from `categoryIds` and leaves none of its decks selected.
+4. **A deck with no category, or whose `categoryId` does not resolve,** sits under no category's
+   row and is selected only individually, through `deckIds`. A list still cannot select "no
+   category" (*Not decided here*).
+5. **The Edit list screen's unsaved-changes comparison** — what enables **Save** and raises the
+   discard prompt — is made between the canonical form of the draft and the canonical form of the
+   stored list, each after `resolveDeckListIds`, ignoring order. Opening a list and changing
+   nothing is never a change, whatever the stored list held.
+
+- **Presentation is not decided here.** How the combined list looks, and the edge cases the
+  owner's rules leave open — what selecting every deck of a category by hand does, whether a
+  category with no decks is shown, and whether and where the decks with no category are grouped —
+  are settled in [the UI vocabulary](../../../.github/instructions/ui-vocabulary.instructions.md),
+  not in this record. Whatever it settles, rules 1 to 5 hold and the stored shape does not change.
+  Selecting every deck of a category by hand is not the same list as selecting the category: only
+  the category gains its future decks.
+- **Contract.** The canonical form and the selection rules are pure functions in
+  `src/utils/deckLists.ts`, beside `resolveDeckListIds`, each tested in
+  `__tests__/deckLists.test.ts`; names and signatures are the implementer's. The screen calls them
+  and does not compute the rules inline, because nothing renders the screen in a test.
+- **Lists saved before this amendment.** The earlier screen's two separate checklists could save a
+  list holding a deck id beside its own category's id. That is harmless — membership is a union,
+  so the deck counts once — and it is not repaired on load: the loader and the reducer do not
+  change. The Edit list screen opens such a list in canonical form, rule 5 does not count the
+  difference as a change, and the next **Save** writes the canonical form. A list never saved again
+  keeps the redundant id, as it would keep a dangling one. Re-categorising a deck elsewhere can make
+  a stored list non-canonical in the same harmless way, and is resolved the same way.
+- **Superseded wording.** In *Context*, "a checklist of decks and a choice of categories" describes
+  the screen this amendment replaces; read it as the one combined list above. In *The data*,
+  "`deckIds` — the decks chosen one by one" now means the decks chosen individually whose category
+  is not chosen. The original text is left as written. The names **Categories checklist** and
+  **Decks checklist** never appeared in this record: they are the UI vocabulary's and
+  ARCHITECTURE.md's names for the two checklists this amendment replaces, and their successor is
+  named in the UI vocabulary.
+- **Alternatives considered.** *Keep the two checklists* — rejected by the owner, who asked for one
+  list. *Store the expanded deck ids*, writing every deck of a selected category into `deckIds` and
+  no category — rejected: decks that later get the category would not join, which the owner
+  requires. *Canonicalise in the loader or the reducer* — not done: the loader reads only its own
+  key (*Defensive read*), and a redundant id changes no membership, so neither needs to change.
+- **Consequences.** Nothing persisted, no key, no loader and no reducer action changes, so no data
+  is at risk and every build reads every list the same way. The cost: the canonical form is kept
+  only by the screen, so a stored list may be non-canonical; rule 2 silently turns a category
+  selection into explicit decks, so the list stops gaining that category's future decks, which the
+  UI should make visible; and the combined list, like the screen it replaces, is checked only on a
+  device. [ARCHITECTURE.md](../ARCHITECTURE.md) §1 and §3 still describe the two checklists; the
+  change that lands this amendment updates them.
+
 ## References
 
 - [ADR-0002](0002-sessions-are-snapshots.md) — Amendment 6: presentation resolved at render time

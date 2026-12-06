@@ -379,18 +379,35 @@ const messages: Catalogue = {
         },
         duplicate: 'Bu adda bir liste zaten var.',
       },
-      categoriesHeading: 'Kategoriler',
-      categoriesCaption: 'Seçilen bir kategorideki her deste listede yer alır.',
-      decksHeading: 'Desteler',
-      decksCaption: 'Seçtiğiniz desteler de listede yer alır.',
-      selectedCount: {
-        one: '{count} seçili',
-        other: '{count} seçili',
+      selectionHeading: 'Kategoriler ve desteler',
+      selectionCaption: 'Bir kategoriyi işaretleyerek sonradan eklenenler dahil tüm desteleri ekleyin. Veya desteleri tek tek işaretleyin.',
+      includedCount: {
+        one: '{count} deste dahil',
+        other: '{count} deste dahil',
       },
+      noCategoryHeading: 'Kategorisiz desteler',
+      emptyCategoriesHeading: 'Henüz destesi olmayan kategoriler',
+      categoryPartialTrailing: '{count} içinden {selected}',
+      categoryA11yLabel: {
+        one: '{name}, {count} deste',
+        other: '{name}, {count} deste',
+      },
+      categoryPartialA11yLabel: {
+        one: '{name}, {count} destenin {selected} tanesi seçili',
+        other: '{name}, {count} destenin {selected} tanesi seçili',
+      },
+      categorySelectA11yHint: 'Sonradan eklenenler dahil tüm desteleri içerir',
+      categoryDeselectA11yHint: 'Kategoriyi ve desteleri listeden kaldırır',
+      deckA11yLabel: {
+        one: '{name}, {count} kart',
+        other: '{name}, {count} kart',
+      },
+      deckWithDescriptionA11yLabel: {
+        one: '{name}, {description}, {count} kart',
+        other: '{name}, {description}, {count} kart',
+      },
+      deckInCategoryA11yHint: 'Kategorisi aracılığıyla dahil. İşareti kaldırmak kategoriyi çıkarır, diğer desteleri korur.',
       noDecksHint: 'Henüz hiç desteniz yok.',
-    },
-    checkRow: {
-      a11yLabel: '{name}, {details}',
     },
     listOptionsMenu: {
       triggerA11yLabel: 'Liste seçenekleri',

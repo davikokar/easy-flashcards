@@ -370,17 +370,30 @@ const messages: Catalogue = {
         },
         duplicate: 'มีรายการชื่อนี้อยู่แล้ว',
       },
-      categoriesHeading: 'หมวดหมู่',
-      categoriesCaption: 'ชุดการ์ดทุกชุดในหมวดหมู่ที่เลือกจะอยู่ในรายการ',
-      decksHeading: 'ชุดการ์ด',
-      decksCaption: 'ชุดการ์ดที่คุณเลือกจะอยู่ในรายการด้วย',
-      selectedCount: {
-        other: 'เลือกแล้ว {count}',
+      selectionHeading: 'หมวดหมู่และชุดการ์ด',
+      selectionCaption: 'เลือกหมวดหมู่เพื่อรวมชุดการ์ดทั้งหมดในหมวดนั้น รวมถึงชุดที่เพิ่มภายหลัง หรือเลือกชุดการ์ดทีละชุด',
+      includedCount: {
+        other: 'รวมไว้ {count} ชุด',
       },
+      noCategoryHeading: 'ชุดการ์ดที่ไม่มีหมวดหมู่',
+      emptyCategoriesHeading: 'หมวดหมู่ที่ยังไม่มีชุดการ์ด',
+      categoryPartialTrailing: '{selected} จาก {count}',
+      categoryA11yLabel: {
+        other: '{name}, {count} ชุด',
+      },
+      categoryPartialA11yLabel: {
+        other: '{name}, เลือก {selected} จาก {count} ชุด',
+      },
+      categorySelectA11yHint: 'รวมชุดการ์ดทั้งหมดในหมวดนี้ รวมถึงที่เพิ่มภายหลัง',
+      categoryDeselectA11yHint: 'นำหมวดหมู่และชุดการ์ดในหมวดนี้ออกจากรายการ',
+      deckA11yLabel: {
+        other: '{name}, {count} การ์ด',
+      },
+      deckWithDescriptionA11yLabel: {
+        other: '{name}, {description}, {count} การ์ด',
+      },
+      deckInCategoryA11yHint: 'รวมอยู่ผ่านหมวดหมู่ การเลิกเลือกจะนำหมวดหมู่ออกและคงชุดการ์ดอื่นไว้',
       noDecksHint: 'คุณยังไม่มีชุดการ์ด',
-    },
-    checkRow: {
-      a11yLabel: '{name}, {details}',
     },
     listOptionsMenu: {
       triggerA11yLabel: 'ตัวเลือกของรายการ',

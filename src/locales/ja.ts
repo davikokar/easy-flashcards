@@ -372,17 +372,30 @@ const messages: Catalogue = {
         },
         duplicate: 'この名前のリストはすでに存在します。',
       },
-      categoriesHeading: 'カテゴリ',
-      categoriesCaption: '選択したカテゴリのデッキはすべてリストに含まれます。',
-      decksHeading: 'デッキ',
-      decksCaption: '選択したデッキもリストに含まれます。',
-      selectedCount: {
-        other: '{count}件選択中',
+      selectionHeading: 'カテゴリとデッキ',
+      selectionCaption: 'カテゴリを選ぶと、後から追加されるものも含め、そのデッキがすべて含まれます。デッキを1つずつ選ぶこともできます。',
+      includedCount: {
+        other: '{count}デッキが含まれています',
       },
+      noCategoryHeading: 'カテゴリなしのデッキ',
+      emptyCategoriesHeading: 'まだデッキがないカテゴリ',
+      categoryPartialTrailing: '{count}件中{selected}件',
+      categoryA11yLabel: {
+        other: '{name}, {count}デッキ',
+      },
+      categoryPartialA11yLabel: {
+        other: '{name}, {count}デッキ中{selected}デッキを選択中',
+      },
+      categorySelectA11yHint: '後から追加されるものも含め、すべてのデッキを含めます',
+      categoryDeselectA11yHint: 'カテゴリとそのデッキをリストから外します',
+      deckA11yLabel: {
+        other: '{name}, カード{count}枚',
+      },
+      deckWithDescriptionA11yLabel: {
+        other: '{name}, {description}, カード{count}枚',
+      },
+      deckInCategoryA11yHint: 'カテゴリ経由で含まれています。チェックを外すとカテゴリが外れ、他のデッキは残ります。',
       noDecksHint: 'デッキはまだありません。',
-    },
-    checkRow: {
-      a11yLabel: '{name}, {details}',
     },
     listOptionsMenu: {
       triggerA11yLabel: 'リストのオプション',

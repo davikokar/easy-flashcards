@@ -371,17 +371,30 @@ const messages: Catalogue = {
         },
         duplicate: '已存在同名的列表。',
       },
-      categoriesHeading: '分类',
-      categoriesCaption: '所选分类中的每个卡组都在列表中。',
-      decksHeading: '卡组',
-      decksCaption: '你选择的卡组也在列表中。',
-      selectedCount: {
-        other: '已选 {count} 个',
+      selectionHeading: '分类和卡组',
+      selectionCaption: '勾选分类可包含其所有卡组，包括之后添加的卡组；也可以逐个勾选卡组。',
+      includedCount: {
+        other: '已包含 {count} 个卡组',
       },
+      noCategoryHeading: '无分类的卡组',
+      emptyCategoriesHeading: '暂无卡组的分类',
+      categoryPartialTrailing: '{selected}/{count}',
+      categoryA11yLabel: {
+        other: '{name}, {count} 个卡组',
+      },
+      categoryPartialA11yLabel: {
+        other: '{name}, 已选 {selected}/{count} 个卡组',
+      },
+      categorySelectA11yHint: '包含其所有卡组，包括之后添加的卡组',
+      categoryDeselectA11yHint: '将该分类及其卡组从列表中移除',
+      deckA11yLabel: {
+        other: '{name}, {count} 张卡片',
+      },
+      deckWithDescriptionA11yLabel: {
+        other: '{name}, {description}, {count} 张卡片',
+      },
+      deckInCategoryA11yHint: '通过所属分类包含。取消勾选会移除该分类，并保留该分类下的其他卡组。',
       noDecksHint: '你还没有卡组。',
-    },
-    checkRow: {
-      a11yLabel: '{name}, {details}',
     },
     listOptionsMenu: {
       triggerA11yLabel: '列表选项',

@@ -1,15 +1,23 @@
 import { Category, Deck, DeckList, Session } from '../src/types';
 import {
   DECK_LIST_NAME_MAX_LENGTH,
+  DeckListSelection,
+  canonicalizeSelection,
+  categoryCheckState,
+  countIncludedDecks,
   deckMatchesList,
   filterDecksByList,
   filterSessionsByDecks,
+  groupDecksByCategory,
   normalizeDeckList,
   normalizeDeckListsData,
   resolveActiveList,
   resolveDeckListIds,
+  sameSelection,
   stripCategoryFromLists,
   stripDeckFromLists,
+  toggleCategoryInSelection,
+  toggleDeckInSelection,
   validateDeckListName,
   visibleDeckLists,
 } from '../src/utils/deckLists';
@@ -303,5 +311,252 @@ describe('normalizeDeckListsData', () => {
     );
 
     expect(data.lists).toEqual([row]);
+  });
+});
+
+describe('the combined Category and deck list selection', () => {
+  const decks = [
+    deck('law1', 'default_law'),
+    deck('law2', 'default_law'),
+    deck('law3', 'default_law'),
+    deck('chess1', 'category_a'),
+    deck('loose'),
+    deck('ghost', 'category_gone'),
+  ];
+  const categories = [custom];
+  const none: DeckListSelection = { deckIds: [], categoryIds: [] };
+  const sel = (deckIds: string[], categoryIds: string[]) => ({ deckIds, categoryIds });
+  const canonical = (s: { deckIds: string[]; categoryIds: string[] }) =>
+    canonicalizeSelection(s, decks, categories);
+  const toggleCategory = (s: { deckIds: string[]; categoryIds: string[] }, id: string) =>
+    toggleCategoryInSelection(s, id, decks, categories);
+  const toggleDeck = (s: { deckIds: string[]; categoryIds: string[] }, id: string) =>
+    toggleDeckInSelection(s, id, decks, categories);
+  const stateOf = (s: { deckIds: string[]; categoryIds: string[] }, id: string) =>
+    categoryCheckState(s, id, decks, categories);
+  const sorted = (ids: string[]) => [...ids].sort();
+
+  describe('canonicalizeSelection', () => {
+    it('drops a deck whose category is chosen and keeps the others', () => {
+      expect(canonical(sel(['law1', 'chess1', 'loose'], ['default_law']))).toEqual(
+        sel(['chess1', 'loose'], ['default_law']),
+      );
+    });
+
+    it('canonicalises a non-canonical stored list on open, as resolved ids', () => {
+      const stored = resolveDeckListIds(
+        ['law1', 'law2', 'gone', 'law1'],
+        ['default_law', 'category_gone'],
+        decks,
+        categories,
+      );
+
+      expect(canonical(stored)).toEqual(sel([], ['default_law']));
+    });
+
+    it('is idempotent and keeps the order of what it keeps', () => {
+      const once = canonical(sel(['loose', 'law1', 'chess1'], ['category_a']));
+
+      expect(once).toEqual(sel(['loose', 'law1'], ['category_a']));
+      expect(canonical(once)).toEqual(once);
+    });
+
+    it('keeps a deck with no category or a dangling category even when a category is chosen', () => {
+      expect(canonical(sel(['loose', 'ghost'], ['default_law']))).toEqual(
+        sel(['loose', 'ghost'], ['default_law']),
+      );
+    });
+
+    it('drops a dangling category id and ids that name nothing', () => {
+      expect(canonical(sel(['gone'], ['category_gone']))).toEqual(none);
+    });
+  });
+
+  describe('toggleCategoryInSelection', () => {
+    it('unchecked -> checked: adds the category and removes none when no deck was chosen', () => {
+      expect(toggleCategory(none, 'default_law')).toEqual(sel([], ['default_law']));
+    });
+
+    it('mixed -> checked: adds the category and absorbs its chosen decks, keeping other picks', () => {
+      const result = toggleCategory(sel(['law1', 'chess1'], []), 'default_law');
+
+      expect(result).toEqual(sel(['chess1'], ['default_law']));
+    });
+
+    it('checked -> unchecked: removes the category and leaves none of its decks chosen', () => {
+      const result = toggleCategory(sel(['loose'], ['default_law']), 'default_law');
+
+      expect(result).toEqual(sel(['loose'], []));
+      expect(stateOf(result, 'default_law')).toBe('unchecked');
+    });
+
+    it('works for a custom category and one with no decks', () => {
+      expect(toggleCategory(none, 'category_a')).toEqual(sel([], ['category_a']));
+      expect(toggleCategory(none, 'default_music')).toEqual(sel([], ['default_music']));
+    });
+
+    it('ignores a category id that does not resolve', () => {
+      expect(toggleCategory(sel(['loose'], []), 'category_gone')).toEqual(sel(['loose'], []));
+    });
+
+    it('canonicalises a non-canonical input before toggling', () => {
+      const result = toggleCategory(sel(['law1'], ['default_law']), 'category_a');
+
+      expect(result).toEqual(sel([], ['default_law', 'category_a']));
+    });
+  });
+
+  describe('toggleDeckInSelection', () => {
+    it('deck of a chosen category: removes the category and keeps the other decks as picks', () => {
+      const result = toggleDeck(sel([], ['default_law']), 'law2');
+
+      expect(result.categoryIds).toEqual([]);
+      expect(sorted(result.deckIds)).toEqual(['law1', 'law3']);
+      expect(stateOf(result, 'default_law')).toBe('mixed');
+    });
+
+    it('keeps the explicit picks of other categories when the category is dropped', () => {
+      const result = toggleDeck(sel(['loose'], ['default_law', 'category_a']), 'law1');
+
+      expect(result.categoryIds).toEqual(['category_a']);
+      expect(sorted(result.deckIds)).toEqual(['law2', 'law3', 'loose']);
+    });
+
+    it('unchecked deck of an unchosen category: adds it, leaving the category mixed', () => {
+      const result = toggleDeck(none, 'law1');
+
+      expect(result).toEqual(sel(['law1'], []));
+      expect(stateOf(result, 'default_law')).toBe('mixed');
+    });
+
+    it('checked deck of an unchosen category: removes it', () => {
+      const result = toggleDeck(sel(['law1', 'law2'], []), 'law1');
+
+      expect(result).toEqual(sel(['law2'], []));
+      expect(stateOf(result, 'default_law')).toBe('mixed');
+    });
+
+    it('choosing every deck of a category one by one leaves the category mixed, never checked', () => {
+      let result = none;
+      for (const id of ['law1', 'law2', 'law3']) {
+        result = toggleDeck(result, id);
+      }
+
+      expect(result.categoryIds).toEqual([]);
+      expect(sorted(result.deckIds)).toEqual(['law1', 'law2', 'law3']);
+      expect(stateOf(result, 'default_law')).toBe('mixed');
+      expect(countIncludedDecks(result, decks, categories)).toBe(3);
+    });
+
+    it('a category with a single deck: unchecking that deck leaves the category unchecked', () => {
+      const result = toggleDeck(sel([], ['category_a']), 'chess1');
+
+      expect(result).toEqual(none);
+      expect(stateOf(result, 'category_a')).toBe('unchecked');
+    });
+
+    it('a deck with no category, or a dangling one, is toggled individually', () => {
+      const on = toggleDeck(sel([], ['default_law']), 'loose');
+      const ghostOn = toggleDeck(none, 'ghost');
+
+      expect(on).toEqual(sel(['loose'], ['default_law']));
+      expect(ghostOn).toEqual(sel(['ghost'], []));
+      expect(toggleDeck(ghostOn, 'ghost')).toEqual(none);
+    });
+
+    it('ignores a deck id that names nothing', () => {
+      expect(toggleDeck(sel(['loose'], []), 'gone')).toEqual(sel(['loose'], []));
+    });
+
+    it('every transition is canonical', () => {
+      const steps = [
+        toggleCategory(none, 'default_law'),
+        toggleDeck(sel([], ['default_law']), 'law1'),
+        toggleCategory(sel(['law2', 'chess1'], []), 'default_law'),
+        toggleDeck(sel(['loose'], ['category_a']), 'chess1'),
+      ];
+
+      for (const step of steps) {
+        expect(canonical(step)).toEqual(step);
+      }
+    });
+  });
+
+  describe('categoryCheckState', () => {
+    it('is checked when the category is chosen, mixed when only some of its decks are, else unchecked', () => {
+      expect(stateOf(sel([], ['default_law']), 'default_law')).toBe('checked');
+      expect(stateOf(sel(['law1'], []), 'default_law')).toBe('mixed');
+      expect(stateOf(sel(['chess1'], []), 'default_law')).toBe('unchecked');
+      expect(stateOf(none, 'default_music')).toBe('unchecked');
+    });
+
+    it('does not count a deck with no category or a dangling one as mixing any category', () => {
+      expect(stateOf(sel(['loose', 'ghost'], []), 'default_law')).toBe('unchecked');
+      expect(stateOf(sel(['ghost'], []), 'category_gone')).toBe('unchecked');
+    });
+  });
+
+  describe('countIncludedDecks', () => {
+    it('counts decks included by id or through a chosen category, once each', () => {
+      expect(countIncludedDecks(sel(['loose', 'chess1'], ['default_law']), decks, categories)).toBe(5);
+      expect(countIncludedDecks(sel([], ['default_music']), decks, categories)).toBe(0);
+      expect(countIncludedDecks(none, decks, categories)).toBe(0);
+    });
+  });
+
+  describe('sameSelection', () => {
+    it('compares ids ignoring order', () => {
+      expect(sameSelection(sel(['a', 'b'], ['x', 'y']), sel(['b', 'a'], ['y', 'x']))).toBe(true);
+      expect(sameSelection(sel(['a'], []), sel(['a', 'b'], []))).toBe(false);
+      expect(sameSelection(sel(['a'], ['x']), sel(['a'], []))).toBe(false);
+    });
+
+    it('does not count opening a non-canonical stored list as a change', () => {
+      const stored = resolveDeckListIds(['law1', 'loose'], ['default_law'], decks, categories);
+
+      expect(sameSelection(canonical(stored), canonical(stored))).toBe(true);
+      expect(sameSelection(canonical(sel(['loose', 'law1'], ['default_law'])), canonical(stored))).toBe(true);
+    });
+  });
+
+  describe('groupDecksByCategory', () => {
+    const allCategories: Category[] = [
+      { id: 'default_law', name: 'Law', color: '#000000', icon: 'law', createdAt: 0 },
+      custom,
+      { id: 'default_music', name: 'Music', color: '#000000', icon: 'music', createdAt: 0 },
+    ];
+
+    it('groups by resolved category in category order, sorts decks by name, and lists the rest', () => {
+      const withNames = [
+        { ...deck('d1', 'default_law'), name: 'b law' },
+        { ...deck('d2', 'default_law'), name: 'A law' },
+        { ...deck('d3', 'category_a'), name: 'chess' },
+        { ...deck('d4'), name: 'zed' },
+        { ...deck('d5', 'category_gone'), name: 'Alpha' },
+      ];
+
+      const groups = groupDecksByCategory(withNames, allCategories);
+
+      expect(groups.categoryGroups.map(group => group.category.id)).toEqual(['default_law', 'category_a']);
+      expect(groups.categoryGroups[0].decks.map(item => item.id)).toEqual(['d2', 'd1']);
+      expect(groups.uncategorized.map(item => item.id)).toEqual(['d5', 'd4']);
+      expect(groups.emptyCategories.map(category => category.id)).toEqual(['default_music']);
+    });
+
+    it('with no decks every category is empty and nothing else is listed', () => {
+      const groups = groupDecksByCategory([], allCategories);
+
+      expect(groups.categoryGroups).toEqual([]);
+      expect(groups.uncategorized).toEqual([]);
+      expect(groups.emptyCategories).toHaveLength(3);
+    });
+
+    it('does not depend on the order the decks arrive in', () => {
+      const a = [deck('x', 'default_law'), deck('y', 'default_law')];
+
+      expect(groupDecksByCategory([...a].reverse(), allCategories)).toEqual(
+        groupDecksByCategory(a, allCategories),
+      );
+    });
   });
 });

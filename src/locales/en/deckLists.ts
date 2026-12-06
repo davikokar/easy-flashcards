@@ -33,18 +33,35 @@ export const deckLists = {
       },
       duplicate: 'A list with this name already exists.',
     },
-    categoriesHeading: 'Categories',
-    categoriesCaption: 'Every deck in a chosen category is in the list.',
-    decksHeading: 'Decks',
-    decksCaption: 'Decks you choose are in the list as well.',
-    selectedCount: {
-      one: '{count} selected',
-      other: '{count} selected',
+    selectionHeading: 'Categories and decks',
+    selectionCaption: 'Check a category to include all its decks, also those added later. Or check decks one by one.',
+    includedCount: {
+      one: '{count} deck included',
+      other: '{count} decks included',
     },
+    noCategoryHeading: 'Decks with no category',
+    emptyCategoriesHeading: 'Categories with no decks yet',
+    categoryPartialTrailing: '{selected} of {count}',
+    categoryA11yLabel: {
+      one: '{name}, {count} deck',
+      other: '{name}, {count} decks',
+    },
+    categoryPartialA11yLabel: {
+      one: '{name}, {selected} of {count} deck selected',
+      other: '{name}, {selected} of {count} decks selected',
+    },
+    categorySelectA11yHint: 'Includes all its decks, also those added later',
+    categoryDeselectA11yHint: 'Removes the category and its decks from the list',
+    deckA11yLabel: {
+      one: '{name}, {count} card',
+      other: '{name}, {count} cards',
+    },
+    deckWithDescriptionA11yLabel: {
+      one: '{name}, {description}, {count} card',
+      other: '{name}, {description}, {count} cards',
+    },
+    deckInCategoryA11yHint: 'Included through its category. Unchecking it removes the category and keeps its other decks.',
     noDecksHint: 'You have no decks yet.',
-  },
-  checkRow: {
-    a11yLabel: '{name}, {details}',
   },
   listOptionsMenu: {
     triggerA11yLabel: 'List options',

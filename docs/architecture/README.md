@@ -162,6 +162,11 @@ for the required format and status rules.
 > the owner; which list is active is store state that is shared by the three screens and never
 > saved. No existing key or stored shape changes. ARCHITECTURE.md links to it now that the work
 > has landed.
+> ADR-0026 carries an Amendment 1, recorded ahead of the work that merges the New list and Edit
+> list screens' two checklists into one list, each category followed by its decks. It changes only
+> the editing surface and the canonical form it saves — no deck id beside its own category's id —
+> and nothing persisted, the key, the loader or the reducer. ARCHITECTURE.md links to it now that
+> the work has landed.
 
 ### Index
 

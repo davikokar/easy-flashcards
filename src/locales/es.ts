@@ -382,18 +382,35 @@ const messages: Catalogue = {
         },
         duplicate: 'Ya existe una lista con este nombre.',
       },
-      categoriesHeading: 'Categorías',
-      categoriesCaption: 'Todos los mazos de una categoría elegida están en la lista.',
-      decksHeading: 'Mazos',
-      decksCaption: 'Los mazos que elijas también están en la lista.',
-      selectedCount: {
-        one: '{count} seleccionado',
-        other: '{count} seleccionados',
+      selectionHeading: 'Categorías y mazos',
+      selectionCaption: 'Marca una categoría para incluir todos sus mazos, también los añadidos más tarde. O marca los mazos uno a uno.',
+      includedCount: {
+        one: '{count} mazo incluido',
+        other: '{count} mazos incluidos',
       },
+      noCategoryHeading: 'Mazos sin categoría',
+      emptyCategoriesHeading: 'Categorías sin mazos todavía',
+      categoryPartialTrailing: '{selected} de {count}',
+      categoryA11yLabel: {
+        one: '{name}, {count} mazo',
+        other: '{name}, {count} mazos',
+      },
+      categoryPartialA11yLabel: {
+        one: '{name}, {selected} de {count} mazo seleccionado',
+        other: '{name}, {selected} de {count} mazos seleccionados',
+      },
+      categorySelectA11yHint: 'Incluye todos sus mazos, también los añadidos más tarde',
+      categoryDeselectA11yHint: 'Quita la categoría y sus mazos de la lista',
+      deckA11yLabel: {
+        one: '{name}, {count} tarjeta',
+        other: '{name}, {count} tarjetas',
+      },
+      deckWithDescriptionA11yLabel: {
+        one: '{name}, {description}, {count} tarjeta',
+        other: '{name}, {description}, {count} tarjetas',
+      },
+      deckInCategoryA11yHint: 'Incluido a través de su categoría. Al desmarcarlo se quita la categoría y se conservan sus otros mazos.',
       noDecksHint: 'Aún no tienes mazos.',
-    },
-    checkRow: {
-      a11yLabel: '{name}, {details}',
     },
     listOptionsMenu: {
       triggerA11yLabel: 'Opciones de la lista',

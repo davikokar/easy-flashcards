@@ -372,17 +372,30 @@ const messages: Catalogue = {
         },
         duplicate: '이미 같은 이름의 목록이 있어요.',
       },
-      categoriesHeading: '카테고리',
-      categoriesCaption: '선택한 카테고리의 모든 덱이 목록에 포함돼요.',
-      decksHeading: '덱',
-      decksCaption: '직접 고른 덱도 목록에 포함돼요.',
-      selectedCount: {
-        other: '{count}개 선택됨',
+      selectionHeading: '카테고리와 덱',
+      selectionCaption: '카테고리를 선택하면 나중에 추가되는 덱까지 모두 포함돼요. 덱을 하나씩 선택할 수도 있어요.',
+      includedCount: {
+        other: '덱 {count}개 포함됨',
       },
+      noCategoryHeading: '카테고리 없는 덱',
+      emptyCategoriesHeading: '아직 덱이 없는 카테고리',
+      categoryPartialTrailing: '{count}개 중 {selected}개',
+      categoryA11yLabel: {
+        other: '{name}, 덱 {count}개',
+      },
+      categoryPartialA11yLabel: {
+        other: '{name}, 덱 {count}개 중 {selected}개 선택됨',
+      },
+      categorySelectA11yHint: '나중에 추가되는 덱까지 모두 포함해요',
+      categoryDeselectA11yHint: '카테고리와 그 덱을 목록에서 제거해요',
+      deckA11yLabel: {
+        other: '{name}, 카드 {count}장',
+      },
+      deckWithDescriptionA11yLabel: {
+        other: '{name}, {description}, 카드 {count}장',
+      },
+      deckInCategoryA11yHint: '카테고리를 통해 포함됐어요. 선택을 해제하면 카테고리가 제거되고 나머지 덱은 유지돼요.',
       noDecksHint: '아직 덱이 없어요.',
-    },
-    checkRow: {
-      a11yLabel: '{name}, {details}',
     },
     listOptionsMenu: {
       triggerA11yLabel: '목록 옵션',

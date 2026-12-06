@@ -372,17 +372,30 @@ const messages: Catalogue = {
         },
         duplicate: 'Daftar dengan nama ini sudah ada.',
       },
-      categoriesHeading: 'Kategori',
-      categoriesCaption: 'Setiap dek dalam kategori yang dipilih masuk ke daftar.',
-      decksHeading: 'Dek',
-      decksCaption: 'Dek yang dipilih juga masuk ke daftar.',
-      selectedCount: {
-        other: '{count} dipilih',
+      selectionHeading: 'Kategori dan dek',
+      selectionCaption: 'Centang kategori untuk menyertakan semua dek di dalamnya, termasuk yang ditambahkan nanti. Atau centang dek satu per satu.',
+      includedCount: {
+        other: '{count} dek disertakan',
       },
+      noCategoryHeading: 'Dek tanpa kategori',
+      emptyCategoriesHeading: 'Kategori yang belum punya dek',
+      categoryPartialTrailing: '{selected} dari {count}',
+      categoryA11yLabel: {
+        other: '{name}, {count} dek',
+      },
+      categoryPartialA11yLabel: {
+        other: '{name}, {selected} dari {count} dek dipilih',
+      },
+      categorySelectA11yHint: 'Menyertakan semua dek di dalamnya, termasuk yang ditambahkan nanti',
+      categoryDeselectA11yHint: 'Menghapus kategori dan dek-nya dari daftar',
+      deckA11yLabel: {
+        other: '{name}, {count} kartu',
+      },
+      deckWithDescriptionA11yLabel: {
+        other: '{name}, {description}, {count} kartu',
+      },
+      deckInCategoryA11yHint: 'Disertakan melalui kategorinya. Menghapus centang akan menghapus kategori dan mempertahankan dek lainnya.',
       noDecksHint: 'Belum ada dek.',
-    },
-    checkRow: {
-      a11yLabel: '{name}, {details}',
     },
     listOptionsMenu: {
       triggerA11yLabel: 'Opsi daftar',

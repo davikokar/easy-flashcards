@@ -388,18 +388,35 @@ export const pt: Language = {
           },
           duplicate: 'Já existe uma lista com este nome.',
         },
-        categoriesHeading: 'Categorias',
-        categoriesCaption: 'Todos os baralhos de uma categoria escolhida estão na lista.',
-        decksHeading: 'Baralhos',
-        decksCaption: 'Os baralhos que você escolher também estão na lista.',
-        selectedCount: {
-          one: '{count} selecionado',
-          other: '{count} selecionados',
+        selectionHeading: 'Categorias e baralhos',
+        selectionCaption: 'Marque uma categoria para incluir todos os seus baralhos, inclusive os adicionados depois. Ou marque os baralhos um a um.',
+        includedCount: {
+          one: '{count} baralho incluído',
+          other: '{count} baralhos incluídos',
         },
+        noCategoryHeading: 'Baralhos sem categoria',
+        emptyCategoriesHeading: 'Categorias ainda sem baralhos',
+        categoryPartialTrailing: '{selected} de {count}',
+        categoryA11yLabel: {
+          one: '{name}, {count} baralho',
+          other: '{name}, {count} baralhos',
+        },
+        categoryPartialA11yLabel: {
+          one: '{name}, {selected} de {count} baralho selecionado',
+          other: '{name}, {selected} de {count} baralhos selecionados',
+        },
+        categorySelectA11yHint: 'Inclui todos os seus baralhos, inclusive os adicionados depois',
+        categoryDeselectA11yHint: 'Remove a categoria e seus baralhos da lista',
+        deckA11yLabel: {
+          one: '{name}, {count} cartão',
+          other: '{name}, {count} cartões',
+        },
+        deckWithDescriptionA11yLabel: {
+          one: '{name}, {description}, {count} cartão',
+          other: '{name}, {description}, {count} cartões',
+        },
+        deckInCategoryA11yHint: 'Incluído por meio da categoria. Desmarcar remove a categoria e mantém os outros baralhos dela.',
         noDecksHint: 'Você ainda não tem baralhos.',
-      },
-      checkRow: {
-        a11yLabel: '{name}, {details}',
       },
       listOptionsMenu: {
         triggerA11yLabel: 'Opções da lista',

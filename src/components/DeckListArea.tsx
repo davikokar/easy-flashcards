@@ -39,7 +39,12 @@ type Entry = { key: string; id: string | null; label: string };
 
 const ALL_KEY = 'all';
 const MAX_PILL_WIDTH = 160;
-const PINNED_ICON_SIZE = 20;
+// The icon buttons copy the Header toolbar's buttons (36-point box, 6-point hit slop, 8-point gap),
+// and the content's end padding copies the header's 16-point end inset, so they line up above them.
+const ICON_BUTTON_ICON_SIZE = 20;
+const ICON_BUTTON_HIT_SLOP = 6;
+// Where the list buttons start inside the scroll content; item layouts are relative to their group.
+const CONTENT_PADDING = spacing.md;
 
 type ListButtonProps = {
   itemKey: string;
@@ -88,7 +93,7 @@ function ListButton({
   );
 }
 
-type PinnedButtonProps = {
+type IconButtonProps = {
   icon: MenuIconName;
   label: string;
   hint: string;
@@ -97,21 +102,18 @@ type PinnedButtonProps = {
   onLayout?: () => void;
 };
 
-function PinnedButton({ icon, label, hint, buttonRef, onPress, onLayout }: PinnedButtonProps) {
+function IconButton({ icon, label, hint, buttonRef, onPress, onLayout }: IconButtonProps) {
   return (
     <Pressable
       ref={buttonRef}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={hint}
+      hitSlop={ICON_BUTTON_HIT_SLOP}
       onLayout={onLayout}
       onPress={onPress}
-      style={styles.target}>
-      {({ pressed }) => (
-        <View style={[styles.square, pressed && styles.pressed]}>
-          <MenuIcon name={icon} color={colors.textMuted} size={PINNED_ICON_SIZE} />
-        </View>
-      )}
+      style={({ pressed }) => [styles.square, pressed && styles.pressed]}>
+      <MenuIcon name={icon} color={colors.textMuted} size={ICON_BUTTON_ICON_SIZE} />
     </Pressable>
   );
 }
@@ -178,7 +180,7 @@ export default function DeckListArea({
 
   const handleItemLayout = useCallback(
     (key: string, layout: LayoutRectangle) => {
-      layouts.current[key] = layout;
+      layouts.current[key] = { ...layout, x: layout.x + CONTENT_PADDING };
       if (key === selectedKeyRef.current) {
         revealSelected();
       }
@@ -208,71 +210,74 @@ export default function DeckListArea({
 
   return (
     <View style={styles.area}>
-      {/* importantForAccessibility keeps the label's node in the tree; a bare container can be pruned. */}
       <ScrollView
         ref={scrollRef}
         horizontal
-        accessibilityRole="radiogroup"
-        accessibilityLabel={t('deckLists.deckListArea.groupA11yLabel')}
-        importantForAccessibility="yes"
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={16}
         onScroll={handleScroll}
         onLayout={handleViewportLayout}
-        style={styles.group}
-        contentContainerStyle={styles.groupContent}>
-        {entries.map((entry, index) => (
-          <ListButton
-            key={entry.key}
-            itemKey={entry.key}
-            label={entry.label}
-            selected={entry.key === selectedKey}
-            buttonRef={index === 0 ? firstRef : undefined}
-            onPress={() => {
-              if (entry.key !== selectedKey) {
-                onSelect(entry.id);
-              }
-            }}
-            onItemLayout={handleItemLayout}
-            onFirstLayout={index === 0 ? focusFirst : undefined}
-          />
-        ))}
+        contentContainerStyle={styles.content}>
+        {/* importantForAccessibility keeps the label's node in the tree; a bare container can be pruned. */}
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel={t('deckLists.deckListArea.groupA11yLabel')}
+          importantForAccessibility="yes"
+          style={styles.group}>
+          {entries.map((entry, index) => (
+            <ListButton
+              key={entry.key}
+              itemKey={entry.key}
+              label={entry.label}
+              selected={entry.key === selectedKey}
+              buttonRef={index === 0 ? firstRef : undefined}
+              onPress={() => {
+                if (entry.key !== selectedKey) {
+                  onSelect(entry.id);
+                }
+              }}
+              onItemLayout={handleItemLayout}
+              onFirstLayout={index === 0 ? focusFirst : undefined}
+            />
+          ))}
+        </View>
+        <IconButton
+          icon="settings"
+          label={t('deckLists.deckListArea.manageButtonA11yLabel')}
+          hint={t('deckLists.deckListArea.manageButtonA11yHint')}
+          buttonRef={manageRef}
+          onPress={onManage}
+          onLayout={entries.length === 0 ? focusManage : undefined}
+        />
+        <IconButton
+          icon="close"
+          label={t('deckLists.deckListArea.closeButtonA11yLabel')}
+          hint={t('deckLists.deckListArea.closeButtonA11yHint')}
+          onPress={onClose}
+        />
       </ScrollView>
-      <PinnedButton
-        icon="settings"
-        label={t('deckLists.deckListArea.manageButtonA11yLabel')}
-        hint={t('deckLists.deckListArea.manageButtonA11yHint')}
-        buttonRef={manageRef}
-        onPress={onManage}
-        onLayout={entries.length === 0 ? focusManage : undefined}
-      />
-      <PinnedButton
-        icon="close"
-        label={t('deckLists.deckListArea.closeButtonA11yLabel')}
-        hint={t('deckLists.deckListArea.closeButtonA11yHint')}
-        onPress={onClose}
-      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   area: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingTop: spacing.xs,
     backgroundColor: colors.background,
   },
   group: {
-    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexGrow: 1,
+    columnGap: spacing.sm,
   },
-  groupContent: {
+  content: {
+    flexGrow: 1,
     alignItems: 'center',
     columnGap: spacing.sm,
+    paddingHorizontal: CONTENT_PADDING,
   },
   target: {
     minHeight: 48,

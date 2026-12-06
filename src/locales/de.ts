@@ -386,18 +386,35 @@ const messages: Catalogue = {
         },
         duplicate: 'Eine Liste mit diesem Namen existiert bereits.',
       },
-      categoriesHeading: 'Kategorien',
-      categoriesCaption: 'Jeder Stapel in einer gewählten Kategorie gehört zur Liste.',
-      decksHeading: 'Stapel',
-      decksCaption: 'Gewählte Stapel gehören ebenfalls zur Liste.',
-      selectedCount: {
-        one: '{count} ausgewählt',
-        other: '{count} ausgewählt',
+      selectionHeading: 'Kategorien und Stapel',
+      selectionCaption: 'Eine Kategorie auswählen, um alle ihre Stapel einzuschließen, auch später hinzugefügte. Oder Stapel einzeln auswählen.',
+      includedCount: {
+        one: '{count} Stapel enthalten',
+        other: '{count} Stapel enthalten',
       },
+      noCategoryHeading: 'Stapel ohne Kategorie',
+      emptyCategoriesHeading: 'Kategorien ohne Stapel bisher',
+      categoryPartialTrailing: '{selected} von {count}',
+      categoryA11yLabel: {
+        one: '{name}, {count} Stapel',
+        other: '{name}, {count} Stapel',
+      },
+      categoryPartialA11yLabel: {
+        one: '{name}, {selected} von {count} Stapel ausgewählt',
+        other: '{name}, {selected} von {count} Stapel ausgewählt',
+      },
+      categorySelectA11yHint: 'Schließt alle ihre Stapel ein, auch später hinzugefügte',
+      categoryDeselectA11yHint: 'Entfernt die Kategorie und ihre Stapel aus der Liste',
+      deckA11yLabel: {
+        one: '{name}, {count} Karte',
+        other: '{name}, {count} Karten',
+      },
+      deckWithDescriptionA11yLabel: {
+        one: '{name}, {description}, {count} Karte',
+        other: '{name}, {description}, {count} Karten',
+      },
+      deckInCategoryA11yHint: 'Über die Kategorie enthalten. Abwählen entfernt die Kategorie und behält ihre anderen Stapel.',
       noDecksHint: 'Es gibt noch keine Stapel.',
-    },
-    checkRow: {
-      a11yLabel: '{name}, {details}',
     },
     listOptionsMenu: {
       triggerA11yLabel: 'Listenoptionen',

@@ -948,22 +948,26 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 1,
   },
+  // An almond: a square with two opposite corners fully rounded is a lens whose tips are the other
+  // two corners, and turning it 45 degrees puts those tips left and right.
   eyeLid: {
     position: 'absolute',
-    width: 18,
-    height: 11,
+    width: 13.5,
+    height: 13.5,
     borderWidth: 1.5,
-    borderRadius: 5.5,
+    borderTopLeftRadius: 13.5,
+    borderBottomRightRadius: 13.5,
+    transform: [{ rotate: '45deg' }],
   },
   eyePupil: {
     position: 'absolute',
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
   },
   eyeSlash: {
     position: 'absolute',
-    width: 20,
+    width: 19,
     height: 2,
     borderRadius: 1,
     transform: [{ rotate: '45deg' }],

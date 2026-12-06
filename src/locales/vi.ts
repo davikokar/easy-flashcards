@@ -370,17 +370,30 @@ const messages: Catalogue = {
         },
         duplicate: 'Đã có danh sách với tên này.',
       },
-      categoriesHeading: 'Danh mục',
-      categoriesCaption: 'Mọi bộ thẻ thuộc danh mục đã chọn đều nằm trong danh sách.',
-      decksHeading: 'Bộ thẻ',
-      decksCaption: 'Các bộ thẻ bạn chọn cũng nằm trong danh sách.',
-      selectedCount: {
-        other: 'Đã chọn {count}',
+      selectionHeading: 'Danh mục và bộ thẻ',
+      selectionCaption: 'Chọn một danh mục để đưa vào mọi bộ thẻ của danh mục đó, kể cả bộ thẻ thêm sau này. Hoặc chọn từng bộ thẻ.',
+      includedCount: {
+        other: '{count} bộ thẻ được đưa vào',
       },
+      noCategoryHeading: 'Bộ thẻ không có danh mục',
+      emptyCategoriesHeading: 'Danh mục chưa có bộ thẻ',
+      categoryPartialTrailing: '{selected} trên {count}',
+      categoryA11yLabel: {
+        other: '{name}, {count} bộ thẻ',
+      },
+      categoryPartialA11yLabel: {
+        other: '{name}, đã chọn {selected} trên {count} bộ thẻ',
+      },
+      categorySelectA11yHint: 'Đưa vào mọi bộ thẻ của danh mục, kể cả bộ thẻ thêm sau này',
+      categoryDeselectA11yHint: 'Xóa danh mục và các bộ thẻ của danh mục khỏi danh sách',
+      deckA11yLabel: {
+        other: '{name}, {count} thẻ',
+      },
+      deckWithDescriptionA11yLabel: {
+        other: '{name}, {description}, {count} thẻ',
+      },
+      deckInCategoryA11yHint: 'Được đưa vào thông qua danh mục. Bỏ chọn sẽ xóa danh mục và giữ lại các bộ thẻ khác của danh mục.',
       noDecksHint: 'Bạn chưa có bộ thẻ nào.',
-    },
-    checkRow: {
-      a11yLabel: '{name}, {details}',
     },
     listOptionsMenu: {
       triggerA11yLabel: 'Tùy chọn danh sách',
