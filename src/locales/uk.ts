@@ -86,6 +86,8 @@ const messages: Catalogue = {
       decksList: 'Колоди',
       editDeck: 'Редагування колоди',
       newDeck: 'Нова колода',
+      newDeckList: 'Новий список',
+      editDeckList: 'Редагування списку',
       learnList: 'Навчання',
       study: 'Сесія',
       categoriesList: 'Категорії',
@@ -374,6 +376,114 @@ const messages: Catalogue = {
       message: 'Пригостити кавою зараз неможливо. Спробуйте пізніше.',
     },
   },
+  deckLists: {
+    filterButton: {
+      a11yLabel: 'Фільтрувати за списком колод',
+    },
+    deckListArea: {
+      groupA11yLabel: 'Списки колод',
+      allButton: 'Усі',
+      manageButtonA11yLabel: 'Керувати списками',
+      manageButtonA11yHint: 'Показувати, приховувати, додавати й редагувати списки',
+      closeButtonA11yLabel: 'Закрити списки колод',
+      closeButtonA11yHint: 'Прибирає фільтр і приховує списки',
+    },
+    manageListsDialog: {
+      title: 'Керування списками колод',
+      hint: 'Приховані списки не відображаються у фільтрі.',
+      emptyHint: 'Списків ще немає. Створіть список, щоб фільтрувати колоди.',
+      defaultPill: 'Типовий',
+      allToggleA11yLabel: 'Усі, типовий список',
+      toggleA11yHint: 'Показує або приховує цей список у фільтрі',
+      editButtonA11yLabel: 'Редагувати список «{name}»',
+      newListButton: 'Новий список',
+    },
+    deckListEditScreen: {
+      saveButtonA11yLabel: 'Зберегти список',
+      nameField: 'Назва',
+      nameCounter: '{length}/{max}',
+      nameErrors: {
+        empty: 'Введіть назву.',
+        tooLong: {
+          one: 'Використайте не більше {count} символу.',
+          few: 'Використайте не більше {count} символів.',
+          many: 'Використайте не більше {count} символів.',
+          other: 'Використайте не більше {count} символів.',
+        },
+        duplicate: 'Список із такою назвою вже існує.',
+      },
+      selectionHeading: 'Категорії та колоди',
+      selectionCaption: 'Позначте категорію, щоб включити всі її колоди, зокрема додані пізніше. Або позначайте колоди по одній.',
+      includedCount: {
+        one: '{count} колода включена',
+        few: '{count} колоди включені',
+        many: '{count} колод включено',
+        other: '{count} колод включено',
+      },
+      noCategoryHeading: 'Колоди без категорії',
+      emptyCategoriesHeading: 'Категорії без колод поки що',
+      categoryPartialTrailing: '{selected} з {count}',
+      categoryA11yLabel: {
+        one: '{name}, {count} колода',
+        few: '{name}, {count} колоди',
+        many: '{name}, {count} колод',
+        other: '{name}, {count} колод',
+      },
+      categoryPartialA11yLabel: {
+        one: '{name}, вибрано {selected} з {count} колоди',
+        few: '{name}, вибрано {selected} з {count} колод',
+        many: '{name}, вибрано {selected} з {count} колод',
+        other: '{name}, вибрано {selected} з {count} колод',
+      },
+      categorySelectA11yHint: 'Включає всі її колоди, зокрема додані пізніше',
+      categoryDeselectA11yHint: 'Вилучає категорію та її колоди зі списку',
+      deckA11yLabel: {
+        one: '{name}, {count} картка',
+        few: '{name}, {count} картки',
+        many: '{name}, {count} карток',
+        other: '{name}, {count} карток',
+      },
+      deckWithDescriptionA11yLabel: {
+        one: '{name}, {description}, {count} картка',
+        few: '{name}, {description}, {count} картки',
+        many: '{name}, {description}, {count} карток',
+        other: '{name}, {description}, {count} карток',
+      },
+      deckInCategoryA11yHint: 'Включена через свою категорію. Якщо зняти позначку, категорію буде вилучено, а решта її колод залишиться.',
+      noDecksHint: 'У вас ще немає колод.',
+    },
+    listOptionsMenu: {
+      triggerA11yLabel: 'Параметри списку',
+      deleteItem: 'Видалити список',
+    },
+    deleteDeckListAlert: {
+      title: 'Видалити список?',
+      message: 'Список «{name}» буде видалено. Ваші колоди, категорії та статистика не зміняться.',
+    },
+    discardChangesAlert: {
+      title: 'Відкинути зміни?',
+      messageNew: 'Цей список не збережено.',
+      messageEdit: 'Зміни в цьому списку не збережено.',
+    },
+    listNotFound: {
+      title: 'Список не знайдено',
+      message: 'Цей список видалено.',
+    },
+    listEmptyState: {
+      decksTitle: 'У цьому списку немає колод',
+      decksMessage: 'У списку «{name}» ще немає колод. Відредагуйте список, щоб додати їх.',
+      sessionsTitle: 'У цьому списку немає сесій',
+      sessionsMessage: 'Немає сесій для колод зі списку «{name}».',
+      showAllButton: 'Показати все',
+    },
+    searchEmptyState: {
+      messageInList: 'Нічого не знайдено за запитом «{query}» у списку «{name}».',
+    },
+    statTile: {
+      decksCaptionInList: 'У списку «{name}»',
+      totalCardsCaptionInList: 'У колодах зі списку «{name}»',
+    },
+  },
   community: {
     title: 'Колоди спільноти',
     searchPlaceholder: 'Пошук серед колод спільноти',
@@ -554,6 +664,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'Очистити завершені сесії',
+      discardUncompletedItem: 'Відкинути незавершені сесії',
     },
     emptyState: {
       noSessionsTitle: 'Сесій ще немає',
@@ -578,11 +689,34 @@ const messages: Catalogue = {
         other:
           'Прибрати {count} завершених сесій з цього списку? Їхні результати залишаться в статистиці.',
       },
+      messageInList: {
+        one: 'Прибрати {count} завершену сесію з усіх колод, а не лише зі списку «{name}»? Її результати залишаться в статистиці.',
+        few: 'Прибрати {count} завершені сесії з усіх колод, а не лише зі списку «{name}»? Їхні результати залишаться в статистиці.',
+        many: 'Прибрати {count} завершених сесій з усіх колод, а не лише зі списку «{name}»? Їхні результати залишаться в статистиці.',
+        other: 'Прибрати {count} завершених сесій з усіх колод, а не лише зі списку «{name}»? Їхні результати залишаться в статистиці.',
+      },
     },
     discardSessionAlert: {
       title: 'Відкинути сесію',
       message:
         'Відкинути незавершену сесію для колоди «{deckName}»? Її відповіді також буде видалено зі статистики.',
+    },
+    discardUncompletedSessionsAlert: {
+      title: 'Відкинути незавершені сесії',
+      nothingToDiscard: 'Немає незавершених сесій для відкидання.',
+      message: {
+        one: 'Відкинути {count} незавершену сесію? Її відповіді також буде видалено зі статистики. Цю дію не можна скасувати.',
+        few: 'Відкинути {count} незавершені сесії? Їхні відповіді також буде видалено зі статистики. Цю дію не можна скасувати.',
+        many: 'Відкинути {count} незавершених сесій? Їхні відповіді також буде видалено зі статистики. Цю дію не можна скасувати.',
+        other:
+          'Відкинути {count} незавершених сесій? Їхні відповіді також буде видалено зі статистики. Цю дію не можна скасувати.',
+      },
+      messageInList: {
+        one: 'Відкинути {count} незавершену сесію з усіх колод, а не лише зі списку «{name}»? Її відповіді також буде видалено зі статистики. Цю дію не можна скасувати.',
+        few: 'Відкинути {count} незавершені сесії з усіх колод, а не лише зі списку «{name}»? Їхні відповіді також буде видалено зі статистики. Цю дію не можна скасувати.',
+        many: 'Відкинути {count} незавершених сесій з усіх колод, а не лише зі списку «{name}»? Їхні відповіді також буде видалено зі статистики. Цю дію не можна скасувати.',
+        other: 'Відкинути {count} незавершених сесій з усіх колод, а не лише зі списку «{name}»? Їхні відповіді також буде видалено зі статистики. Цю дію не можна скасувати.',
+      },
     },
     clearSessionAlert: {
       title: 'Очистити сесію',

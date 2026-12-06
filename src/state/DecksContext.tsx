@@ -7,16 +7,20 @@ import React, {
   useReducer,
   useRef,
 } from 'react';
-import { Answer, Category, CategoryIcon, Deck, Session } from '../types';
+import { Answer, Category, CategoryIcon, Deck, DeckList, Session } from '../types';
 import { ParsedCard } from '../utils/deckImport';
 import { DeckEdit } from '../utils/deckEdit';
 import { loadCategories, saveCategories } from '../storage/categoriesStorage';
+import { loadDeckLists, saveDeckLists } from '../storage/deckListsStorage';
 import { loadDecks, saveDecks } from '../storage/decksStorage';
 import { loadSessions, saveSessions } from '../storage/sessionsStorage';
 import { deleteDeckFiles, sweepDeckFiles } from '../services/deckFiles';
 import { State, initialState, reducer } from './reducer';
 
 type SessionOptions = { inverted: boolean };
+
+/** What a list's form commits: the name as typed, the chosen decks and the chosen categories. */
+type DeckListInput = { name: string; deckIds: string[]; categoryIds: string[] };
 
 type DecksContextValue = State & {
   getDeck: (deckId: string) => Deck | undefined;
@@ -44,12 +48,25 @@ type DecksContextValue = State & {
   recordAnswer: (sessionId: string, cardId: string, answer: Answer) => void;
   recordReviewAnswer: (sessionId: string, cardId: string, answer: Answer) => void;
   deleteSession: (sessionId: string) => void;
+  deleteActiveSessions: () => void;
   clearCompletedSessions: () => void;
   clearSession: (sessionId: string) => void;
   resetDeckStats: (deckId: string) => void;
   /** The caller validates the name first (validateCategoryName); this trims it and mints the id. */
   addCategory: (input: { name: string; color: string; icon: CategoryIcon }) => Category;
   deleteCategory: (categoryId: string) => void;
+  /** The caller validates the name first (validateDeckListName); this trims it and mints the id. The reducer keeps only the ids that resolve, so the returned list still carries the request. Not idempotent: guard a second Save. */
+  addDeckList: (input: DeckListInput) => DeckList;
+  /** An unknown list is ignored. */
+  updateDeckList: (listId: string, input: DeckListInput) => void;
+  deleteDeckList: (listId: string) => void;
+  setDeckListVisible: (listId: string, visible: boolean) => void;
+  setAllListVisible: (visible: boolean) => void;
+  /** null removes the filter. Ignored for an unknown or hidden list, and while the list area is closed. */
+  selectDeckList: (listId: string | null) => void;
+  openListArea: () => void;
+  /** Also removes the filter. */
+  closeListArea: () => void;
 };
 
 const DecksContext = createContext<DecksContextValue | null>(null);
@@ -85,15 +102,22 @@ export function DecksProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([loadDecks(), loadSessions(), loadCategories()])
-      .then(async ([decks, sessions, categories]) => {
+    Promise.all([loadDecks(), loadSessions(), loadCategories(), loadDeckLists()])
+      .then(async ([decks, sessions, categories, deckLists]) => {
         if (cancelled) {
           return;
         }
         // Never after a failed load: the loaded decks are what the sweep compares with.
         await sweepDeckFiles(decks.map(deck => deck.id));
         if (!cancelled) {
-          dispatch({ type: 'loaded', decks, sessions, categories });
+          dispatch({
+            type: 'loaded',
+            decks,
+            sessions,
+            categories,
+            deckLists: deckLists.lists,
+            allListVisible: deckLists.allVisible,
+          });
         }
       })
       .catch((error: unknown) => {
@@ -123,10 +147,20 @@ export function DecksProvider({ children }: { children: React.ReactNode }) {
       saveDecks(state.decks),
       saveSessions(state.sessions),
       saveCategories(state.categories),
+      saveDeckLists({ allVisible: state.allListVisible, lists: state.deckLists }),
     ]).catch(() => {
       // Persistence failures must not break the running session.
     });
-  }, [state.decks, state.sessions, state.categories, state.isLoading, state.error]);
+    // The selection (activeDeckListId, listAreaOpen) is never saved, so it is not a dependency.
+  }, [
+    state.decks,
+    state.sessions,
+    state.categories,
+    state.deckLists,
+    state.allListVisible,
+    state.isLoading,
+    state.error,
+  ]);
 
   const addDeck = useCallback<DecksContextValue['addDeck']>(input => {
     const deck: Deck = {
@@ -200,6 +234,29 @@ export function DecksProvider({ children }: { children: React.ReactNode }) {
     return category;
   }, []);
 
+  const addDeckList = useCallback<DecksContextValue['addDeckList']>(input => {
+    const list: DeckList = {
+      id: createId('decklist'),
+      name: input.name.trim(),
+      deckIds: input.deckIds,
+      categoryIds: input.categoryIds,
+      visible: true,
+      createdAt: Date.now(),
+    };
+    dispatch({ type: 'addDeckList', list });
+    return list;
+  }, []);
+
+  const updateDeckList = useCallback<DecksContextValue['updateDeckList']>((listId, input) => {
+    dispatch({
+      type: 'updateDeckList',
+      listId,
+      name: input.name.trim(),
+      deckIds: input.deckIds,
+      categoryIds: input.categoryIds,
+    });
+  }, []);
+
   const value = useMemo<DecksContextValue>(
     () => ({
       ...state,
@@ -217,13 +274,33 @@ export function DecksProvider({ children }: { children: React.ReactNode }) {
       recordReviewAnswer: (sessionId, cardId, answer) =>
         dispatch({ type: 'recordReviewAnswer', sessionId, cardId, answer }),
       deleteSession: sessionId => dispatch({ type: 'deleteSession', sessionId }),
+      deleteActiveSessions: () => dispatch({ type: 'deleteActiveSessions' }),
       clearCompletedSessions: () => dispatch({ type: 'clearCompletedSessions', at: Date.now() }),
       clearSession: sessionId => dispatch({ type: 'clearSession', sessionId, at: Date.now() }),
       resetDeckStats: deckId => dispatch({ type: 'resetDeckStats', deckId }),
       addCategory,
       deleteCategory: categoryId => dispatch({ type: 'deleteCategory', categoryId }),
+      addDeckList,
+      updateDeckList,
+      deleteDeckList: listId => dispatch({ type: 'deleteDeckList', listId }),
+      setDeckListVisible: (listId, visible) =>
+        dispatch({ type: 'setDeckListVisible', listId, visible }),
+      setAllListVisible: visible => dispatch({ type: 'setAllListVisible', visible }),
+      selectDeckList: listId => dispatch({ type: 'selectDeckList', listId }),
+      openListArea: () => dispatch({ type: 'setListAreaOpen', open: true }),
+      closeListArea: () => dispatch({ type: 'setListAreaOpen', open: false }),
     }),
-    [state, addDeck, updateDeck, deleteDeck, startSession, replaySession, addCategory],
+    [
+      state,
+      addDeck,
+      updateDeck,
+      deleteDeck,
+      startSession,
+      replaySession,
+      addCategory,
+      addDeckList,
+      updateDeckList,
+    ],
   );
 
   return <DecksContext.Provider value={value}>{children}</DecksContext.Provider>;

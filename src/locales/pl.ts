@@ -93,6 +93,8 @@ export const pl: Language = {
         decksList: 'Talie',
         editDeck: 'Edytuj talię',
         newDeck: 'Nowa talia',
+        newDeckList: 'Nowa lista',
+        editDeckList: 'Edytuj listę',
         learnList: 'Nauka',
         study: 'Sesja',
         categoriesList: 'Kategorie',
@@ -382,6 +384,114 @@ export const pl: Language = {
         message: 'Postawienie kawy jest teraz niedostępne. Spróbuj ponownie później.',
       },
     },
+    deckLists: {
+      filterButton: {
+        a11yLabel: 'Filtruj według listy talii',
+      },
+      deckListArea: {
+        groupA11yLabel: 'Listy talii',
+        allButton: 'Wszystkie',
+        manageButtonA11yLabel: 'Zarządzaj listami',
+        manageButtonA11yHint: 'Pokaż, ukryj, dodaj i edytuj listy',
+        closeButtonA11yLabel: 'Zamknij listy talii',
+        closeButtonA11yHint: 'Usuwa filtr i ukrywa listy',
+      },
+      manageListsDialog: {
+        title: 'Zarządzaj listami talii',
+        hint: 'Ukryte listy nie są pokazywane w filtrze.',
+        emptyHint: 'Brak list. Utwórz listę, aby filtrować talie.',
+        defaultPill: 'Domyślna',
+        allToggleA11yLabel: 'Wszystkie, lista domyślna',
+        toggleA11yHint: 'Pokazuje lub ukrywa tę listę w filtrze',
+        editButtonA11yLabel: 'Edytuj: {name}',
+        newListButton: 'Nowa lista',
+      },
+      deckListEditScreen: {
+        saveButtonA11yLabel: 'Zapisz listę',
+        nameField: 'Nazwa',
+        nameCounter: '{length}/{max}',
+        nameErrors: {
+          empty: 'Wpisz nazwę.',
+          tooLong: {
+            one: 'Użyj do {count} znaku.',
+            few: 'Użyj do {count} znaków.',
+            many: 'Użyj do {count} znaków.',
+            other: 'Użyj do {count} znaków.',
+          },
+          duplicate: 'Lista o tej nazwie już istnieje.',
+        },
+        selectionHeading: 'Kategorie i talie',
+        selectionCaption: 'Zaznacz kategorię, aby uwzględnić wszystkie jej talie, także dodane później. Albo zaznaczaj talie pojedynczo.',
+        includedCount: {
+          one: '{count} talia uwzględniona',
+          few: '{count} talie uwzględnione',
+          many: '{count} talii uwzględnionych',
+          other: '{count} talii uwzględnionych',
+        },
+        noCategoryHeading: 'Talie bez kategorii',
+        emptyCategoriesHeading: 'Kategorie, które nie mają jeszcze talii',
+        categoryPartialTrailing: '{selected} z {count}',
+        categoryA11yLabel: {
+          one: '{name}, {count} talia',
+          few: '{name}, {count} talie',
+          many: '{name}, {count} talii',
+          other: '{name}, {count} talii',
+        },
+        categoryPartialA11yLabel: {
+          one: '{name}, wybrano {selected} z {count} talii',
+          few: '{name}, wybrano {selected} z {count} talii',
+          many: '{name}, wybrano {selected} z {count} talii',
+          other: '{name}, wybrano {selected} z {count} talii',
+        },
+        categorySelectA11yHint: 'Uwzględnia wszystkie jej talie, także dodane później',
+        categoryDeselectA11yHint: 'Usuwa kategorię i jej talie z listy',
+        deckA11yLabel: {
+          one: '{name}, {count} fiszka',
+          few: '{name}, {count} fiszki',
+          many: '{name}, {count} fiszek',
+          other: '{name}, {count} fiszek',
+        },
+        deckWithDescriptionA11yLabel: {
+          one: '{name}, {description}, {count} fiszka',
+          few: '{name}, {description}, {count} fiszki',
+          many: '{name}, {description}, {count} fiszek',
+          other: '{name}, {description}, {count} fiszek',
+        },
+        deckInCategoryA11yHint: 'Uwzględniona przez swoją kategorię. Odznaczenie jej usuwa kategorię, a pozostałe talie zostają.',
+        noDecksHint: 'Nie masz jeszcze żadnych talii.',
+      },
+      listOptionsMenu: {
+        triggerA11yLabel: 'Opcje listy',
+        deleteItem: 'Usuń listę',
+      },
+      deleteDeckListAlert: {
+        title: 'Usunąć listę?',
+        message: 'Lista "{name}" zostanie usunięta. Twoje talie, kategorie i statystyki pozostaną bez zmian.',
+      },
+      discardChangesAlert: {
+        title: 'Odrzucić zmiany?',
+        messageNew: 'Ta lista nie została zapisana.',
+        messageEdit: 'Twoje zmiany w tej liście nie zostały zapisane.',
+      },
+      listNotFound: {
+        title: 'Nie znaleziono listy',
+        message: 'Ta lista została usunięta.',
+      },
+      listEmptyState: {
+        decksTitle: 'Brak talii na tej liście',
+        decksMessage: 'Na liście "{name}" nie ma jeszcze żadnej talii. Edytuj listę, aby dodać talie.',
+        sessionsTitle: 'Brak sesji na tej liście',
+        sessionsMessage: 'Brak sesji do wyświetlenia dla talii z listy "{name}".',
+        showAllButton: 'Pokaż wszystko',
+      },
+      searchEmptyState: {
+        messageInList: 'Nic nie pasuje do "{query}" na liście "{name}".',
+      },
+      statTile: {
+        decksCaptionInList: 'Na liście "{name}"',
+        totalCardsCaptionInList: 'W taliach z listy "{name}"',
+      },
+    },
     community: {
       title: 'Talie społeczności',
       searchPlaceholder: 'Szukaj w taliach społeczności',
@@ -562,6 +672,7 @@ export const pl: Language = {
       },
       headerToolbar: {
         clearCompletedItem: 'Wyczyść ukończone sesje',
+        discardUncompletedItem: 'Odrzuć nieukończone sesje',
       },
       emptyState: {
         noSessionsTitle: 'Brak sesji',
@@ -586,11 +697,34 @@ export const pl: Language = {
           other:
             'Usunąć {count} ukończonych sesji z tej listy? Ich wyniki pozostaną w statystykach.',
         },
+        messageInList: {
+          one: 'Usunąć {count} ukończoną sesję ze wszystkich talii, nie tylko z listy "{name}"? Jej wyniki pozostaną w statystykach.',
+          few: 'Usunąć {count} ukończone sesje ze wszystkich talii, nie tylko z listy "{name}"? Ich wyniki pozostaną w statystykach.',
+          many: 'Usunąć {count} ukończonych sesji ze wszystkich talii, nie tylko z listy "{name}"? Ich wyniki pozostaną w statystykach.',
+          other: 'Usunąć {count} ukończonych sesji ze wszystkich talii, nie tylko z listy "{name}"? Ich wyniki pozostaną w statystykach.',
+        },
       },
       discardSessionAlert: {
         title: 'Odrzuć sesję',
         message:
           'Odrzucić nieukończoną sesję talii "{deckName}"? Jej odpowiedzi zostaną też usunięte ze statystyk.',
+      },
+      discardUncompletedSessionsAlert: {
+        title: 'Odrzuć nieukończone sesje',
+        nothingToDiscard: 'Brak nieukończonych sesji do odrzucenia.',
+        message: {
+          one: 'Odrzucić {count} nieukończoną sesję? Jej odpowiedzi zostaną też usunięte ze statystyk. Tej operacji nie można cofnąć.',
+          few: 'Odrzucić {count} nieukończone sesje? Ich odpowiedzi zostaną też usunięte ze statystyk. Tej operacji nie można cofnąć.',
+          many: 'Odrzucić {count} nieukończonych sesji? Ich odpowiedzi zostaną też usunięte ze statystyk. Tej operacji nie można cofnąć.',
+          other:
+            'Odrzucić {count} nieukończonych sesji? Ich odpowiedzi zostaną też usunięte ze statystyk. Tej operacji nie można cofnąć.',
+        },
+        messageInList: {
+          one: 'Odrzucić {count} nieukończoną sesję ze wszystkich talii, nie tylko z listy "{name}"? Jej odpowiedzi zostaną też usunięte ze statystyk. Tej operacji nie można cofnąć.',
+          few: 'Odrzucić {count} nieukończone sesje ze wszystkich talii, nie tylko z listy "{name}"? Ich odpowiedzi zostaną też usunięte ze statystyk. Tej operacji nie można cofnąć.',
+          many: 'Odrzucić {count} nieukończonych sesji ze wszystkich talii, nie tylko z listy "{name}"? Ich odpowiedzi zostaną też usunięte ze statystyk. Tej operacji nie można cofnąć.',
+          other: 'Odrzucić {count} nieukończonych sesji ze wszystkich talii, nie tylko z listy "{name}"? Ich odpowiedzi zostaną też usunięte ze statystyk. Tej operacji nie można cofnąć.',
+        },
       },
       clearSessionAlert: {
         title: 'Wyczyść sesję',

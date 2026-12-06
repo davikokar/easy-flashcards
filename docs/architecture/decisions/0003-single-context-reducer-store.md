@@ -249,6 +249,43 @@ not in the store:
   asked of the file system when needed.
 - Nothing in AsyncStorage changes: no key, no stored shape.
 
+## Amendment 11 — 2026-12-05
+
+Recorded ahead of the work it governs, under
+[ADR-0026](0026-deck-lists-filter-decks-learn-statistics.md), with the owner's approval. The
+decision stands: one Context over `useReducer`, one store of app data, no second store. Deck lists
+go into it, and so does, for the first time, state that is not app data and is never saved.
+
+- **`State` gains four fields.** Two are saved: `deckLists`, the user's lists, and
+  `allListVisible`, whether All's button is shown — both written to
+  `@easy-flashcards/deck-lists/v1` ([ADR-0004](0004-versioned-defensive-storage.md) Amendment 7).
+  Two are **never saved**: `activeDeckListId`, the list filtering the Decks, Learn and Statistics
+  screens (`null` for none), and `listAreaOpen`, whether the list area is showing.
+- **Why the selection is in the store.** The three tab roots share it, and the reducer has to clear
+  it in the same dispatch that deletes or hides the active list. A second provider would be a
+  second store with no atomic way to do that; `I18nProvider` may hold the language and nothing else
+  (Amendment 9); a per-screen state would not be shared. This is a narrow exception for a
+  selection that several screens share and the reducer must keep consistent with app data. It is
+  not a place for other UI state: a screen's own UI state stays in the screen.
+- **The save effect watches only saved fields.** *Positive*'s "there is no path that changes state
+  without saving it" no longer holds for these two fields, deliberately: the effect's dependency
+  list names `deckLists` and `allListVisible` and never `activeDeckListId` or `listAreaOpen`, so
+  choosing a list writes nothing, and every launch starts with no filter and the area closed. The
+  failed-load guard is unchanged and now covers four keys. `loaded` and `loadFailed` set the
+  selection to no filter, area closed.
+- **The action set gains** `addDeckList`, `updateDeckList`, `deleteDeckList`,
+  `setDeckListVisible`, `setAllListVisible`, `selectDeckList` and `setListAreaOpen`, and `loaded`
+  carries the lists. `DecksContextValue`, which spreads `State`, gains the four fields and one
+  function per operation; `addDeckList` mints the id and, like `addDeck` (Amendment 5), is not
+  idempotent.
+- **Two existing actions reach another array.** `deleteDeck` removes the deck's id from every list
+  and `deleteCategory` removes a custom category's id from every list, in the same dispatch, as
+  `deleteCategory` already detaches decks (Amendment 3). A default or unknown category id still
+  leaves the state unchanged.
+- *Negative*'s "any change re-renders every consumer" now includes choosing a list or opening the
+  area: all three tabs re-render.
+- A new storage key is added; nothing in the existing keys changes.
+
 ## References
 
 - [`src/state/reducer.ts`](../../../src/state/reducer.ts)
@@ -267,4 +304,6 @@ not in the store:
   which is not a store (Amendment 8)
 - [ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md) — the deck-files sweep at load
   and the folder removed with a deck (Amendment 10)
+- [ADR-0026](0026-deck-lists-filter-decks-learn-statistics.md) — deck lists and the unsaved list
+  selection (Amendment 11)
 - [ARCHITECTURE.md §2, §3](../ARCHITECTURE.md)

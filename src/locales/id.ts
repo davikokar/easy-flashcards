@@ -62,6 +62,8 @@ const messages: Catalogue = {
       decksList: 'Dek',
       editDeck: 'Edit dek',
       newDeck: 'Dek baru',
+      newDeckList: 'Daftar baru',
+      editDeckList: 'Edit daftar',
       learnList: 'Belajar',
       study: 'Sesi',
       categoriesList: 'Kategori',
@@ -337,6 +339,96 @@ const messages: Catalogue = {
       message: 'Mentraktir kopi tidak tersedia saat ini. Silakan coba lagi nanti.',
     },
   },
+  deckLists: {
+    filterButton: {
+      a11yLabel: 'Filter berdasarkan daftar dek',
+    },
+    deckListArea: {
+      groupA11yLabel: 'Daftar dek',
+      allButton: 'Semua',
+      manageButtonA11yLabel: 'Kelola daftar',
+      manageButtonA11yHint: 'Tampilkan, sembunyikan, tambah, dan edit daftar',
+      closeButtonA11yLabel: 'Tutup daftar dek',
+      closeButtonA11yHint: 'Menghapus filter dan menyembunyikan daftar',
+    },
+    manageListsDialog: {
+      title: 'Kelola daftar dek',
+      hint: 'Daftar yang disembunyikan tidak ditampilkan di filter.',
+      emptyHint: 'Belum ada daftar. Buat daftar untuk memfilter dek.',
+      defaultPill: 'Default',
+      allToggleA11yLabel: 'Semua, daftar default',
+      toggleA11yHint: 'Menampilkan atau menyembunyikan daftar ini di filter',
+      editButtonA11yLabel: 'Edit {name}',
+      newListButton: 'Daftar baru',
+    },
+    deckListEditScreen: {
+      saveButtonA11yLabel: 'Simpan daftar',
+      nameField: 'Nama',
+      nameCounter: '{length}/{max}',
+      nameErrors: {
+        empty: 'Masukkan nama.',
+        tooLong: {
+          other: 'Gunakan maksimal {count} karakter.',
+        },
+        duplicate: 'Daftar dengan nama ini sudah ada.',
+      },
+      selectionHeading: 'Kategori dan dek',
+      selectionCaption: 'Centang kategori untuk menyertakan semua dek di dalamnya, termasuk yang ditambahkan nanti. Atau centang dek satu per satu.',
+      includedCount: {
+        other: '{count} dek disertakan',
+      },
+      noCategoryHeading: 'Dek tanpa kategori',
+      emptyCategoriesHeading: 'Kategori yang belum punya dek',
+      categoryPartialTrailing: '{selected} dari {count}',
+      categoryA11yLabel: {
+        other: '{name}, {count} dek',
+      },
+      categoryPartialA11yLabel: {
+        other: '{name}, {selected} dari {count} dek dipilih',
+      },
+      categorySelectA11yHint: 'Menyertakan semua dek di dalamnya, termasuk yang ditambahkan nanti',
+      categoryDeselectA11yHint: 'Menghapus kategori dan dek-nya dari daftar',
+      deckA11yLabel: {
+        other: '{name}, {count} kartu',
+      },
+      deckWithDescriptionA11yLabel: {
+        other: '{name}, {description}, {count} kartu',
+      },
+      deckInCategoryA11yHint: 'Disertakan melalui kategorinya. Menghapus centang akan menghapus kategori dan mempertahankan dek lainnya.',
+      noDecksHint: 'Belum ada dek.',
+    },
+    listOptionsMenu: {
+      triggerA11yLabel: 'Opsi daftar',
+      deleteItem: 'Hapus daftar',
+    },
+    deleteDeckListAlert: {
+      title: 'Hapus daftar?',
+      message: '"{name}" akan dihapus. Dek, kategori, dan statistik tidak terpengaruh.',
+    },
+    discardChangesAlert: {
+      title: 'Buang perubahan?',
+      messageNew: 'Daftar ini belum disimpan.',
+      messageEdit: 'Perubahan pada daftar ini belum disimpan.',
+    },
+    listNotFound: {
+      title: 'Daftar tidak ditemukan',
+      message: 'Daftar ini sudah dihapus.',
+    },
+    listEmptyState: {
+      decksTitle: 'Tidak ada dek di daftar ini',
+      decksMessage: 'Belum ada dek di "{name}". Edit daftar untuk menambahkannya.',
+      sessionsTitle: 'Tidak ada sesi di daftar ini',
+      sessionsMessage: 'Tidak ada sesi untuk ditampilkan bagi dek di "{name}".',
+      showAllButton: 'Tampilkan semua',
+    },
+    searchEmptyState: {
+      messageInList: 'Tidak ada yang cocok dengan "{query}" di "{name}".',
+    },
+    statTile: {
+      decksCaptionInList: 'Di "{name}"',
+      totalCardsCaptionInList: 'Di semua dek dalam "{name}"',
+    },
+  },
   community: {
     title: 'Dek komunitas',
     searchPlaceholder: 'Cari dek komunitas',
@@ -511,6 +603,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'Bersihkan sesi selesai',
+      discardUncompletedItem: 'Buang sesi yang belum selesai',
     },
     emptyState: {
       noSessionsTitle: 'Belum ada sesi',
@@ -532,11 +625,25 @@ const messages: Catalogue = {
         other:
           'Hapus {count} sesi selesai dari daftar ini? Hasilnya tetap ada di Statistik.',
       },
+      messageInList: {
+        other: 'Hapus {count} sesi selesai dari semua dek, bukan hanya "{name}"? Hasilnya tetap ada di Statistik.',
+      },
     },
     discardSessionAlert: {
       title: 'Buang sesi',
       message:
         'Buang sesi yang belum selesai untuk "{deckName}"? Jawabannya juga dihapus dari Statistik.',
+    },
+    discardUncompletedSessionsAlert: {
+      title: 'Buang sesi yang belum selesai',
+      nothingToDiscard: 'Tidak ada sesi yang belum selesai untuk dibuang.',
+      message: {
+        other:
+          'Buang {count} sesi yang belum selesai? Jawabannya juga dihapus dari Statistik. Tindakan ini tidak dapat dibatalkan.',
+      },
+      messageInList: {
+        other: 'Buang {count} sesi yang belum selesai dari semua dek, bukan hanya "{name}"? Jawabannya juga dihapus dari Statistik. Tindakan ini tidak dapat dibatalkan.',
+      },
     },
     clearSessionAlert: {
       title: 'Bersihkan sesi',

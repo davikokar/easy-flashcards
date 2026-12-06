@@ -53,17 +53,18 @@ canonical; the full vocabulary is in
 
 | Tab | Canonical name | What it shows | Implementation |
 |---|---|---|---|
-| Decks | **Decks screen** | Every deck, imported or created by hand, as a **Deck card**: its **Category square** at the top left, and again before the title of its **Deck options menu**, when the deck has a category ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 1), its title with its card count beside it in parentheses, its description under the title when it has one, a **Mastery bar** splitting its reviews into Ok / Okeish / Not ok, its session and active-session counts, and its last session date. Where a deck is imported, created by hand, started, edited, exported, and deleted. The **Add deck button** opens the **Add deck menu**, whose **Import deck from file** opens the system picker directly; the file is read as JSON when its content starts with `{` or `[` and as CSV otherwise, whatever its name or MIME type, either file brings its title — the deck is named after the file when it has none — its description and a category that resolves on this device, and a file that cannot be read gets an `Import failed` alert with the reason ([ADR-0017](decisions/0017-deck-import-reads-exported-formats.md) and its Amendment 1, [ADR-0019](decisions/0019-deck-file-format-version-2.md) and its Amendment 1); its **Add deck manually** opens the **New deck screen** ([ADR-0011](decisions/0011-deck-editing-is-one-action.md) Amendment 4). The **Start session button** starts a shuffled session, not inverted; the Deck options menu's **Start session with options** opens the **Session setup dialog**, where **Inverted** and **Shuffle** are chosen independently and which opens with **Shuffle** ticked and **Inverted** unticked every time, so unticking **Shuffle** there is the only way to start a deck in deck order ([ADR-0010](decisions/0010-inverted-sessions.md) Amendment 1). Its **Export to file** opens the **Export format menu** (JSON or CSV), for CSV the **CSV separator menu** (Comma, Semicolon, Tab or Custom…), and for Custom… the **Custom separator dialog**, then the system save dialog; it writes the deck's title, description, category and cards to a file and changes nothing stored ([ADR-0016](decisions/0016-deck-export-file-formats.md)). **Import deck from file** also takes a **deck package**, a zip recognised by its first four bytes, holding one JSON deck file at its root and supporting SVG, PNG, JPEG and CSS files; the files are stored for the new deck, and the `Deck imported` alert says how many files its cards referred to were missing ([ADR-0023](decisions/0023-deck-packages-zip-import-export-and-deck-files.md)). For a **deck with files** — one whose deck-files folder holds a file, asked of the file system when the menu item is pressed — **Export to file** skips the Export format menu and goes straight to the save dialog with a zip (ADR-0023). | `DecksScreen`, route `DecksList` |
+| Decks | **Decks screen** | Every deck, imported or created by hand, as a **Deck card**: its **Category square** at the top left, and again before the title of its **Deck options menu**, when the deck has a category ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 1), its title with its card count beside it in parentheses, its description under the title when it has one, a **Mastery bar** splitting its reviews into Ok / Okeish / Not ok, its session and active-session counts, and its last session date. Where a deck is imported, created by hand, started, edited, exported, and deleted. The **Add deck button** opens the **Add deck menu**, whose **Import deck from file** opens the system picker directly; the file is read as JSON when its content starts with `{` or `[` and as CSV otherwise, whatever its name or MIME type, either file brings its title — the deck is named after the file when it has none — its description and a category that resolves on this device, and a file that cannot be read gets an `Import failed` alert with the reason ([ADR-0017](decisions/0017-deck-import-reads-exported-formats.md) and its Amendment 1, [ADR-0019](decisions/0019-deck-file-format-version-2.md) and its Amendment 1); its **Add deck manually** opens the **New deck screen** ([ADR-0011](decisions/0011-deck-editing-is-one-action.md) Amendment 4). The **Start session button** starts a shuffled session, not inverted; the Deck options menu's **Start session with options** opens the **Session setup dialog**, where **Inverted** and **Shuffle** are chosen independently and which opens with **Shuffle** ticked and **Inverted** unticked every time, so unticking **Shuffle** there is the only way to start a deck in deck order ([ADR-0010](decisions/0010-inverted-sessions.md) Amendment 1). Its **Export to file** opens the **Export format menu** (JSON or CSV), for CSV the **CSV separator menu** (Comma, Semicolon, Tab or Custom…), and for Custom… the **Custom separator dialog**, then the system save dialog; it writes the deck's title, description, category and cards to a file and changes nothing stored ([ADR-0016](decisions/0016-deck-export-file-formats.md)). **Import deck from file** also takes a **deck package**, a zip recognised by its first four bytes, holding one JSON deck file at its root and supporting SVG, PNG, JPEG and CSS files; the files are stored for the new deck, and the `Deck imported` alert says how many files its cards referred to were missing ([ADR-0023](decisions/0023-deck-packages-zip-import-export-and-deck-files.md)). For a **deck with files** — one whose deck-files folder holds a file, asked of the file system when the menu item is pressed — **Export to file** skips the Export format menu and goes straight to the save dialog with a zip (ADR-0023). While a **deck list** is the **Active list**, only the decks in it are shown, and the search narrows those (see *Deck lists* below the table). | `DecksScreen`, route `DecksList` |
 | Decks | **Edit deck screen** | One deck's title, description, category and cards in editable fields: add a card, remove a card, edit a card's question and answer. The **Category field** under the description opens the **Category picker**, which offers the **No category choice** and then every default and custom category in one alphabetical grid ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md)). Nothing is written until **Save**, which commits the whole edit in one action ([ADR-0011](decisions/0011-deck-editing-is-one-action.md)); leaving with unsaved changes asks first. | `EditDeckScreen`, route `EditDeck` (param `deckId`) |
 | Decks | **New deck screen** | The Edit deck screen's form started blank, to create a deck by hand: an empty title and description, no category, and no cards until **Add card** adds one. **Save** is enabled once the draft differs from the blank form — a title or description that is not only whitespace, a category, or any card; it asks for a title and for both sides of every card as editing does, then creates the deck in one `addDeck` and goes back to the Decks screen, where the deck appears, with no alert. A deck may be created with no cards. Its category is chosen with the same **Category field** ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 5). Leaving unsaved asks first — *This deck has not been saved.* ([ADR-0011](decisions/0011-deck-editing-is-one-action.md) Amendment 4) | `EditDeckScreen`, route `NewDeck` (no params) |
 | Decks | **Community decks screen** | The decks other users shared, grouped by category on two levels of the one screen ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 9). The **Category level**, which it opens on, is a three-column grid of **Category tiles**, one per category with at least one listed deck, by display name, each with a **Deck count caption**, and the **Other tile** last for the **Other group** — the decks with no category or one that does not resolve on this device. A deck is grouped under the category its download would get. Pressing a tile opens the **Deck level**: that group's **Community deck cards**, without a Category square, under a header titled with the category's name, or `Other`; the header's back arrow and Android's Back return to the Category level. A **Community deck card** shows the title, description, card count, a `Yours` pill when the file's author hash is this device's, and a **Download button**. The search field, which matches titles, stays on both levels: at the Category level a query replaces the grid with the **Search results list**, every matching deck across groups with its **Category square** when its category resolves; at the Deck level it filters that group's cards. Opening a tile, returning, and a reload each clear the query. A spinner shows while loading, and a failed load shows the reason with **Try again**, which reloads onto the Category level. **Download** adds a copy through `addDeck`, never replacing a deck already in the library, and keeps the file's `deck_id` as the copy's `communityId` only for the user's own deck. Opened by **Import from community** in the **Add deck menu**; the deck-side half is **Share to community** in the **Deck options menu**, which confirms, then publishes or updates the deck ([ADR-0022](decisions/0022-community-decks-shared-through-github-and-a-worker.md)). A deck with files is shared and listed as a **package**, a zip under `packages/` beside a small manifest; its Community deck card also shows the zip's size, its Download button shows a spinner while it downloads and every Download button is disabled until it ends, and the download goes through the same import pipeline as a picked zip ([ADR-0025](decisions/0025-community-deck-packages.md) and its Amendment 1). | `CommunityDecksScreen`, route `CommunityDecks` (no params) |
-| Learn | **Learn screen** | Every listed session — active, or completed and not cleared — as a **Session card**, active ones first and most recently touched first within each group. A card shows the **Category square** of its deck's category as it is now, and again before the title of its **Session options menu** — none when the deck has no category or no longer exists, because a session stores no category ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md), Amendment 1) — its deck's description under the deck name, looked up the same way and absent when the deck has none or no longer exists, a **Session results bar** splitting the session's cards into answered Ok / Okeish / Not ok and unanswered, and a footer: the **Session status pill** (followed by an **Inverted pill** on an inverted session) on a full-width row, then the start date and icon-only buttons: **Resume** on an active session; on a completed one the **Review errors button** — shown while the session has missed or unsure cards that still exist in its deck, with a **Review badge** giving how many are outstanding, or a tick and the button disabled once every one is fixed — then the **Replay button**. Where a session is resumed; replayed — a new session over the original's cards that still exist, in its order, which **also clears the original** ([ADR-0008](decisions/0008-clear-completed-sessions.md) Amendment 1); its errors reviewed, which opens the Study screen in review mode and creates no session ([ADR-0009](decisions/0009-error-review-marks-cards-fixed.md)); an active one discarded (a real delete, which also withdraws its answers from the card counters — ADR-0008 Amendment 2); and a completed one cleared, singly or all at once (hidden from the list but still counted — ADR-0008). Every session started from a session keeps its `inverted`. | `LearnScreen`, route `LearnList` |
+| Learn | **Learn screen** | Every listed session — active, or completed and not cleared — as a **Session card**, active ones first and most recently touched first within each group. A card shows the **Category square** of its deck's category as it is now, and again before the title of its **Session options menu** — none when the deck has no category or no longer exists, because a session stores no category ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md), Amendment 1) — its deck's description under the deck name, looked up the same way and absent when the deck has none or no longer exists, a **Session results bar** splitting the session's cards into answered Ok / Okeish / Not ok and unanswered, and a footer: the **Session status pill** (followed by an **Inverted pill** on an inverted session) on a full-width row, then the start date and icon-only buttons: **Resume** on an active session; on a completed one the **Review errors button** — shown while the session has missed or unsure cards that still exist in its deck, with a **Review badge** giving how many are outstanding, or a tick and the button disabled once every one is fixed — then the **Replay button**. Where a session is resumed; replayed — a new session over the original's cards that still exist, in its order, which **also clears the original** ([ADR-0008](decisions/0008-clear-completed-sessions.md) Amendment 1); its errors reviewed, which opens the Study screen in review mode and creates no session ([ADR-0009](decisions/0009-error-review-marks-cards-fixed.md)); an active one discarded, singly or all at once (a real delete, which also withdraws its answers from the card counters — ADR-0008 Amendments 2 and 4); and a completed one cleared, singly or all at once (hidden from the list but still counted — ADR-0008). A single session is cleared with **Clear session** in its Session options menu or by **Swipe to clear**: dragging a completed Session card to the right reveals the **Clear swipe area** behind it, and releasing far enough slides the card off and calls `clearSession` with no confirmation; a shorter drag springs back ([ADR-0008](decisions/0008-clear-completed-sessions.md) Amendment 3). Clear session in the menu and **Clear completed sessions** keep their confirmation. An active session is discarded with **Discard session** in its Session options menu, which asks first, or by **Swipe to discard**: the same rightward drag on an active Session card reveals the red **Discard swipe area** and, past the same threshold, calls `deleteSession` with no confirmation and no undo. **Discard uncompleted sessions**, after Clear completed sessions in the App menu, discards every active session at once through `deleteActiveSessions`, after an `Alert` giving how many, or alerts that there is nothing to discard ([ADR-0008](decisions/0008-clear-completed-sessions.md) Amendment 4). Every session started from a session keeps its `inverted`. While a deck list is the Active list, only the sessions whose deck is in it are listed, so a session whose deck is gone shows only under **All**; **Clear completed sessions** and **Discard uncompleted sessions** still act on every session, and their confirmations then name the list ([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)). | `LearnScreen`, route `LearnList` |
 | Learn | **Study screen** | One session, in its direction — an inverted session shows each card's answer first and an **Inverted pill** in the Progress header ([ADR-0010](decisions/0010-inverted-sessions.md)): the flip card, the icon-only answer buttons (Not Ok, Okeish, Ok — [ADR-0007](decisions/0007-okeish-third-answer.md)), the answered-so-far strip, and the **Session summary**, whose **Summary actions** — each a label beside an icon-only **Summary button** in the Learn screen's footer style — are **Review the missed or unsure cards** (the **Review errors button** with its **Review badge**, only while any are outstanding; switching to review mode over the same session), **Study the whole deck again** (a new session in the same direction) and **Back to sessions**. With `mode: 'review'` on a completed session it is in **review mode** instead: **Review passes** over the session's outstanding missed or unsure cards, each pass a snapshot shown once per card in the session's direction, ending on the **Review summary**, whose Summary actions are **Review the missed or unsure cards** (the next pass, while any remain) and **Back to sessions**. Only an Ok given in a review writes anything, and all it writes is that the card is fixed ([ADR-0009](decisions/0009-error-review-marks-cards-fixed.md)). For a deck with files, both faces of the flip card are drawn by a sandboxed WebView instead of `RichText`, inside the same whole-card rotation; the screen falls back to `RichText` when a WebView fails ([ADR-0024](decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md) and its Amendment 1 — not yet seen on a device). | `StudyScreen`, route `Study` (params `sessionId`, optional `mode: 'review'`) |
 | Categories | **Categories screen** | Two sections of **Category tiles** — a coloured square with the category's **Category icon**, and its name beneath. The **Custom categories section** lists the user's own categories by name, ignoring case, or a hint when there are none; the **Default categories section** lists the built-in ones, which are constants in code and never stored ([ADR-0012](decisions/0012-custom-categories-third-storage-key.md)). A custom tile opens the **Category options menu**, whose only item is **Delete category**; a default tile does nothing. The **New category button** sits in a footer below the scrolling content. Deleting a custom category detaches it from every deck that uses it, and the confirmation says how many decks will have no category ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md)). A tile shows no deck count. | `CategoriesScreen`, route `CategoriesList` |
 | Categories | **New category screen** | A preview **Category tile**, the **Name field**, the **Colour picker** and the **Icon picker**. The Colour picker offers the palette and then the **Custom colour swatch**, which opens the **Custom colour dialog** — hue, saturation and brightness sliders and a preview — where **Use colour** stays disabled while the colour's contrast with `colors.background`, the colour the icon is drawn in, is below 4.5:1 ([ADR-0012](decisions/0012-custom-categories-third-storage-key.md) Amendment 3). **Save** stays disabled until the name passes `validateCategoryName`, then adds the category and goes back; leaving with unsaved changes asks first. There is no screen for editing a category. | `NewCategoryScreen`, route `NewCategory` |
-| Statistics | **Statistics screen** | The **Timeframe chips** — `All time`, `This month` and `Last 7 days`, a fixed row above the list, hidden when there are no decks — then the **Aggregated stats** card — the **Mastery ring** (each answer's share of every review, with the Ok-only success rate in its centre — [ADR-0007](decisions/0007-okeish-third-answer.md)) above four **Stat tiles**: `Decks`, `Total cards`, `Total reviews` and `Sessions` — then the **Decks breakdown**, one **Deck stats card** per deck, each showing the deck's **Category square** when it has a category ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 2), its description under the title when it has one, a **Mastery bar**, and its card, session and review counts and last session date. The selected timeframe changes the Mastery ring, the `Total reviews` and `Sessions` tiles, and each Deck stats card's Mastery bar, `Reviews` and `Sessions`; `Decks`, `Total cards`, a card's `Cards` and `Last` stay all time, and the selection is local to the screen and never stored ([ADR-0015](decisions/0015-answers-carry-a-timestamp-under-v2-keys.md)). A search narrows the Deck stats cards and leaves the Aggregated stats. | `StatsScreen`, route `StatsOverview` |
+| Statistics | **Statistics screen** | The **Timeframe chips** — `All time`, `This month` and `Last 7 days`, a fixed row above the list, hidden when there are no decks — then the **Aggregated stats** card — the **Mastery ring** (each answer's share of every review, with the Ok-only success rate in its centre — [ADR-0007](decisions/0007-okeish-third-answer.md)) above four **Stat tiles**: `Decks`, `Total cards`, `Total reviews` and `Sessions` — then the **Decks breakdown**, one **Deck stats card** per deck, each showing the deck's **Category square** when it has a category ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 2), its description under the title when it has one, a **Mastery bar**, and its card, session and review counts and last session date. The selected timeframe changes the Mastery ring, the `Total reviews` and `Sessions` tiles, and each Deck stats card's Mastery bar, `Reviews` and `Sessions`; `Decks`, `Total cards`, a card's `Cards` and `Last` stay all time, and the selection is local to the screen and never stored ([ADR-0015](decisions/0015-answers-carry-a-timestamp-under-v2-keys.md)). A search narrows the Deck stats cards and leaves the Aggregated stats. While a deck list is the Active list, every figure — the Mastery ring, the four Stat tiles and the Deck stats cards — covers only the list's decks and their sessions, with the timeframe applied on top, and the `Decks` and `Total cards` tiles' captions name the list; when the list matches no deck, the chips and the Aggregated stats are hidden and the **List empty state** shows ([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)). | `StatsScreen`, route `StatsOverview` |
 | Statistics | **Deck statistics screen** | One deck, as one scrolling list: the **Deck identity row** — a **Card count pill** and, when the deck's category resolves through `findCategory`, a **Category pill** with its **Category square** and name, with no pill and no gap otherwise ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 6); the **Overall mastery card** — the Ok-only **Success rate headline**, the **Mastery change chip**, a **Mastery track**, three **Answer tiles** and the **Figures ribbon** (`Reviews`, `Sessions`, `Last session`); the **Session history card**, whose **Session history chart** is a smooth stacked area chart of the latest five sessions, oldest on the left, each session's Ok / Okeish / Not ok / unanswered shares of its own cards stacked to 100% and a **Session label** under each, or a single stacked bar for one session, drawn with `react-native-svg` ([ADR-0015](decisions/0015-answers-carry-a-timestamp-under-v2-keys.md) Amendment 3, [ADR-0018](decisions/0018-react-native-svg-draws-charts.md)); and the **Card performance section** — the **Card search field**, the **Card status chips** and a **Card stats row** per card, ordered by the **Sort button**'s **Card sort menu** (Hardest first, Deck order, Recently reviewed). Always all time; the Statistics screen's timeframe does not reach it. The headline, the Answer tiles, the `Reviews` figure, the card statuses and each row's figures read the card counters; the session history, each row's last-reviewed date, the Recently reviewed order and the Mastery change chip read the answer log ([ADR-0015](decisions/0015-answers-carry-a-timestamp-under-v2-keys.md) Amendment 2). **Reset statistics** is in the **Deck statistics menu** in the header. | `DeckStatsScreen`, route `DeckStats` (param `deckId`) |
 | (above the tabs) | **Settings screen** | Four sections of **Settings rows**, each a label with a chevron: **General** — **Change language**, whose row shows the current language and opens the **Language dialog**, a scrolling radio list of `System default` and each language written in itself; **App** — **Share app** (the system share sheet with a store link), **Rate app** (the store listing), **Customer support** (a mail to the support address with a fixed subject) and **About** (an alert with the app's name and version); **Community and support** — **Buy me a coffee**, a one-off in-app purchase; **Legal** — **Privacy policy** and **Terms**, which open a URL. The store and legal links are placeholders ([ADR-0021](decisions/0021-settings-screen-language-choice-and-tip-purchase.md)). | `SettingsScreen`, route `Settings` (root stack, no params) |
+| (above the tabs) | **New list screen** and **Edit list screen** | The form of one **deck list**: the **List name field** with its own helper line — an error once something has been typed (empty, longer than `DECK_LIST_NAME_MAX_LENGTH`, or a name another list or **All** already has, ignoring case) — and a character count; then the **Category and deck list**, one list under a **Selection heading** that counts the decks the list would include: each category that has decks as a **Category check row** with its **Category square** and deck count, followed by its decks as indented **Deck check rows**, each with its description in a small font and its card count; then the decks with no category, or whose category does not resolve, under the `Decks with no category` **Group heading**; then the categories with no deck under a heading of their own. A deck is in the list when it is checked or its category is. Checking a category checks its decks; unchecking one of them unchecks the category and keeps its other decks checked one by one, so the list stops gaining the category's future decks; a category with only some of its decks checked shows the **Mixed state**, and is never checked for the user ([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md) Amendment 1). Nothing is written until **Save**, which commits once through `addDeckList` (New list) or `updateDeckList` (Edit list) and goes back; Save is enabled once the name passes, and on the Edit list screen only once something changed, and leaving with unsaved changes asks first. The Edit list screen's header also carries the **List options menu**, whose only item, **Delete list**, asks first and leaves the screen without showing the **List not found state**, which is shown only when the screen is opened for a `listId` that does not resolve ([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)). | `DeckListEditScreen`, routes `NewDeckList` (no params) and `EditDeckList` (param `listId`), both on the root stack |
 
 The detail screens are reached by pushing onto their tab's stack: **Edit deck** from the Decks
 screen's Deck options menu, **New deck** from the Decks screen's Add deck menu, **Study** from the
@@ -71,28 +72,54 @@ Learn screen (Resume, Replay, Review errors) or from starting a deck, **New
 category** from the Categories screen's New category button, and **Deck statistics** from the
 Statistics screen. The other screens are the roots of their tabs and are reached only by switching
 tab. The **Settings screen** is neither: it is pushed onto a root stack that sits above the tab
-navigator, from the **Settings** item of the App menu on any tab's root screen (§4).
+navigator, from the **Settings** item of the App menu on any tab's root screen (§4). The **New
+list** and **Edit list** screens sit on that root stack too, pushed from the **Manage lists
+dialog** of the Decks, Learn or Statistics screen.
 
 There are no modal screens. Transient UI is an `Alert`, the **Menu sheet** (`MenuSheet`), a
 bottom sheet rendered in a `Modal` and opened from a **Kebab menu** (`KebabMenu`), or a centred
 `Modal` dialog: the **Export sample deck dialog** inside `AppMenu`, the **Session setup dialog**
 (`SessionSetupDialog`) and the **Custom separator dialog** (`CustomSeparatorDialog`) that the Decks
 screen opens, the **Category picker** (`CategoryPicker`)
-that the Category field of the Edit deck and New deck screens opens, and the **Custom colour dialog**
-(`CustomColorDialog`) that the New category screen opens from its Colour picker. The Category options menu is a
+that the Category field of the Edit deck and New deck screens opens, the **Custom colour dialog**
+(`CustomColorDialog`) that the New category screen opens from its Colour picker, and the **Manage
+lists dialog** (`ManageListsDialog`) that the Decks, Learn and Statistics screens each open from
+their **Deck list area**. The Category options menu is a
 Menu sheet too, opened by the Categories screen rather than by a Kebab menu, and so are the Decks
 screen's **Export format menu** and **CSV separator menu**, opened in turn from the Deck options
 menu's **Export to file**, and its **Add deck menu**, opened from the **Add deck button**, and the
 Deck statistics screen's **Card sort menu**, opened by its
 **Sort button**, whose current order is the item marked selected. That screen's header carries
-the **Deck statistics menu**, a Kebab menu holding only **Reset statistics**. The **App menu**
+the **Deck statistics menu**, a Kebab menu holding only **Reset statistics**, and the Edit list
+screen's carries the **List options menu**, a Kebab menu holding only **Delete list**. The **App menu**
 (`AppMenu`) in the header is one of those kebab menus; on the Decks, Learn and Statistics screens
-it sits at the end of the **Header toolbar** (`HeaderToolbar`), after the **Search button**, and
-on the Learn screen it carries **Clear completed sessions** ahead of its common items. The Categories screen has no Header toolbar and
+it sits at the end of the **Header toolbar** (`HeaderToolbar`), after the **Search button** and the
+**Filter button**, and on the Learn screen it carries **Clear completed sessions** and **Discard
+uncompleted sessions** ahead of its common items. The Categories screen has no Header toolbar and
 no search; its header carries the App menu alone. The Search button opens
 the **Search bar** (`SearchBar`) above the screen's list, which narrows the list by deck name as
 the user types; see §3 for how a title matches. The Deck statistics screen has no Search button:
 its **Card search field** is always shown and matches a card's question and answer as plain text.
+
+**Deck lists** ([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md),
+[ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 10). A **deck list** is a
+named set of decks the user makes: a deck is in it when it is chosen one by one or its category is
+chosen. The **Filter button**, between Search and the App menu in the Header toolbar of the Decks,
+Learn and Statistics screens, opens the **Deck list area** under the header — above the Search bar,
+and on Statistics above the Timeframe chips — and is not drawn while the area is open. The area
+holds the **All button**, unless All is hidden, a **List button** per visible list in the order the
+lists were created, and, after them in the same scrolling row, the **Manage lists button** and the
+**Close lists button**, which removes the filter and closes the area in one step. Choosing a list makes it the
+**Active list**; choosing All removes the filter. Which list is active and whether the area is open
+are shared by the three screens and never saved, so choosing a list on one tab filters all three,
+and every launch starts with no filter and the area closed. The list filters first and the search
+then narrows what is left; when the list itself matches nothing, the screen shows the **List empty
+state** with **Show all**, which selects All, ahead of the Search empty state, whose message then
+names the list. The **Manage lists dialog** shows a **List row** per list — All's first, with a
+**Default pill** and no **Edit list button** — whose **Visibility toggle** shows or hides the
+list's button at once, and the **New list** button; New list and Edit list close the dialog and
+open the screen. The Deck statistics, Study, Categories, Community decks, Edit deck, New deck and
+Settings screens are never filtered.
 
 ---
 
@@ -103,12 +130,13 @@ AsyncStorage                              Device (SAF)
   @easy-flashcards/decks/v2                 @react-native-documents/picker
   @easy-flashcards/sessions/v2              @dr.pogodin/react-native-fs
   @easy-flashcards/categories/v1                    │
+  @easy-flashcards/deck-lists/v1                    │
         │                                           │
   decksStorage.ts                           services/importDeck.ts
   sessionsStorage.ts                        services/exportSampleDeck.ts
   categoriesStorage.ts                      services/exportDeck.ts
-   (load / save / normalise)                services/deckFiles.ts
-        │                                     (deck-files/<deckId>/ in the
+  deckListsStorage.ts                       services/deckFiles.ts
+   (load / save / normalise)                  (deck-files/<deckId>/ in the
         │                                      app's private files directory)
         │                                           │
         │                                     utils/csv.ts (PapaParse)
@@ -119,27 +147,34 @@ AsyncStorage                              Device (SAF)
         └───────────────┬─────────────────────────┘
                         │
               DecksContext  (useReducer over state/reducer.ts)
-              state: decks, sessions, categories, isLoading, error
+              state: decks, sessions, categories, deckLists, allListVisible,
+                     activeDeckListId, listAreaOpen (these two never saved),
+                     isLoading, error
               api:   addDeck, updateDeck, deleteDeck, startSession,
                      replaySession, recordAnswer, recordReviewAnswer,
-                     deleteSession, clearCompletedSessions, clearSession,
+                     deleteSession, deleteActiveSessions,
+                     clearCompletedSessions, clearSession,
                      resetDeckStats, getDeck, getSession,
-                     addCategory, deleteCategory
+                     addCategory, deleteCategory,
+                     addDeckList, updateDeckList, deleteDeckList,
+                     setDeckListVisible, setAllListVisible,
+                     selectDeckList, openListArea, closeListArea
                         │
                    useDecks()
                         │
               *Screen components  ← the only consumers of the store
                         │   (derive with utils/stats.ts,
-                        │    utils/timeframe.ts, utils/search.ts
-                        │    and utils/categories.ts inside useMemo)
+                        │    utils/timeframe.ts, utils/search.ts,
+                        │    utils/deckLists.ts and
+                        │    utils/categories.ts inside useMemo)
                         │
               Components (see §3 for the list)
                         ← plain props + callbacks, no store access
 ```
 
 The loop is one-way: a screen calls a function on the context, the reducer produces a new state
-object, React re-renders, and a `useEffect` watching `state.decks`, `state.sessions` and
-`state.categories` writes every key back. No screen writes storage, and no storage module knows
+object, React re-renders, and a `useEffect` watching `state.decks`, `state.sessions`,
+`state.categories`, `state.deckLists` and `state.allListVisible` writes every key back. No screen writes storage, and no storage module knows
 about React.
 
 **A deck's supporting files flow beside the store, not through it**
@@ -225,7 +260,8 @@ credit in any success rate ([ADR-0007](decisions/0007-okeish-third-answer.md)).
 **Session results are the answer log, and the reducer keeps the counters equal to it.** For every
 card in a deck, its three counters equal the number of results for that card, by answer, across
 its deck's sessions. `recordAnswer` adds one to both, stamping `answeredAt` with the dispatch's
-`at`; `deleteSession` takes a discarded session's results back off its deck's counters;
+`at`; `deleteSession` and `deleteActiveSessions` take each discarded session's results back off
+its deck's counters;
 `deleteDeck` and `resetDeckStats` drop both; a card removed by `updateDeck` takes its counters and
 leaves its results, which nothing counts because the card is gone; every other action touches
 neither. The Statistics screen derives every timeframe, All time included, from the log, counting
@@ -270,7 +306,12 @@ default.
 leaves every session statistic unchanged. `deleteSession` still removes a record outright and, in
 the same dispatch, withdraws the session's results from its deck's card counters — one per result,
 only for cards still in the deck, never below zero, with `lastReviewedAt` and `lastStudiedAt` left
-as they were (ADR-0008 Amendment 2). It is used only to discard an active session; `deleteDeck` and `resetDeckStats` remove a deck's sessions,
+as they were (ADR-0008 Amendment 2). It removes only an active session: for an unknown id or a
+completed one it returns the state unchanged, so neither a caller nor the unconfirmed **Swipe to
+discard** can withdraw a completed session's answers. `deleteActiveSessions` does the same for
+every active session in one dispatch — the set chosen in the reducer, each deck's counters
+withdrawn once for all its active sessions' results, completed sessions untouched, and the state
+returned unchanged when none is active (ADR-0008 Amendment 4). `deleteDeck` and `resetDeckStats` remove a deck's sessions,
 cleared ones included — [ADR-0008](decisions/0008-clear-completed-sessions.md). `replaySession`
 clears too: in one dispatch it prepends the new session and clears its source with `clearSessionAt`
 semantics (`prependSessionClearing`), so no state, and no save, has both sessions listed or
@@ -330,6 +371,29 @@ not stored — [ADR-0014](decisions/0014-deck-belongs-to-one-category.md),
 [ADR-0012](decisions/0012-custom-categories-third-storage-key.md) (and its Amendment 1),
 [ADR-0003](decisions/0003-single-context-reducer-store.md) Amendments 2 and 3.
 
+**A deck list is saved; which list is active is not.** `state.deckLists` holds the user's
+`DeckList`s and `state.allListVisible` whether the All button is shown; both are written to
+`@easy-flashcards/deck-lists/v1` (§5). `state.activeDeckListId` (`null` for no filter) and
+`state.listAreaOpen` are the first store state that is never saved: the save effect does not watch
+them, so choosing a list writes nothing, and `loaded` and `loadFailed` set them to no filter, area
+closed. The reducer keeps the selection consistent in the same dispatch: `deleteDeckList` of the
+active list, or `setDeckListVisible` hiding it, clears it; `setListAreaOpen` closing the area
+clears it, which is what the Close lists button does; and `selectDeckList` ignores an unknown or
+hidden list, and any list while the area is closed, so a list is active only while the area shows.
+`addDeckList` and `updateDeckList` keep only the deck ids that name a deck in the state and the
+category ids `findCategory` resolves (`resolveDeckListIds`); `deleteDeck` and `deleteCategory` remove
+the id from every list in the same dispatch (`stripDeckFromLists`, `stripCategoryFromLists`), a
+default or unknown category id still leaving the state unchanged. `addDeck`, `updateDeck`,
+`resetDeckStats` and every session action leave the lists alone. Membership is derived, never
+stored: each of the three screens resolves the Active list with `resolveActiveList`, filters the
+decks with `filterDecksByList` — a deck is in when its id is chosen or its category, resolved with
+`findCategory`, is — and the sessions with `filterSessionsByDecks`, in a `useMemo`, and passes the
+result to the unchanged `stats.ts` functions. A session follows its deck, so one whose deck is gone
+is in no list; nothing on a `Session` names a list —
+[ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md),
+[ADR-0003](decisions/0003-single-context-reducer-store.md) Amendment 11,
+[ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 10.
+
 ---
 
 ## 3. Layers
@@ -354,7 +418,9 @@ tested). A file here may import `src/theme.ts`, which is plain constants.
 | [`sha256.ts`](../../src/utils/sha256.ts) | `sha256Hex(text)` — SHA-256 in plain TypeScript, because Hermes has no `crypto.subtle`; checked against Node's hash in the tests. Used by `hashAuthor`, on the app and in the Worker. |
 | [`communityGroups.ts`](../../src/utils/communityGroups.ts) | The Community decks screen's grouping ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 9), app-only — the Worker does not import it. `groupCommunityDecks(files, customs, t)` resolves each file's `category` with `resolveCategoryReference` against this device's custom categories, the rule `addDeck` applies to a download, and returns one `CommunityGroup` (`category`, `files`) per category that has a file, ordered by `sortCategoriesByName`, then — only when it has files — the Other group, `category: null`, of every file whose reference is missing or does not resolve; files keep their input order within a group. Generic over any file with a `category`, so the tests need no `CommunityDeckFile`. `CommunityGroupSelection` names a group as `{ kind: 'category', id }` or `{ kind: 'other' }` (`OTHER_COMMUNITY_GROUP`), so the Other group needs no reserved id that a category could collide with; `selectionOfCommunityGroup` makes one from a group, and `findCommunityGroup(groups, selection)` finds it again, `undefined` once it has no files. Nothing here is stored. |
 | [`search.ts`](../../src/utils/search.ts) | The title search behind the Search bar. `splitSearchWords` lower-cases a query, splits it on whitespace, `-`, `_` and `.`, and drops empty and repeated words; `titleMatchesWords` is true when every word occurs in the title as a literal substring, in any order; `filterByTitle(items, query, getTitle)` combines the two, and returns `items` itself — not a copy — for a query with no words, so a memoised list keeps its identity. `cardSearchText(card)` is the "title" the Deck statistics screen's Card search field matches: `htmlToPlainText` of the question and of the answer, joined by a space, so a query never matches a tag name or an entity's source form. |
+| [`deckLists.ts`](../../src/utils/deckLists.ts) | The pure side of deck lists ([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)). Membership: `deckMatchesList` (the deck's id is in `deckIds`, or its category, resolved with `findCategory`, is in `categoryIds` — so a deck with no category or a dangling one matches by id only), `filterDecksByList` (returns `decks` itself, not a copy, for no list, as `filterByTitle` does) and `filterSessionsByDecks` (the sessions whose deck is among the given decks; a session of a deleted deck is in none). Selection: `resolveActiveList` (`null` for a `null`, unknown or hidden id) and `visibleDeckLists`. The name rule: `validateDeckListName(input, lists, { excludeId, allNames })` — trimmed, non-empty, at most `DECK_LIST_NAME_MAX_LENGTH`, and unique ignoring case among the other lists and the names All has, which the screen passes in the current language and in English — returning the trimmed name or a reason (`empty`, `tooLong`, `duplicate`) the screen maps to a message. The reducer's helpers: `stripDeckFromLists`, `stripCategoryFromLists` (each returns the same array when no list held the id) and `resolveDeckListIds` (the ids that resolve, once each, in order). The New list and Edit list screens' selection rules ([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md) Amendment 1): `canonicalizeSelection` (resolved, and no deck in `deckIds` beside its own category), `sameSelection` (the same ids, ignoring order), `toggleCategoryInSelection`, `toggleDeckInSelection` (a deck of a chosen category unchooses the category and keeps its other decks one by one), `categoryCheckState` (`checked`, `mixed` or `unchecked`), `countIncludedDecks`, and `groupDecksByCategory` (the categories with decks, each with its decks by name; the decks with no or a dangling category; the categories with no deck). The loader's: `normalizeDeckList` and `normalizeDeckListsData` (§5). Tested in `deckLists.test.ts`. |
 | [`shuffle.ts`](../../src/utils/shuffle.ts) | `shuffle(items, random = Math.random)` — Fisher-Yates over a copy; the input is never mutated. `random` is injectable so tests are deterministic. The Decks screen uses it to order the `cardIds` it passes to `startSession` from the **Start session button**, and from the Session setup dialog unless **Shuffle** is unticked ([ADR-0010](decisions/0010-inverted-sessions.md) Amendment 1). Shuffling is not stored; the order is the `cardIds` themselves. |
+| [`swipeToClear.ts`](../../src/utils/swipeToClear.ts) | The rules of the Learn screen's **Swipe to clear** and **Swipe to discard**, which share them, kept out of `SessionSwipeRow` so they are tested. `shouldClaimSwipe(dx, dy)` claims only a rightward move past `SWIPE_CLAIM_MIN_DISTANCE` (14 px, the Study screen's value) that is `SWIPE_CLAIM_RATIO` times more sideways than vertical, so the list keeps its vertical scroll and a leftward move is left alone; `clampSwipeOffset` keeps the card from moving left of where it rests; `decideSwipeRelease(dx, vx, width)` is `'clear'` — the swipe completes, whichever its action — past `CLEAR_DISTANCE_FRACTION` of the row's width, never less than `CLEAR_MIN_DISTANCE`, or for a fling at `FLING_VELOCITY` that moved at least `FLING_MIN_DISTANCE`, and `'cancel'` otherwise. Right means positive `dx`, because the layout is always left-to-right (ADR-0020 Amendment 3). |
 | [`cardFaces.ts`](../../src/utils/cardFaces.ts) | `cardFaces(card, inverted)` — the session's direction applied to a card: `{ front, back }`, the `question` then the `answer`, swapped when `inverted`. The single place a direction is applied; the card itself is never rewritten. Also `readInverted(value)`, the sessions loader's rule for the stored flag: `true` only for an exact `true` ([ADR-0010](decisions/0010-inverted-sessions.md)). |
 | [`storedArray.ts`](../../src/utils/storedArray.ts) | `parseStoredArray(raw)` — the rows of a stored JSON array; `[]` for a missing, unparseable or non-array value. Every array loader reads through it, so a corrupt key never throws. |
 | [`appLinks.ts`](../../src/utils/appLinks.ts) | The constants and one builder behind the Settings screen's links ([ADR-0021](decisions/0021-settings-screen-language-choice-and-tip-purchase.md)): `APP_NAME`, `ANDROID_PACKAGE`, the support address and subject, `supportMailtoUrl()` (the `mailto:` link with the subject percent-encoded), the store listing URLs built from the package id, and `PRIVACY_POLICY_URL` and `TERMS_URL`, which are placeholders marked as such in the file until the real GitHub-hosted files exist. |
@@ -447,7 +513,10 @@ a `Session` carries `clearedAt`, `fixedCardIds` and `inverted` beside its snapsh
 `CardStatus`, `CardSortOrder` and `SessionHistoryEntry`. `Category` (`id`, `name`, `color`, `icon`, `createdAt`) is
 the shape of every category, but only a custom one is persisted; `CategoryIcon` is the union of
 `DefaultCategoryIcon` (the default categories' icons) and `ExtraCategoryIcon`, which
-`CATEGORY_ICONS` in `utils/categories.ts` lists at runtime.
+`CATEGORY_ICONS` in `utils/categories.ts` lists at runtime. `DeckList` (`id`, `name`, `deckIds`,
+`categoryIds`, `visible`, `createdAt`) is a deck list, and `DeckListsData` (`allVisible`, `lists`)
+is the object the deck-lists key holds; which list is active is not part of either
+([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)).
 
 ### `src/storage/` — the AsyncStorage boundary
 
@@ -455,7 +524,10 @@ One module per key, each owning `load*`, `save*`, and the normalisation that rea
 `settingsStorage.ts` is the odd one out: its key holds one object, the language choice, and it is
 loaded and saved by `I18nProvider`, not by `DecksContext`. `identityStorage.ts` is the other: its
 key holds the author's secret UUID, and no provider loads it — `src/services/identity.ts` reads it
-the first time a deck is shared. See §5.
+the first time a deck is shared. `deckListsStorage.ts` (`loadDeckLists`, `saveDeckLists`) is loaded
+and saved by `DecksContext` like the first three, but its key holds one object rather than an
+array, and its normalisers live in `utils/deckLists.ts`, so they are tested with the rest of the
+list logic. See §5.
 
 ### `src/state/` — the store
 
@@ -465,8 +537,9 @@ tested directly in `__tests__/reducer.test.ts`. [`DecksContext.tsx`](../../src/s
 holds the rest: the `DecksProvider` with the load and save effects, the `createId` helper, the
 functions on `DecksContextValue`, and the `useDecks()` hook that throws if used outside the
 provider. `recordAnswer` is guarded by `canRecordAnswer` and appends
-`{ cardId, answer, answeredAt }` with the action's `at`; `deleteSession` withdraws the deleted
-session's results from its deck's counters through `withdrawAnswers`, a private helper in
+`{ cardId, answer, answeredAt }` with the action's `at`; `deleteSession` (active sessions only) and
+`deleteActiveSessions` withdraw the deleted sessions' results from their decks' counters through
+`withdrawAnswers`, a private helper in
 `reducer.ts` (§2). The two clear actions,
 `replaySession` and `recordReviewAnswer` delegate to `clearCompletedSessionsAt`, `clearSessionAt`,
 `prependSessionClearing` and `applyReviewAnswer` — all in `stats.ts`. One private `createSession`
@@ -485,6 +558,16 @@ holds custom categories only. `setDeckCommunityId` writes a deck's `communityId`
 the Decks screen before a share is sent so a retry reuses the id; `addDeck` takes an optional
 `communityId` for a download of the user's own deck
 ([ADR-0022](decisions/0022-community-decks-shared-through-github-and-a-worker.md)).
+The deck-list actions are `addDeckList`, `updateDeckList`, `deleteDeckList`,
+`setDeckListVisible`, `setAllListVisible`, `selectDeckList` and `setListAreaOpen`, and `loaded`
+carries the lists and All's visibility. On the context, `addDeckList({ name, deckIds, categoryIds })`
+trims the name, mints a `decklist_` id with `createId`, sets `visible: true` and `createdAt`,
+dispatches and returns the list — carrying the *requested* ids, since the reducer keeps only those
+that resolve; like `addDeck` it is not idempotent and does not validate the name, so the screen
+calls `validateDeckListName` first and guards a second **Save**. `updateDeckList(listId, input)`
+trims the name too; `openListArea` and `closeListArea` both dispatch `setListAreaOpen`, and closing
+also clears the selection (§2,
+[ADR-0003](decisions/0003-single-context-reducer-store.md) Amendment 11).
 [ADR-0003](decisions/0003-single-context-reducer-store.md) keeps it the only store.
 
 ### `src/services/` — the device boundary
@@ -581,7 +664,8 @@ each hold whether the Search bar is open and the query, and filter their list wi
 in a `useMemo`; closing the bar clears the query. The Decks and Statistics screens match on the
 deck's `name`; the Learn screen matches on the session's `deckName` snapshot and searches only
 `listedSessions`, so a cleared session never appears; the Statistics screen filters only its Deck
-stats cards, and its Aggregated stats still cover every deck. `StatsScreen` also holds the selected
+stats cards, and its Aggregated stats still cover every deck the Active list holds — every deck
+under All. `StatsScreen` also holds the selected
 `Timeframe`, starting at `'all'` and never stored. One `useMemo` over the timeframe, `decks` and
 `sessions` takes `timeframeStart(timeframe, Date.now())` and derives `getGlobalStatsSince` and its
 `answerShares`, `countSessionsSince`, `getDeckStatsSince` and `countSessionsByDeckSince`; the
@@ -680,6 +764,48 @@ the dialog's options from `SELECTABLE_LANGUAGES` and `LANGUAGE_NAMES`, calls `ap
 `src/navigation/` is how a tab root opens it; each of the four passes the callback to the App menu
 (§3, §4).
 
+`DecksScreen`, `LearnScreen` and `StatsScreen` read the deck-list state — `deckLists`,
+`allListVisible`, `activeDeckListId` and `listAreaOpen` — from the store, and hold only whether the
+Manage lists dialog is open and two focus flags, which move screen-reader focus into the Deck list
+area when it opens and back to the Filter button when it closes
+([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)). Each resolves the Active
+list with `resolveActiveList` and filters before it searches, in a `useMemo`: the Decks screen
+passes `filterDecksByList` of `decks` to `filterByTitle`; the Learn screen keeps the listed
+sessions whose deck is in the list (`filterSessionsByDecks` over `filterDecksByList`), so a session
+whose deck is gone shows only under All; the Statistics screen passes the list's decks and their
+sessions, in place of `decks` and `sessions`, to its timeframe `useMemo` and to
+`summarizeSessionsByDeck`, and under All passes `sessions` itself. Each shows the **List empty
+state**, whose **Show all** calls `selectDeckList(null)`, when a list is active and holds nothing
+while the screen has something unfiltered, ahead of the Search empty state, whose message then
+names the list; on the Statistics screen it also hides the Timeframe chips and the Aggregated stats,
+and the `Decks` and `Total cards` tiles' captions name the list. The Learn screen's **Clear
+completed sessions** and **Discard uncompleted sessions** still call `clearCompletedSessions` and
+`deleteActiveSessions` over every session; only their confirmation changes, naming the list. The
+Filter button calls `openListArea`, the Close lists button `closeListArea`, a List button or All
+`selectDeckList`, the Manage lists dialog's Visibility toggles `setDeckListVisible` and
+`setAllListVisible`, and its **New list** and **Edit list button** close the dialog and navigate
+through `useOpenDeckListEditor()` (§4). `DeckListEditScreen` renders two routes on the root
+stack: `EditDeckList`, which looks its list up by `listId` and shows the **List not found state**
+when it is gone, and `NewDeckList`, which starts blank with the name field focused. It holds the
+draft name, the chosen deck and category ids, whether the name has been typed in, and a `saved`
+ref. It derives `validateDeckListName`, passing All's name in the current language and in English
+as `allNames`, and, through `canonicalizeSelection`, the draft's and the stored list's selections in
+the canonical form of [ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)
+Amendment 1 — resolved with `resolveDeckListIds`, and with no deck beside its own category —
+compared with `sameSelection`, so a deck or category deleted elsewhere, or a redundant id in the
+stored list, is not by itself a change. The rows are `groupDecksByCategory` over
+`getAllCategories`; a press goes through `toggleCategoryInSelection` or `toggleDeckInSelection`, a
+category row's state is `categoryCheckState`, and the Selection heading's count is
+`countIncludedDecks` — the rules live in `utils/deckLists.ts`, not in the screen. The form and every
+row render in one `ScrollView` inside a `KeyboardAvoidingView`, with no `FlatList`, whose windowing
+stopped at the first rows below the tall form; every row is a `CheckRow`.
+**Save** in `headerRight` — beside the List options menu on the Edit list screen — calls
+`addDeckList` or `updateDeckList` with the canonical selection and goes back; the `saved` ref makes
+a repeated Save a no-op, since `addDeckList` would mint a second list, and ends the `beforeRemove`
+discard prompt, as **Delete list** does once its confirmation has called `deleteDeckList`. Like the
+New category screen, it cuts the typed name to `DECK_LIST_NAME_MAX_LENGTH` itself and renders its
+own helper line.
+
 ### `src/components/` — the stateless half
 
 | File | Role |
@@ -701,10 +827,14 @@ the dialog's options from `SELECTABLE_LANGUAGES` and `LANGUAGE_NAMES`, calls `ap
 | [`CardSearchField.tsx`](../../src/components/CardSearchField.tsx) | The **Card search field**: an always-shown field with the `search` glyph, a `TextInput` labelled `Search cards` (not auto-focused, auto-correct and auto-capitalise off) and, while the value is non-empty, a clear button labelled `Clear card search`. Controlled — `value`, `onChangeText`, `onClear`. Not the `SearchBar`, which a Search button opens and closes. |
 | [`CardStatusChips.tsx`](../../src/components/CardStatusChips.tsx) | The **Card status chips**: a wrapping radio group labelled `Card status` — `All`, `Needs review`, `Learning`, `Mastered`, `New`, each with its count in brackets, in the Timeframe chips' pattern. Controlled; takes the per-status `counts` and the `total`. Exports `CardStatusFilter` (`'all'` or a `CardStatus`); the status labels are the catalogue's `answers.cardStatus.*`, which `CardStatsRow` and the screen's empty states read too. |
 | [`CardStatsRow.tsx`](../../src/components/CardStatsRow.tsx) | One **Card stats row**: the question and the answer as `RichText` clamped to two lines, the **Card status badge** (a tinted pill with a status glyph — tick, question mark or cross — or none for `New`, hidden from accessibility), an 8-point `MasteryTrack`, and a footer of each answer's share with `{n} reviews · Reviewed {short date}` or `Never reviewed`. Takes the `Card` and its `lastAnsweredAt` from the screen, and derives the rest from the card's counters itself — `successRate`, `answerShares`, `cardStatus` — plus `htmlToPlainText` of both sides, memoised, for its one accessibility label. `React.memo`'d. |
-| [`HeaderToolbar.tsx`](../../src/components/HeaderToolbar.tsx) | The `headerRight` of the Decks, Learn and Statistics screens: the **Search button**, then the `AppMenu` in its `boxed` variant. `searchActive` tints the Search button and marks it expanded while the Search bar is open. Takes optional `menuItems` that it passes to `AppMenu` as `extraItems`, and the `onOpenSettings` callback it passes on. The Search button only calls the callback it is given. It was `DecksToolbar` until the Learn screen used it. |
+| [`HeaderToolbar.tsx`](../../src/components/HeaderToolbar.tsx) | The `headerRight` of the Decks, Learn and Statistics screens: the **Search button**, the **Filter button**, then the `AppMenu` in its `boxed` variant. `searchActive` tints the Search button and marks it expanded while the Search bar is open. The Filter button, the `filter` glyph, is drawn only when `onFilter` is given and `filterHidden` is not set — the screens set it while the Deck list area is open — and `focusFilter` sends it screen-reader focus once it has been laid out ([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)). Takes optional `menuItems` that it passes to `AppMenu` as `extraItems`, and the `onOpenSettings` callback it passes on. Both buttons only call the callbacks they are given. It was `DecksToolbar` until the Learn screen used it. |
 | [`SearchBar.tsx`](../../src/components/SearchBar.tsx) | The **Search bar**: a search glyph, a `TextInput` that is auto-focused unless `autoFocus` is false, and the **Close search button**. Controlled — the screen owns the query and whether the bar is shown, and passes `value`, `onChangeText`, `onClose` and the placeholder. |
+| [`DeckListArea.tsx`](../../src/components/DeckListArea.tsx) | The **Deck list area** under the header of the Decks, Learn and Statistics screens: a horizontal `ScrollView`, a radio group of pills — the **All button** when `showAll`, then a **List button** per list it is given, the visible ones in stored order — and, after the pills in the same scrolling content, the **Manage lists button** (`settings` glyph) and the **Close lists button** (`close`), 36-point bordered squares spaced like the Header toolbar's buttons so that, when the pills fit or the row is scrolled to its end, they line up under them (not yet measured on a device). The selected pill is `activeId`'s, or All's for `null`; pressing an unselected one calls `onSelect` with its id, or `null` for All. It scrolls the selected pill into view, and with `focusOnMount` sends screen-reader focus to its first button once laid out, or to Manage lists when there is none. Takes display-ready values and callbacks; reads neither the store nor the navigator ([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)). |
+| [`ManageListsDialog.tsx`](../../src/components/ManageListsDialog.tsx) | The **Manage lists dialog**: a centred `Modal` with a title and hint over a scrolling column of **List rows** — All's first, with the **Default pill** and no **Edit list button**, then a hint when there are no lists, then every stored list, shown or hidden — each with a **Visibility toggle** (a switch drawn as `eye` or `eyeOff`) and, for a list, an Edit list button (`edit`), then a **New list** and a **Close** button. The toggles call `onToggleAll` / `onToggleList` at once; Edit list, New list, Close, the backdrop and Back only call their callbacks. Controlled; the screen owns the visibility and closes the dialog before navigating. |
+| [`CheckRow.tsx`](../../src/components/CheckRow.tsx) | A **Check row**: a pressable checkbox row — a box that is empty, filled with a tick `AnswerIcon` when `checked` is `true`, or outlined with a bar for the **Mixed state** when it is `'mixed'` (exposed as `accessibilityState.checked: 'mixed'`), an optional `leading` node, the label on two lines at most, semi-bold when `emphasized`, an optional muted `description` under it, and an optional muted `trailing` figure — that calls `onChange` with `true` unless the row is checked, so pressing a mixed row checks it. `indented` moves it in by one level; `accessibilityLabel` and `accessibilityHint` override the defaults. Used only by the New list and Edit list screens' **Category and deck list**: a **Category check row** (a `CategorySquare` leading, emphasized, a deck count trailing, or how many of its decks are checked when mixed) and an indented **Deck check row** (the deck's description, a card count trailing). Controlled. |
 | [`CommunityDeckCard.tsx`](../../src/components/CommunityDeckCard.tsx) | One community deck: the **Category square** when given a `category` — the screen passes one only in the Search results list, never at the Deck level — the title, description, card count, a `Yours` pill when `mine`, and a **Download button**. Takes display-ready values and a callback. |
 | [`SessionCard.tsx`](../../src/components/SessionCard.tsx) | One session on the Learn screen: a header with the **Category square** when given a `category` (no square and no gap otherwise), the deck name on one truncated line — in full while it is an **Expanded title**, toggled by a long press on the name through `useTitleToggle` — with the `description` under it when it is not `''` (the screen passes the deck's, or `''` when the deck is gone), and the **Session options menu** (a `KebabMenu`), a `SessionResultsBar`, and a footer: a full-width row with the **Session status pill** and, when `inverted` is set, the neutral **Inverted pill**, above a row with the start date and the icon-only **Resume**, **Review errors** and **Replay** buttons. Resume shows only on an active session and only when `onResume` is given; on a completed one, the Review errors button shows only when a `review` prop (`{ count, done, onPress }`) is given and the Replay button only when `onReplay` is. The Review errors button is a `ReviewErrorsButton`, given the `review` prop's count and `done`, with an accessibility label built here that states the count or that every card is fixed. The pills wrap, so the Inverted pill drops below the status pill on a narrow card. Takes display-ready values and callbacks; derives nothing. |
+| [`SessionSwipeRow.tsx`](../../src/components/SessionSwipeRow.tsx) | The wrapper that gives a Session card its right swipe — **Swipe to clear** or **Swipe to discard**: a `PanResponder` and an `Animated.Value` that move its child to the right only, with the decisions taken by `utils/swipeToClear.ts`. Takes `action` (`'clear' \| 'discard'`), `onSwipe()` and the child. `action` picks only the area drawn behind the child: for `'clear'` the **Clear swipe area** — `colors.success` with the `broom` `MenuIcon` — and for `'discard'` the **Discard swipe area** — `colors.danger` with the `delete` `MenuIcon`, both glyphs in `colors.background`, hidden from accessibility and faded in over the first few points of movement, so none of it shows at rest. The gesture is the same for both. A release that cancels springs back; one that completes slides the child off the row and then calls `onSwipe`, and the child stays off the row, ignoring further swipes, until it unmounts. A slide-off that is interrupted springs back instead and calls nothing. The Learn screen wraps every Session card in one: a completed card with `'clear'`, whose `onSwipe` calls `clearSession`, and an active card with `'discard'`, whose `onSwipe` calls `deleteSession` — both directly, with no confirmation ([ADR-0008](decisions/0008-clear-completed-sessions.md) Amendments 3 and 4) — so the session leaves the list and the row unmounts. It reads neither the store nor the navigator. |
 | [`useTitleToggle.ts`](../../src/components/useTitleToggle.ts) | A hook, not a component: the **Expanded title** state of one Deck card, Session card or Deck stats card. Returns `expanded`, `onLongPress`, which flips it, and `accessibilityActions` / `onAccessibilityAction`, which carry the same toggle as a custom screen-reader action labelled from `common.titleToggle.*`. The card chooses what receives them — the name on the Deck card and Session card, the whole pressable on the Deck stats card. The state is local to the mounted card: no timer, never stored, never in the store. |
 | [`ReviewErrorsButton.tsx`](../../src/components/ReviewErrorsButton.tsx) | The **Review errors button**: an icon-only `warning` `Button` with the `replay` glyph, and the **Review badge** on its top-right corner — a sibling of the button rather than its child, so a disabled button's dimming does not fade it, and hidden from accessibility — showing `count` (capped at `99+`), or a tick `AnswerIcon` with the button disabled when `done`. Takes `count`, optional `done`, `accessibilityLabel` and `onPress`; the caller writes the label. Used in the Session card's footer and as the review **Summary button** of the Study screen's Session summary and Review summary, which never pass `done`. |
 | [`SessionSetupDialog.tsx`](../../src/components/SessionSetupDialog.tsx) | The **Session setup dialog**: a centred `Modal` with the deck name, two independent checkbox rows — **Inverted** and **Shuffle** — and **Start** / **Cancel**. Controlled: the Decks screen owns the visibility and both choices, and starts the session in `onStart`. The backdrop and Back cancel. |
@@ -716,12 +846,12 @@ the dialog's options from `SELECTABLE_LANGUAGES` and `LANGUAGE_NAMES`, calls `ap
 | [`CardEditor.tsx`](../../src/components/CardEditor.tsx) | One card on the Edit deck and New deck screens: a `Card {n}` header with a **Remove card button**, and a **Question** and an **Answer** `FormField`. `React.memo`'d, and takes `cardKey`-addressed callbacks so a keystroke re-renders only the card being typed in. |
 | [`KebabMenu.tsx`](../../src/components/KebabMenu.tsx) | The three-dot control; opens a `MenuSheet`. Owns the open/closed state. An optional `variant="boxed"` draws the trigger as a bordered rounded square, matching the Header toolbar's buttons; the default is `plain`. Passes its optional `title` and `category` through to the sheet. |
 | [`MenuSheet.tsx`](../../src/components/MenuSheet.tsx) | The bottom sheet, in a `Modal`. Defines the shared `MenuItem` type. An optional `title` heads the sheet above a separator; with an optional `category` as well, a 28-point `CategorySquare` sits before the title on the same row (no square and no gap without one; a category without a title shows nothing). Only the Deck card's and Session card's `KebabMenu`s pass a category. A `MenuItem` may set `selected` for a menu that marks a choice: the row's label fills the line, a selected one is in `colors.primary` with a trailing tick `AnswerIcon`, and the state is in `accessibilityState`; an item that leaves it unset is drawn as before. Only the Card sort menu sets it. |
-| [`MenuIcons.tsx`](../../src/components/MenuIcons.tsx) | `MenuIcon` — every menu icon, drawn from nested `View`s on a 20-point grid. Also carries glyphs used outside menus: `search` in the Header toolbar, `search` and `close` in the Search bar, `close` on the Category picker's No category choice, `clock` in the Deck card and Session card footers, `replay` on the Review errors button (`ReviewErrorsButton`), the Session card's Replay button and the Session summary's Study the whole deck again Summary button, `back`, a left-pointing arrow, on the Session summary's and Review summary's Back to sessions Summary button, `play` and `resume` on the Start session and Resume buttons, `delete` on the Edit deck screen's Remove card button, and `file`, `tally` and `clock` on the Statistics screen's Stat tiles — `tally`, four strokes struck through, exists only for the `Total reviews` tile — and on the Deck statistics screen `search` and `close` in the Card search field and `sort`, an up arrow beside a down arrow, on the Sort button. An optional `size` scales the grid about its centre. |
-| [`AnswerIcons.tsx`](../../src/components/AnswerIcons.tsx) | `AnswerIcon` — the tick, cross and question-mark glyphs for Ok, Not Ok and Okeish, drawn from rotated `View`s. Used on the Study screen's answer buttons, in the `MasteryBar`, `MasteryRing` and `SessionResultsBar` legends, as the tick in a completed session's status pill, as the Review badge's done tick, as the Review summary's all-fixed tick, as the tick in a ticked Session setup dialog checkbox, and as the tick on a selected Colour picker swatch (on a light disc on the Custom colour swatch) and a selected Category picker tile. Hidden from accessibility; the containing button or panel carries the name. |
+| [`MenuIcons.tsx`](../../src/components/MenuIcons.tsx) | `MenuIcon` — every menu icon, drawn from nested `View`s on a 20-point grid. Clearing a session has its own glyph, `broom` — a tilted broom with two sparkles — on the App menu's Clear completed sessions and the Session options menu's Clear session, while Discard session and the App menu's Discard uncompleted sessions keep `delete`, so a menu tells archiving from deleting. Also carries glyphs used outside menus: `search` and `filter`, a funnel, in the Header toolbar, `settings` and `close` on the Deck list area's Manage lists and Close lists buttons, `eye` and `eyeOff`, the eye struck through, on the Manage lists dialog's Visibility toggles and `edit` on its Edit list buttons, `search` and `close` in the Search bar, `close` on the Category picker's No category choice, `clock` in the Deck card and Session card footers, `replay` on the Review errors button (`ReviewErrorsButton`), the Session card's Replay button and the Session summary's Study the whole deck again Summary button, `back`, a left-pointing arrow, on the Session summary's and Review summary's Back to sessions Summary button, `play` and `resume` on the Start session and Resume buttons, `delete` on the Edit deck screen's Remove card button, `broom` in the Learn screen's Clear swipe area and `delete` in its Discard swipe area, and `file`, `tally` and `clock` on the Statistics screen's Stat tiles — `tally`, four strokes struck through, exists only for the `Total reviews` tile — and on the Deck statistics screen `search` and `close` in the Card search field and `sort`, an up arrow beside a down arrow, on the Sort button. An optional `size` scales the grid about its centre. |
+| [`AnswerIcons.tsx`](../../src/components/AnswerIcons.tsx) | `AnswerIcon` — the tick, cross and question-mark glyphs for Ok, Not Ok and Okeish, drawn from rotated `View`s. Used on the Study screen's answer buttons, in the `MasteryBar`, `MasteryRing` and `SessionResultsBar` legends, as the tick in a completed session's status pill, as the Review badge's done tick, as the Review summary's all-fixed tick, as the tick in a ticked Session setup dialog checkbox and a ticked `CheckRow`, and as the tick on a selected Colour picker swatch (on a light disc on the Custom colour swatch) and a selected Category picker tile. Hidden from accessibility; the containing button or panel carries the name. |
 | [`AppMenu.tsx`](../../src/components/AppMenu.tsx) | The header kebab menu. The one component that calls a service. Passes an optional `variant` through to its `KebabMenu`, and takes optional `extraItems` — screen-specific `MenuItem`s shown before Export sample deck and Settings — so a screen can add an item without `AppMenu` reading the store. **Settings** only calls the required `onOpenSettings` it is given; the screen supplies it from `useOpenSettings()`. **Export sample deck** opens the **Export sample deck dialog**, which says the sample is saved as two files, CSV and JSON, with a save dialog for each that can be cancelled to skip it, and describes both formats. Its **Export** button shows a spinner while `exportSampleDeck` runs and then the alert `describeSampleDeckExport` builds; the dialog closes when at least one file was saved, stays open after a failure with nothing saved, and stays open with no alert when both were cancelled. |
 | [`CategoryIcon.tsx`](../../src/components/CategoryIcon.tsx) | A **Category icon**: an `Image` of the Android vector drawable for an icon key, tinted with `tintColor`, at an explicit `size` (default 24) because a drawable has no intrinsic size. Holds the one `require` map from icon key to `.xml` file — the defaults' icons and the extras alike — typed as a `Record` over `CategoryIcon`, so a key with no drawable entry fails `npm run typecheck`; typecheck does not see the `require` path, so a path naming a missing file fails only when Metro bundles ([ADR-0013](decisions/0013-category-icons-are-android-vector-drawables.md) Amendment 2). Hidden from accessibility. The only icon not drawn from `View`s — [ADR-0013](decisions/0013-category-icons-are-android-vector-drawables.md). |
 | [`CategoryTile.tsx`](../../src/components/CategoryTile.tsx) | A **Category tile**: a square filled with the category's colour, its `CategoryIcon` tinted `colors.background` on top ([ADR-0013](decisions/0013-category-icons-are-android-vector-drawables.md) Amendment 1), and the name beneath in two lines at most. Fills the width its parent gives it. Pressable only when `onPress` is given; `nameDimmed` greys the name for the New category screen's placeholder. `selected` makes a pressable tile a radio, ringed and ticked when true, as the Category picker uses it; `none` draws the **No category choice** instead — a dashed square with a `close` `MenuIcon` and no category colour or icon, which the Community decks screen also uses for its **Other tile**. An optional `caption` adds one muted line under the name, hidden from accessibility, so the caller's `accessibilityLabel` must say it; only the Community decks screen's Category level passes one, its **Deck count caption** (`common.counts.decks`), and there every tile is a button labelled `community.communityDecksScreen.categoryTileA11yLabel`. |
-| [`CategorySquare.tsx`](../../src/components/CategorySquare.tsx) | A **Category square**: a small rounded square (32 points by default, or the optional `size`) in the category's colour with its `CategoryIcon` tinted `colors.background`. Shown on the Deck card, the Session card, the Deck stats card and in the Category field, at 28 points before the title of the Deck options menu and Session options menu sheets, and at 24 points in the Deck statistics screen's Category pill; an image for accessibility, labelled with the category's name, with no press behaviour. |
+| [`CategorySquare.tsx`](../../src/components/CategorySquare.tsx) | A **Category square**: a small rounded square (32 points by default, or the optional `size`) in the category's colour with its `CategoryIcon` tinted `colors.background`. Shown on the Deck card, the Session card, the Deck stats card and in the Category field, at 28 points before the title of the Deck options menu and Session options menu sheets, at 24 points in the Deck statistics screen's Category pill, and at 28 points on the New list and Edit list screens' Category check rows; an image for accessibility, labelled with the category's name, with no press behaviour. |
 | [`CategoryField.tsx`](../../src/components/CategoryField.tsx) | The **Category field** on the Edit deck and New deck screens: a labelled row in `FormField`'s style with the `CategorySquare` and name, or a dimmed `No category`, and a chevron. A button that only calls `onPress`; the screen holds the draft and opens the picker. |
 | [`CategoryPicker.tsx`](../../src/components/CategoryPicker.tsx) | The **Category picker**: a centred `Modal` with a scrolling three-column radio grid of `CategoryTile`s — the No category choice first, then the `categories` it is given — and a Cancel button. Picking calls `onSelect` then `onClose`; the backdrop, Back and Cancel close it unchanged. Controlled. |
 | [`CategoryColorPicker.tsx`](../../src/components/CategoryColorPicker.tsx) | The **Colour picker**: a radio group of one swatch per colour of the `palette` prop, then the **Custom colour swatch**, six to a row. It measures its own width and sizes the boxes to share it exactly, up to a maximum size, laying them out in explicit rows with one gap used both between boxes and between rows. A palette swatch is selected when it equals `value` ignoring case; the Custom colour swatch — a hue-spectrum gradient from `hueSpectrumStops`, not a colour of its own — is selected when `value` is not a palette colour (`isPaletteColor`). The selected box is bordered and carries a tick `AnswerIcon`, on a light disc on the Custom colour swatch. Pressing the Custom colour swatch only calls `onCustomPress`; the screen opens the dialog ([ADR-0012](decisions/0012-custom-categories-third-storage-key.md) Amendment 3). Controlled. |
@@ -735,10 +865,10 @@ the dialog's options from `SELECTABLE_LANGUAGES` and `LANGUAGE_NAMES`, calls `ap
 because it has no screen to belong to — the Decks, Learn and Statistics screens mount it inside
 `HeaderToolbar`, and the Categories screen mounts it directly (see §4).
 `HeaderToolbar` therefore reaches a service too, but only through `AppMenu`. The Learn screen passes **Clear
-completed sessions** to `HeaderToolbar` as a `menuItems` entry, which reaches `AppMenu` as
+completed sessions** and **Discard uncompleted sessions** to `HeaderToolbar` as `menuItems` entries, which reach `AppMenu` as
 `extraItems`; the callback is the screen's, so neither component knows anything of the store. The
 same holds for **Settings**: neither component reads the navigator, the screen's `onOpenSettings`
-does.
+does, and for the **Filter button**, whose `onFilter` is the screen's.
 
 ### `src/assets/category-icons/` — the category drawables
 
@@ -769,7 +899,7 @@ under `src/assets/`.
 ## 4. Navigation
 
 One bottom tab navigator, one native stack inside each tab, and one native stack above the tabs
-that holds the tab navigator and the Settings screen. There is no drawer, no modal stack, and
+that holds the tab navigator, the Settings screen and the New list and Edit list screens. There is no drawer, no modal stack, and
 no deep linking.
 
 ```
@@ -786,7 +916,9 @@ RootNavigator  (NavigationContainer, dark theme built from src/theme.ts, directi
     │   │                                      → NewCategory    (NewCategoryScreen)
     │   └── StatsTab   → StatsNavigator  → StatsOverview (StatsScreen)
     │                                    → DeckStats     (DeckStatsScreen)  param: deckId
-    └── Settings   (SettingsScreen)   no params — pushed from the App menu on any tab root
+    ├── Settings   (SettingsScreen)   no params — pushed from the App menu on any tab root
+    ├── NewDeckList  (DeckListEditScreen) no params — pushed from the Manage lists dialog
+    └── EditDeckList (DeckListEditScreen) param: listId — pushed from the Manage lists dialog
 ```
 
 Param lists live in [`src/navigation/types.ts`](../../src/navigation/types.ts), one per stack plus
@@ -794,7 +926,11 @@ Param lists live in [`src/navigation/types.ts`](../../src/navigation/types.ts), 
 shows at launch, and `Settings` is a normal push over it: the tab bar is not shown there, and Back
 returns to the tab it was opened from. `useOpenSettings()`
 ([`src/navigation/useOpenSettings.ts`](../../src/navigation/useOpenSettings.ts)) is the one hook
-that navigates to it. Tab icons are in
+that navigates to it. `NewDeckList` and `EditDeckList` are pushed the same way, over the tab they
+were opened from, by `useOpenDeckListEditor()`
+([`src/navigation/useOpenDeckListEditor.ts`](../../src/navigation/useOpenDeckListEditor.ts)), whose
+`openNew` and `openEdit(listId)` the Decks, Learn and Statistics screens call from their Manage
+lists dialog. Tab icons are in
 [`src/navigation/TabIcons.tsx`](../../src/navigation/TabIcons.tsx), drawn from `View`s —
 `CategoriesIcon` is a two-by-two grid of outlined squares. `DecksIcon` is also the icon of the
 Statistics screen's `Decks` Stat tile, the one use of a tab icon outside the navigator. The
@@ -831,18 +967,27 @@ they leave the screen ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md
 The Edit deck, New deck and New category screens' discard prompts still use the `beforeRemove`
 event.
 
-**Two routes share one screen component.** `EditDeck` and `NewDeck` both render
+**Two pairs of routes each share one screen component.** `EditDeck` and `NewDeck` both render
 `EditDeckScreen`, under the titles *Edit deck* and *New deck*; the component picks its mode from
 `route.name`. `NewDeck` has no params, because a new deck has no id until `addDeck` mints one, and
 saving it goes back to `DecksList` rather than on to the new deck
-([ADR-0011](decisions/0011-deck-editing-is-one-action.md) Amendment 4).
+([ADR-0011](decisions/0011-deck-editing-is-one-action.md) Amendment 4). `NewDeckList` and
+`EditDeckList` do the same with `DeckListEditScreen`, under *New list* and *Edit list*:
+`NewDeckList` has no params for the same reason, and saving either goes back to the tab.
+
+**The deck-list selection is not navigation state.** Which list is active and whether the Deck list
+area is open are store state, not route params or screen state, so the Decks, Learn and Statistics
+screens share them across tabs and lose them only when the app restarts
+([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md),
+[ADR-0003](decisions/0003-single-context-reducer-store.md) Amendment 11).
 
 The navigator sets no `headerRight`. Each tab's root screen sets its own with
 `navigation.setOptions` in a `useLayoutEffect` and restyles the header (background colour and a
 larger title). On the Decks, Learn and Statistics screens that is the **Header toolbar**, which
-renders the App menu after the Search button; the Learn screen's also passes **Clear completed sessions** to that App menu as an extra item. The Categories
+renders the Search button, the Filter button and then the App menu; the Learn screen's also passes **Clear completed sessions** and **Discard uncompleted sessions** to that App menu as extra items. The Categories
 screen sets the App menu alone, boxed. Detail screens carry no App menu; the New category screen's
-`headerRight` is its **Save** button, as the Edit deck and New deck screens' is.
+`headerRight` is its **Save** button, as the Edit deck, New deck, New list and Edit list screens' is,
+the Edit list screen's followed by its **List options menu**.
 
 ---
 
@@ -858,6 +1003,7 @@ files, which are plain files on disk (below).
 | `@easy-flashcards/categories/v1` | `Category[]` — the user's own categories only; the built-in ones are code ([ADR-0012](decisions/0012-custom-categories-third-storage-key.md)). A `color` is a palette colour or a custom `#rrggbb`, in the same shape (ADR-0012 Amendment 3) | [`categoriesStorage.ts`](../../src/storage/categoriesStorage.ts) |
 | `@easy-flashcards/settings/v1` | One object, `{ language: string \| null }` — the language the user chose on the Settings screen: a registered language code, or `null` to follow the device. Read defensively: anything missing, corrupt or wrongly shaped reads as `null`, and a code that no language registers is ignored at use. Loaded and saved by `I18nProvider`, not by `DecksContext`, and written only when the user picks a language ([ADR-0021](decisions/0021-settings-screen-language-choice-and-tip-purchase.md), [ADR-0003](decisions/0003-single-context-reducer-store.md) Amendment 9) | [`settingsStorage.ts`](../../src/storage/settingsStorage.ts) |
 | `@easy-flashcards/identity/v1` | One object, `{ authorUuid: string }` — the secret that proves this device published a community deck. Read defensively: anything missing, corrupt or not a UUID reads as no identity, and a new one is created the first time a deck is shared, which loses the right to update decks shared under the old one. Not loaded by any provider, written once, and never published: the repository holds only its SHA-256 ([ADR-0022](decisions/0022-community-decks-shared-through-github-and-a-worker.md)) | [`identityStorage.ts`](../../src/storage/identityStorage.ts) |
+| `@easy-flashcards/deck-lists/v1` | One object, `{ allVisible: boolean, lists: DeckList[] }` — whether the All button is shown, and the user's deck lists, each with its `id`, `name`, `deckIds`, `categoryIds`, `visible` and `createdAt`. Never which list is active or whether the Deck list area is open: those are store state that is never saved. Loaded and saved by `DecksContext` with the decks, sessions and categories keys ([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md), [ADR-0004](decisions/0004-versioned-defensive-storage.md) Amendment 7, [ADR-0003](decisions/0003-single-context-reducer-store.md) Amendment 11) | [`deckListsStorage.ts`](../../src/storage/deckListsStorage.ts) |
 
 **A deck's files are not a key** ([ADR-0023](decisions/0023-deck-packages-zip-import-export-and-deck-files.md)
 and its Amendment 1, [ADR-0004](decisions/0004-versioned-defensive-storage.md) Amendment 6). The
@@ -889,13 +1035,15 @@ categories key did not move, so custom categories survived the upgrade.
 
 **Every key is loaded once**, in parallel, by a mount effect in `DecksProvider`, and if any one
 load rejects the whole load fails. A corrupt or
-non-array key reads as `[]` (`parseStoredArray`), so only a failure of AsyncStorage itself rejects.
+non-array key reads as `[]` (`parseStoredArray`), and a corrupt deck-lists key as no lists with
+All shown, so only a failure of AsyncStorage itself rejects.
 That sets `error` and clears `isLoading`; the app starts empty rather than not at all, and the
 Decks screen shows the catalogue's generic load-error message, not the detail `error` holds
 ([ADR-0020](decisions/0020-ui-text-translated-through-typed-catalogue.md) Amendment 1).
 
-**Every key is written together**, as whole arrays, by a second effect watching `state.decks`,
-`state.sessions` and `state.categories`. A `hasLoaded` ref suppresses the write that would otherwise fire immediately
+**Every key is written together**, whole — an array each, and the deck-lists key's one object — by a second effect watching `state.decks`,
+`state.sessions`, `state.categories`, `state.deckLists` and `state.allListVisible`, never
+`activeDeckListId` or `listAreaOpen`, so choosing a list writes nothing. A `hasLoaded` ref suppresses the write that would otherwise fire immediately
 after hydration, and **nothing is written while `error` is set**: after a failed load the state is
 empty, and saving it would overwrite the data the read could not reach. A failed write is caught
 and discarded, deliberately: a storage error must not take down a session in progress.
@@ -926,7 +1074,17 @@ or not — which is how a custom colour reads back, and the contrast rule is not
 the defaults' icons and the extras — reads as `FALLBACK_CATEGORY_ICON`, a default category's icon
 ([ADR-0012](decisions/0012-custom-categories-third-storage-key.md) Amendment 2), and a non-numeric
 `createdAt` as now. The name rule is not re-applied on
-read ([ADR-0012](decisions/0012-custom-categories-third-storage-key.md)). The cost is silent data loss on a corrupt record; the alternative is an app that cannot start
+read ([ADR-0012](decisions/0012-custom-categories-third-storage-key.md)). The deck-lists key goes
+through `normalizeDeckListsData` in `utils/deckLists.ts`: a missing, unparseable or non-object
+value reads as `{ allVisible: true, lists: [] }`, and a non-array `lists` as `[]`; a list is
+dropped when its `id` is not a string or its `name` is blank, and a later row repeating an earlier
+row's `id` is dropped; `deckIds` and `categoryIds` keep their non-empty strings once each, in
+stored order, and read as `[]` when not an array; `visible` and `allVisible` are `false` only when
+stored as exactly `false`; and a `createdAt` that is not a finite number reads as now. Deck and
+category ids that point at nothing are kept as stored, because the loader reads only its own key:
+display ignores them, and they leave the list only when it is next saved on the Edit list screen
+(§8). The list name rule is not re-applied on read
+([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)). The cost is silent data loss on a corrupt record; the alternative is an app that cannot start
 ([ADR-0004](decisions/0004-versioned-defensive-storage.md)).
 
 **The version suffix is the migration mechanism.** A shape change the normaliser cannot absorb takes
@@ -966,11 +1124,15 @@ that back, so the icon choice is lost for good; the category's id, name, colour 
 every deck's assignment to it, survive
 ([ADR-0012](decisions/0012-custom-categories-third-storage-key.md) Amendment 2). A custom colour is
 not lost that way: every build that has the key keeps a well-formed hex outside its palette, so an
-older build shows it and writes it back unchanged (ADR-0012 Amendment 3).
+older build shows it and writes it back unchanged (ADR-0012 Amendment 3). The deck-lists key is in
+the categories key's position: a build older than it neither reads nor writes it, so the lists
+survive a downgrade and reappear when the newer build is reinstalled, though a deck or custom
+category deleted in the older build leaves its id in them
+([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)).
 
 **Ids are generated, not derived**: `createId(prefix)` in `DecksContext` returns
-`` `${prefix}_${Date.now().toString(36)}_${random}` ``. Deck ids, card ids, session ids and custom
-category ids all come from it; a built-in category's id is the constant `default_<icon key>`, which
+`` `${prefix}_${Date.now().toString(36)}_${random}` ``. Deck ids, card ids, session ids, custom
+category ids and deck list ids (`decklist_`) all come from it; a built-in category's id is the constant `default_<icon key>`, which
 no minted `category_` id can take. Card ids are minted at import, so re-importing the same file produces a second deck
 with different cards rather than merging.
 
@@ -1044,7 +1206,7 @@ list than on the Study screen; the Edit deck screen edits the HTML as text.
 | Card faces of a deck with files | `react-native-webview`, native, imported only by `src/components/WebCardFace.tsx`; the page is built by the pure `src/utils/cardDocument.ts`, and the WebView never gets a URL ([ADR-0024](decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md) and its Amendment 1) |
 | Zip packages | `fflate`, pure JavaScript, imported only by `src/utils/zipArchive.ts`, which reads the central directory itself; bundled in the Worker too, through `src/utils/communityPackage.ts` ([ADR-0023](decisions/0023-deck-packages-zip-import-export-and-deck-files.md) Amendment 1, [ADR-0025](decisions/0025-community-deck-packages.md)) |
 | UI text and languages | owned in-repo, no library — the typed catalogue in `src/locales/`, the engine in `src/utils/i18n.ts`, an `I18nProvider` with `useT()` and `useLanguage()` in `src/i18n/`, which also loads and saves the language the user chose on the Settings screen, the device language read by `src/services/deviceLocale.ts`, which also keeps the layout left-to-right for a right-to-left language (ADR-0020 Amendment 3); plurals by per-language rule functions, because Hermes has no `Intl.PluralRules`; an ESLint `no-restricted-syntax` override in `.eslintrc.js` flags new literals in screens, components and navigation ([ADR-0020](decisions/0020-ui-text-translated-through-typed-catalogue.md) and its Amendment 1) |
-| Animation | the React Native `Animated` API, with `PanResponder` for the Study screen's swipe |
+| Animation | the React Native `Animated` API, with `PanResponder` for the Study screen's swipe and the Learn screen's **Swipe to clear** and **Swipe to discard** (`src/components/SessionSwipeRow.tsx`) |
 | Tests | Jest with `@react-native/jest-preset` — pure logic, the catalogue, the reducer, and the storage loaders with AsyncStorage mocked by `jest.mock`; nothing renders |
 | Lint / format | ESLint extending `@react-native`, which carries Prettier |
 
@@ -1266,11 +1428,6 @@ directory itself and inflates with the streaming `Inflate`
   exports does it, because every one starts with a `# format:` line, and quoting that column name or
   adding any comment line above the header makes such a file import
   ([ADR-0017](decisions/0017-deck-import-reads-exported-formats.md) Amendment 1).
-- **`deleteSession` deletes whatever it is given.** The rule that it is only for discarding an
-  active session lives in the Learn screen, not the reducer; a future caller that deletes a
-  completed session silently removes its answers from every statistic and lowers its deck's card
-  counters, because `deleteSession` withdraws them
-  ([ADR-0008](decisions/0008-clear-completed-sessions.md) Amendment 2).
 - **Study review mode can only be checked on a device.** The pass snapshot, the pass's local
   answers, the frontier switching between `session.results` and the pass, the reset on a change of
   `(sessionId, mode)`, the empty pass that goes straight to the Review summary, and the rule that a
@@ -1335,8 +1492,28 @@ directory itself and inflates with the streaming `Inflate`
   nothing, so the sessions key only grows — by one session per Replay, since a replay clears rather
   than replaces its original; only *Delete deck* and *Reset statistics* shrink it. There is no
   *restore* and no *show cleared*: a session cleared by mistake stays hidden though its data is
-  intact, and its review state is hidden with it. Accepted in
-  [ADR-0008](decisions/0008-clear-completed-sessions.md).
+  intact, and its review state is hidden with it. **Swipe to clear** makes that mistake easier: it
+  clears with no confirmation and offers no undo, so a swipe that goes past the threshold by
+  accident hides the session at once, with nothing to cancel and nothing to take back. Its
+  statistics are untouched. Accepted in
+  [ADR-0008](decisions/0008-clear-completed-sessions.md) and its Amendment 3, which notes that an
+  undo would need a new un-clear reducer action but no storage change.
+- **Swipe to discard deletes real answers with no confirmation and no undo.** Dragging an active
+  Session card to the right past the threshold calls `deleteSession` at once: the session is gone,
+  its answers leave every statistic, All time included, and its cards' counters are lowered, with
+  nothing to cancel and nothing to take back. A drag that goes past the threshold by accident, on
+  a card beside its **Resume** button and Session options menu, loses them. **Discard session** in
+  the menu and **Discard uncompleted sessions** keep their confirmation, but cannot be undone
+  either. An undo would need no storage change — an action that puts the session back and adds its
+  results to the counters again — but it would be exact only when the withdrawal clamped no
+  counter at zero, and it would need a transient control the app does not have. Only the completed
+  half is closed: `deleteSession` now ignores a session that is not active, so neither the swipe
+  nor a later caller can withdraw a completed session's answers, which resolves the former
+  *`deleteSession` deletes whatever it is given* entry. Accepted in
+  [ADR-0008](decisions/0008-clear-completed-sessions.md) Amendment 4, which names an undo as the
+  recommended follow-up. On a device, the Discard swipe area, a discard swipe of a session with no
+  answers and the bulk item's confirmation (cancelled) have been seen; a discard that withdraws
+  answers, the bulk discard itself and Swipe to clear since the row was generalised have not.
 - **The card counters and the answer log are two records, kept equal only by the reducer.** The
   Statistics screen reads session results and skips a removed card's answers, and Discard withdraws
   its answers from the counters, so after a card removal or a discard the Statistics screen at All
@@ -1534,7 +1711,7 @@ directory itself and inflates with the streaming `Inflate`
   and no undo for a delete beyond creating it again, which mints a new id — so the decks the delete
   detached stay uncategorised. Defaults cannot be changed, hidden or deleted
   ([ADR-0012](decisions/0012-custom-categories-third-storage-key.md)).
-- **A deck's category is chosen only on the deck form, and only displayed.** The Category field of
+- **A deck's category is chosen only on the deck form, and otherwise displayed or filtered on.** The Category field of
   the Edit deck screen, and of the New deck screen when a deck is created by hand
   ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 5), is the only place a
   user picks one. Beyond that, only
@@ -1545,13 +1722,16 @@ directory itself and inflates with the streaming `Inflate`
   ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 2) and the Category pill
   of the Deck statistics screen's Deck identity row (ADR-0014 Amendment 6). Only the Community
   decks screen groups by category, and what it groups is the community's decks, by the category
-  each download would get (ADR-0014 Amendment 9); nothing groups or filters the user's own decks
-  by it, and only the delete confirmation counts them. There is no deck count ("N entries") on the
-  Categories screen's tiles, no filtering
-  of the Decks or Learn screen by category — and no control for it: the Header toolbar's
-  placeholder **Filter button** was removed (ADR-0014 Amendment 7) — and no
-  per-category aggregation or filter in Statistics. Each is an open follow-up (ADR-0014 *Not decided here*
-  and Amendments 2, 8 and 9). The default ids
+  each download would get (ADR-0014 Amendment 9). The user's own decks are filtered by category
+  only through a **deck list** that chooses the category, on the Decks, Learn and Statistics
+  screens, through the Header toolbar's **Filter button**
+  ([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md), ADR-0014 Amendment 10,
+  which reverses Amendment 7's removal of the button); a list cannot choose *no category*, so
+  uncategorised decks are reached only by choosing them one by one. Beyond lists, only the delete
+  confirmation and the New list and Edit list screens' Category check rows count a category's
+  decks. There is no deck count ("N entries") on the Categories screen's tiles and no
+  per-category aggregation in Statistics. Each is an open follow-up (ADR-0014 *Not decided here*
+  and Amendments 2, 8, 9 and 10). The default ids
   `default_<icon key>` are now stored on decks and written into every exported deck file, and must
   never change; withdrawing a default needs a rule for the decks and files that use it (ADR-0012,
   ADR-0014, ADR-0019).
@@ -1568,20 +1748,58 @@ directory itself and inflates with the streaming `Inflate`
   changes. It arises only when the category it named is gone without the app deleting it — a
   corrupt categories key read as `[]`, or a foreign write — because the app's own delete detaches
   decks (ADR-0014).
-- **`FormField` has no error, `maxLength` or `onBlur` prop.** The New category screen cuts its name
-  input to the length limit by hand and renders its own helper line beneath the field; the next
-  form that needs either will have to do the same or extend `FormField`.
+- **Deck lists are untested above the pure layer, and have not been seen on a device.** The
+  membership, name and normalisation rules in `utils/deckLists.ts`, the reducer's list actions and
+  the loader are tested (`deckLists.test.ts`, `reducer.test.ts`, `deckListsStorage.test.ts`), as
+  are the **Category and deck list**'s pure selection helpers, while the icon buttons' alignment
+  under the Header toolbar, the eye glyphs, and that list's layout and TalkBack *mixed* wording are
+  unseen on a device. The
+  Filter button, the Deck list area — its scrolling to the selected button and its focus moves — the
+  Manage lists dialog, the New list and Edit list screens, the filtering and empty states of the
+  Decks, Learn and Statistics screens, and the deck-list load and save in `DecksContext.tsx` are
+  not, and no device was attached when they landed
+  ([ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)).
+- **The `Sessions` tile reads differently under All and under a list.** Under All the Statistics
+  screen passes every session, so the tile still counts a session whose deck no longer exists;
+  under a list such a session is in no list and is not counted. Such a session arises only from a
+  partial save or a deck row the decks loader dropped, because `deleteDeck` removes a deck's
+  sessions (ADR-0026).
+- **Learn's bulk actions reach sessions the Active list hides.** **Clear completed sessions** and
+  **Discard uncompleted sessions** act on every session while a list is active, as they do under a
+  search, at the owner's choice. Their confirmations count every session and say *of all decks, not
+  only* the list, but a discard of unfinished sessions the user cannot see still cannot be undone
+  (ADR-0026, [ADR-0008](decisions/0008-clear-completed-sessions.md) Amendment 4).
+- **A deck added while a list is active may be hidden.** An import, a deck created on the New deck
+  screen or a community download keeps the filter, so a new deck that the Active list neither
+  chooses nor covers by its category does not appear on the Decks screen until the filter is
+  removed, and nothing says why. A re-imported deck is a new deck with a new id, so it is not in the
+  lists its earlier copy was chosen into unless its category is chosen (ADR-0026 *Not decided
+  here*).
+- **A dangling id can sit in a deck list indefinitely.** The loader keeps a deck or category id that
+  names nothing, and display ignores it; it is dropped only when that list is next saved on the Edit
+  list screen, because `deleteDeck` and `deleteCategory` strip only ids that still resolve. Such an
+  id comes only from storage — a decks or categories key that lost rows, or a deck or category
+  deleted in an older build (ADR-0026).
+- **The store holds UI selection.** `activeDeckListId` and `listAreaOpen` live in the store,
+  unsaved, so choosing a list or opening the Deck list area re-renders every consumer of the context
+  on every tab ([ADR-0003](decisions/0003-single-context-reducer-store.md) Amendment 11).
+- **`FormField` has no error, `maxLength` or `onBlur` prop.** The New category screen and the New
+  list and Edit list screens cut their name input to the length limit by hand and render their own
+  helper line beneath the field; the next form that needs either will have to do the same or extend
+  `FormField`.
 - **Some menu entries are placeholders.** *Add deck manually* was one and now opens the New deck screen
   ([ADR-0011](decisions/0011-deck-editing-is-one-action.md) Amendment 4), and *Settings* was one
   and now opens the Settings screen ([ADR-0021](decisions/0021-settings-screen-language-choice-and-tip-purchase.md)). The Header toolbar's
   **Filter button**, a stub on the Decks and Learn screens, was removed rather than built
-  ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 7).
+  ([ADR-0014](decisions/0014-deck-belongs-to-one-category.md) Amendment 7), and has since come
+  back built, on the Decks, Learn and Statistics screens, to open the Deck list area (ADR-0014
+  Amendment 10, [ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md)).
   The Import format menu, which once listed XML and JSONL placeholders beside CSV and JSON, is gone:
   the placeholders were removed (ADR-0017) and then the menu itself, because the format is now
   detected from the file's content (ADR-0017 Amendment 1). XML and JSONL are not to come back as
   stubs.
-- **The whole store is written on every change.** Every key is serialised and written as a full
-  array for a single answer — the categories key included, though an answer never changes it. At
+- **The whole store is written on every change.** Every key the store owns is serialised and
+  written in full for a single answer — the categories and deck-lists keys included, though an answer never changes them. At
   the volumes a hand-imported CSV produces this costs nothing; it does not scale
   to a large library, and nothing currently bounds deck size or the number of kept sessions,
   cleared ones included.
@@ -1593,15 +1811,16 @@ directory itself and inflates with the streaming `Inflate`
   known not to render there (see above), and `react-native-svg` would need a `pod install`
   (ADR-0018). Treat an iOS claim as
   unverified unless someone ran it.
-- **No error surface for a failed write.** `saveDecks` / `saveSessions` / `saveCategories` failures
+- **No error surface for a failed write.** `saveDecks` / `saveSessions` / `saveCategories` /
+  `saveDeckLists` failures
   are caught and discarded so a session is not interrupted. The user is told nothing, and the loss
   is only discovered on the next launch.
 - **After a failed load, nothing done in that run is saved.** Saving is blocked while `error` is set
   so the empty state cannot overwrite the stored data. A deck imported or a session studied before
   the next successful launch is lost, and the only sign is the error line on the Decks screen
   ([ADR-0004](decisions/0004-versioned-defensive-storage.md) Amendment 2). Any one key failing to
-  load is enough, so an unreadable categories key also stops decks and sessions being saved
-  ([ADR-0012](decisions/0012-custom-categories-third-storage-key.md)).
+  load is enough, so an unreadable categories or deck-lists key also stops decks and sessions being saved
+  ([ADR-0012](decisions/0012-custom-categories-third-storage-key.md), ADR-0026).
 - **The translated UI has not been seen on a device in any language.** The migration to the
   catalogue changed text on every screen and component, none of which a test renders; English,
   the pseudo-language and every translation are unchecked on a phone. Only the device's locale reading was checked,
@@ -1638,7 +1857,9 @@ directory itself and inflates with the streaming `Inflate`
   end to end, and the settings screen has not been seen on a device.
 - **Right-to-left text is shown in a left-to-right layout.** A right-to-left translation's text
   runs right to left within each line, but nothing is mirrored: the hand-drawn icons, the Study
-  screen's swipe direction and every row keep their left-to-right design, and by React Native's
+  screen's swipe direction, the Learn screen's **Swipe to clear** and **Swipe to discard**
+  (rightward only, their Clear and Discard swipe areas placed on the left) and every row keep their
+  left-to-right design, and by React Native's
   text code a text with no `textAlign` is aligned to the left. Real mirroring, or another
   right-to-left language, needs asking (ADR-0020 Amendment 3).
 - **The first launch on a right-to-left device can still be mirrored once.**

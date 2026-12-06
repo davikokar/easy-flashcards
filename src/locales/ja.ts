@@ -62,6 +62,8 @@ const messages: Catalogue = {
       decksList: 'デッキ',
       editDeck: 'デッキを編集',
       newDeck: '新しいデッキ',
+      newDeckList: '新しいリスト',
+      editDeckList: 'リストを編集',
       learnList: '学習',
       study: 'セッション',
       categoriesList: 'カテゴリ',
@@ -337,6 +339,96 @@ const messages: Catalogue = {
       message: '現在コーヒーをおごることはできません。しばらくしてからもう一度お試しください。',
     },
   },
+  deckLists: {
+    filterButton: {
+      a11yLabel: 'デッキリストで絞り込む',
+    },
+    deckListArea: {
+      groupA11yLabel: 'デッキリスト',
+      allButton: 'すべて',
+      manageButtonA11yLabel: 'リストを管理',
+      manageButtonA11yHint: 'リストの表示、非表示、追加、編集を行います',
+      closeButtonA11yLabel: 'デッキリストを閉じる',
+      closeButtonA11yHint: '絞り込みを解除し、リストを非表示にします',
+    },
+    manageListsDialog: {
+      title: 'デッキリストを管理',
+      hint: '非表示のリストは絞り込みに表示されません。',
+      emptyHint: 'リストはまだありません。デッキを絞り込むには、リストを作成してください。',
+      defaultPill: 'デフォルト',
+      allToggleA11yLabel: 'すべて（デフォルトのリスト）',
+      toggleA11yHint: '絞り込みにこのリストを表示または非表示にします',
+      editButtonA11yLabel: '{name}を編集',
+      newListButton: '新しいリスト',
+    },
+    deckListEditScreen: {
+      saveButtonA11yLabel: 'リストを保存',
+      nameField: '名前',
+      nameCounter: '{length}/{max}',
+      nameErrors: {
+        empty: '名前を入力してください。',
+        tooLong: {
+          other: '{count}文字以内で入力してください。',
+        },
+        duplicate: 'この名前のリストはすでに存在します。',
+      },
+      selectionHeading: 'カテゴリとデッキ',
+      selectionCaption: 'カテゴリを選ぶと、後から追加されるものも含め、そのデッキがすべて含まれます。デッキを1つずつ選ぶこともできます。',
+      includedCount: {
+        other: '{count}デッキが含まれています',
+      },
+      noCategoryHeading: 'カテゴリなしのデッキ',
+      emptyCategoriesHeading: 'まだデッキがないカテゴリ',
+      categoryPartialTrailing: '{count}件中{selected}件',
+      categoryA11yLabel: {
+        other: '{name}, {count}デッキ',
+      },
+      categoryPartialA11yLabel: {
+        other: '{name}, {count}デッキ中{selected}デッキを選択中',
+      },
+      categorySelectA11yHint: '後から追加されるものも含め、すべてのデッキを含めます',
+      categoryDeselectA11yHint: 'カテゴリとそのデッキをリストから外します',
+      deckA11yLabel: {
+        other: '{name}, カード{count}枚',
+      },
+      deckWithDescriptionA11yLabel: {
+        other: '{name}, {description}, カード{count}枚',
+      },
+      deckInCategoryA11yHint: 'カテゴリ経由で含まれています。チェックを外すとカテゴリが外れ、他のデッキは残ります。',
+      noDecksHint: 'デッキはまだありません。',
+    },
+    listOptionsMenu: {
+      triggerA11yLabel: 'リストのオプション',
+      deleteItem: 'リストを削除',
+    },
+    deleteDeckListAlert: {
+      title: 'リストを削除しますか？',
+      message: '「{name}」を削除します。デッキ、カテゴリ、統計には影響しません。',
+    },
+    discardChangesAlert: {
+      title: '変更を破棄しますか？',
+      messageNew: 'このリストは保存されていません。',
+      messageEdit: 'このリストへの編集は保存されていません。',
+    },
+    listNotFound: {
+      title: 'リストが見つかりません',
+      message: 'このリストは削除されました。',
+    },
+    listEmptyState: {
+      decksTitle: 'このリストにデッキがありません',
+      decksMessage: '「{name}」にはまだデッキがありません。リストを編集して追加してください。',
+      sessionsTitle: 'このリストにセッションがありません',
+      sessionsMessage: '「{name}」のデッキに表示できるセッションがありません。',
+      showAllButton: 'すべて表示',
+    },
+    searchEmptyState: {
+      messageInList: '「{name}」には「{query}」に一致するものがありません。',
+    },
+    statTile: {
+      decksCaptionInList: '「{name}」内',
+      totalCardsCaptionInList: '「{name}」のデッキ全体',
+    },
+  },
   community: {
     title: 'コミュニティのデッキ',
     searchPlaceholder: 'コミュニティのデッキを検索',
@@ -508,6 +600,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: '完了したセッションをクリア',
+      discardUncompletedItem: '未完了のセッションを破棄',
     },
     emptyState: {
       noSessionsTitle: 'セッションがまだありません',
@@ -529,11 +622,25 @@ const messages: Catalogue = {
         other:
           '完了した{count}件のセッションをこの一覧から削除しますか？結果は統計に残ります。',
       },
+      messageInList: {
+        other: '「{name}」だけでなくすべてのデッキの、完了した{count}件のセッションを削除しますか？結果は統計に残ります。',
+      },
     },
     discardSessionAlert: {
       title: 'セッションを破棄',
       message:
         '「{deckName}」の未完了のセッションを破棄しますか？その回答も統計から削除されます。',
+    },
+    discardUncompletedSessionsAlert: {
+      title: '未完了のセッションを破棄',
+      nothingToDiscard: '破棄できる未完了のセッションはありません。',
+      message: {
+        other:
+          '未完了の{count}件のセッションを破棄しますか？その回答も統計から削除されます。この操作は元に戻せません。',
+      },
+      messageInList: {
+        other: '「{name}」だけでなくすべてのデッキの、未完了の{count}件のセッションを破棄しますか？その回答も統計から削除されます。この操作は元に戻せません。',
+      },
     },
     clearSessionAlert: {
       title: 'セッションをクリア',

@@ -5,6 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import CategoriesScreen from '../screens/CategoriesScreen';
 import CommunityDecksScreen from '../screens/CommunityDecksScreen';
+import DeckListEditScreen from '../screens/DeckListEditScreen';
 import DecksScreen from '../screens/DecksScreen';
 import EditDeckScreen from '../screens/EditDeckScreen';
 import LearnScreen from '../screens/LearnScreen';
@@ -214,6 +215,16 @@ export default function RootNavigator() {
           name="Settings"
           component={SettingsScreen}
           options={{ title: t('settings.settingsScreen.title') }}
+        />
+        <RootStack.Screen
+          name="NewDeckList"
+          component={DeckListEditScreen}
+          options={{ title: t('navigation.headers.newDeckList') }}
+        />
+        <RootStack.Screen
+          name="EditDeckList"
+          component={DeckListEditScreen}
+          options={{ title: t('navigation.headers.editDeckList') }}
         />
       </RootStack.Navigator>
     </NavigationContainer>

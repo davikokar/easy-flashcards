@@ -1,9 +1,11 @@
 import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import DeckListArea from '../components/DeckListArea';
 import DeckStatsCard from '../components/DeckStatsCard';
 import EmptyState from '../components/EmptyState';
 import HeaderToolbar from '../components/HeaderToolbar';
+import ManageListsDialog from '../components/ManageListsDialog';
 import MasteryRing from '../components/MasteryRing';
 import MenuIcon from '../components/MenuIcons';
 import SearchBar from '../components/SearchBar';
@@ -12,6 +14,7 @@ import { useT } from '../i18n/I18nProvider';
 import { DecksIcon } from '../navigation/TabIcons';
 import { useDecks } from '../state/DecksContext';
 import { StatsStackParamList } from '../navigation/types';
+import { useOpenDeckListEditor } from '../navigation/useOpenDeckListEditor';
 import { useOpenSettings } from '../navigation/useOpenSettings';
 import {
   EMPTY_SESSION_SUMMARY,
@@ -23,6 +26,12 @@ import {
   summarizeSessionsByDeck,
 } from '../utils/stats';
 import { findCategory } from '../utils/categories';
+import {
+  filterDecksByList,
+  filterSessionsByDecks,
+  resolveActiveList,
+  visibleDeckLists,
+} from '../utils/deckLists';
 import { filterByTitle } from '../utils/search';
 import { timeframeStart, type Timeframe } from '../utils/timeframe';
 import { colors, radius, spacing } from '../theme';
@@ -32,26 +41,62 @@ type Props = NativeStackScreenProps<StatsStackParamList, 'StatsOverview'>;
 export default function StatsScreen({ navigation }: Props) {
   const t = useT();
   const openSettings = useOpenSettings();
-  const { decks, sessions, categories } = useDecks();
+  const deckListEditor = useOpenDeckListEditor();
+  const {
+    decks,
+    sessions,
+    categories,
+    deckLists,
+    allListVisible,
+    activeDeckListId,
+    listAreaOpen,
+    selectDeckList,
+    openListArea,
+    closeListArea,
+    setDeckListVisible,
+    setAllListVisible,
+  } = useDecks();
+  const [manageOpen, setManageOpen] = useState(false);
+  const [focusArea, setFocusArea] = useState(false);
+  const [focusFilter, setFocusFilter] = useState(false);
   const [timeframe, setTimeframe] = useState<Timeframe>('all');
+  const activeList = useMemo(
+    () => resolveActiveList(deckLists, activeDeckListId),
+    [deckLists, activeDeckListId],
+  );
+  // Under All these are `decks` and `sessions` themselves, so sessions of deleted decks still count.
+  const filteredDecks = useMemo(
+    () => filterDecksByList(decks, activeList, categories),
+    [decks, activeList, categories],
+  );
+  const filteredSessions = useMemo(
+    () => (activeList === null ? sessions : filterSessionsByDecks(sessions, filteredDecks)),
+    [sessions, activeList, filteredDecks],
+  );
   // The window is cut from the clock when these are derived, so it is recomputed with the data.
   const windowed = useMemo(() => {
     const since = timeframeStart(timeframe, Date.now());
-    const global = getGlobalStatsSince(decks, sessions, since);
+    const global = getGlobalStatsSince(filteredDecks, filteredSessions, since);
     return {
       global,
       globalShares: answerShares(global),
-      sessionCount: countSessionsSince(sessions, since),
-      deckStats: getDeckStatsSince(decks, sessions, since),
-      deckSessions: countSessionsByDeckSince(sessions, since),
+      sessionCount: countSessionsSince(filteredSessions, since),
+      deckStats: getDeckStatsSince(filteredDecks, filteredSessions, since),
+      deckSessions: countSessionsByDeckSince(filteredSessions, since),
     };
-  }, [timeframe, decks, sessions]);
+  }, [timeframe, filteredDecks, filteredSessions]);
   const { global, globalShares, sessionCount } = windowed;
   // `Last` is the latest session start over all time, whatever the timeframe.
-  const sessionsByDeck = useMemo(() => summarizeSessionsByDeck(sessions), [sessions]);
+  const sessionsByDeck = useMemo(
+    () => summarizeSessionsByDeck(filteredSessions),
+    [filteredSessions],
+  );
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const visibleDecks = useMemo(() => filterByTitle(decks, query, deck => deck.name), [decks, query]);
+  const visibleDecks = useMemo(
+    () => filterByTitle(filteredDecks, query, deck => deck.name),
+    [filteredDecks, query],
+  );
   const rows = useMemo(
     () =>
       visibleDecks.flatMap(deck => {
@@ -86,16 +131,64 @@ export default function StatsScreen({ navigation }: Props) {
     }
   }, [searchOpen, closeSearch]);
 
+  const lists = useMemo(
+    () => visibleDeckLists(deckLists).map(({ id, name }) => ({ id, name })),
+    [deckLists],
+  );
+  const manageLists = useMemo(
+    () => deckLists.map(({ id, name, visible }) => ({ id, name, visible })),
+    [deckLists],
+  );
+  const openArea = useCallback(() => {
+    setFocusArea(true);
+    setFocusFilter(false);
+    openListArea();
+  }, [openListArea]);
+  const closeArea = useCallback(() => {
+    setFocusFilter(true);
+    setFocusArea(false);
+    closeListArea();
+  }, [closeListArea]);
+  const clearFocusArea = useCallback(() => setFocusArea(false), []);
+  const clearFocusFilter = useCallback(() => setFocusFilter(false), []);
+  const openManage = useCallback(() => setManageOpen(true), []);
+  const closeManage = useCallback(() => setManageOpen(false), []);
+  const newList = useCallback(() => {
+    setManageOpen(false);
+    deckListEditor.openNew();
+  }, [deckListEditor]);
+  const editList = useCallback(
+    (listId: string) => {
+      setManageOpen(false);
+      deckListEditor.openEdit(listId);
+    },
+    [deckListEditor],
+  );
+  const showAll = useCallback(() => selectDeckList(null), [selectDeckList]);
   const toolbar = useMemo(
     () => (
       <HeaderToolbar
         onSearch={toggleSearch}
         searchActive={searchOpen}
         searchLabel={t('stats.statsScreen.searchA11yLabel')}
+        onFilter={openArea}
+        filterLabel={t('deckLists.filterButton.a11yLabel')}
+        filterHidden={listAreaOpen}
+        focusFilter={focusFilter}
+        onFocusSent={clearFocusFilter}
         onOpenSettings={openSettings}
       />
     ),
-    [toggleSearch, searchOpen, t, openSettings],
+    [
+      toggleSearch,
+      searchOpen,
+      t,
+      openArea,
+      listAreaOpen,
+      focusFilter,
+      clearFocusFilter,
+      openSettings,
+    ],
   );
 
   useLayoutEffect(() => {
@@ -106,8 +199,35 @@ export default function StatsScreen({ navigation }: Props) {
     });
   }, [navigation, toolbar]);
 
+  const listName = activeList?.name ?? '';
+  const showListEmpty = decks.length > 0 && activeList !== null && filteredDecks.length === 0;
+  const decksCaption =
+    activeList === null
+      ? t('stats.statsScreen.decksTile.caption')
+      : t('deckLists.statTile.decksCaptionInList', { name: listName });
+  const cardsCaption =
+    activeList === null
+      ? t('stats.statsScreen.totalCardsTile.caption')
+      : t('deckLists.statTile.totalCardsCaptionInList', { name: listName });
+  const searchMessage =
+    activeList === null
+      ? t('common.search.noMatchesMessage', { query: query.trim() })
+      : t('deckLists.searchEmptyState.messageInList', { query: query.trim(), name: listName });
+
   return (
     <View style={styles.container}>
+      {listAreaOpen ? (
+        <DeckListArea
+          lists={lists}
+          showAll={allListVisible}
+          activeId={activeList === null ? null : activeList.id}
+          onSelect={selectDeckList}
+          onManage={openManage}
+          onClose={closeArea}
+          focusOnMount={focusArea}
+          onFocusSent={clearFocusArea}
+        />
+      ) : null}
       {searchOpen ? (
         <SearchBar
           value={query}
@@ -116,7 +236,7 @@ export default function StatsScreen({ navigation }: Props) {
           placeholder={t('stats.statsScreen.searchPlaceholder')}
         />
       ) : null}
-      {decks.length === 0 ? null : (
+      {decks.length === 0 || showListEmpty ? null : (
         <View style={styles.chips}>
           <TimeframeChips value={timeframe} onChange={setTimeframe} />
         </View>
@@ -128,7 +248,7 @@ export default function StatsScreen({ navigation }: Props) {
         keyboardDismissMode="on-drag"
         contentContainerStyle={[styles.listContent, rows.length === 0 && styles.listContentEmpty]}
         ListHeaderComponent={
-          decks.length === 0 ? undefined : (
+          decks.length === 0 || showListEmpty ? undefined : (
             <View style={styles.header}>
               <View style={styles.section}>
                 <Text accessibilityRole="header" style={styles.sectionHeading}>
@@ -141,13 +261,13 @@ export default function StatsScreen({ navigation }: Props) {
                       icon={<DecksIcon color={colors.primary} />}
                       label={t('stats.statsScreen.decksTile.label')}
                       value={String(global.deckCount)}
-                      caption={t('stats.statsScreen.decksTile.caption')}
+                      caption={decksCaption}
                     />
                     <StatTile
                       icon={<MenuIcon name="file" color={colors.primary} />}
                       label={t('stats.statsScreen.totalCardsTile.label')}
                       value={String(global.cardCount)}
-                      caption={t('stats.statsScreen.totalCardsTile.caption')}
+                      caption={cardsCaption}
                     />
                   </View>
                   <View style={styles.tileRow}>
@@ -185,10 +305,17 @@ export default function StatsScreen({ navigation }: Props) {
               title={t('stats.statsScreen.emptyState.title')}
               message={t('stats.statsScreen.emptyState.message')}
             />
+          ) : showListEmpty ? (
+            <EmptyState
+              title={t('deckLists.listEmptyState.decksTitle')}
+              message={t('deckLists.listEmptyState.decksMessage', { name: listName })}
+              actionLabel={t('deckLists.listEmptyState.showAllButton')}
+              onAction={showAll}
+            />
           ) : (
             <EmptyState
               title={t('common.search.noMatchesTitle')}
-              message={t('common.search.noMatchesMessage', { query: query.trim() })}
+              message={searchMessage}
               actionLabel={t('common.search.clearSearchButton')}
               onAction={() => setQuery('')}
             />
@@ -207,6 +334,16 @@ export default function StatsScreen({ navigation }: Props) {
             onPress={() => navigation.navigate('DeckStats', { deckId: row.deck.id })}
           />
         )}
+      />
+      <ManageListsDialog
+        visible={manageOpen}
+        allVisible={allListVisible}
+        lists={manageLists}
+        onToggleAll={setAllListVisible}
+        onToggleList={setDeckListVisible}
+        onEdit={editList}
+        onNew={newList}
+        onClose={closeManage}
       />
     </View>
   );

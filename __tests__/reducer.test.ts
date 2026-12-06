@@ -1,4 +1,4 @@
-import { Answer, Card, Category, Deck, Session, SessionResult } from '../src/types';
+import { Answer, Card, Category, Deck, DeckList, Session, SessionResult } from '../src/types';
 import { Action, State, initialState, reducer } from '../src/state/reducer';
 import { getDeckStats, getDeckStatsSince, getGlobalStats, getGlobalStatsSince } from '../src/utils/stats';
 
@@ -41,7 +41,21 @@ function category(id: string): Category {
 }
 
 function stateOf(decks: Deck[], sessions: Session[], categories: Category[] = []): State {
-  return { decks, sessions, categories, isLoading: false, error: null };
+  return {
+    decks,
+    sessions,
+    categories,
+    deckLists: [],
+    allListVisible: true,
+    activeDeckListId: null,
+    listAreaOpen: false,
+    isLoading: false,
+    error: null,
+  };
+}
+
+function deckList(id: string, overrides: Partial<DeckList> = {}): DeckList {
+  return { id, name: id, deckIds: [], categoryIds: [], visible: true, createdAt: 1, ...overrides };
 }
 
 describe('reducer: loading', () => {
@@ -53,9 +67,29 @@ describe('reducer: loading', () => {
       decks: [deck('d', ['a'])],
       sessions: [],
       categories: [category('c')],
+      deckLists: [],
+      allListVisible: true,
     });
 
     expect(next).toEqual(stateOf([deck('d', ['a'])], [], [category('c')]));
+  });
+
+  it('carries the lists and All\'s visibility, with no filter and the area closed', () => {
+    const open: State = { ...initialState, activeDeckListId: 'x', listAreaOpen: true };
+
+    const next = reducer(open, {
+      type: 'loaded',
+      decks: [],
+      sessions: [],
+      categories: [],
+      deckLists: [deckList('x')],
+      allListVisible: false,
+    });
+
+    expect(next.deckLists).toEqual([deckList('x')]);
+    expect(next.allListVisible).toBe(false);
+    expect(next.activeDeckListId).toBeNull();
+    expect(next.listAreaOpen).toBe(false);
   });
 
   it('keeps the empty data and records the message on loadFailed', () => {
@@ -65,6 +99,10 @@ describe('reducer: loading', () => {
       decks: [],
       sessions: [],
       categories: [],
+      deckLists: [],
+      allListVisible: true,
+      activeDeckListId: null,
+      listAreaOpen: false,
       isLoading: false,
       error: 'boom',
     });
@@ -897,6 +935,274 @@ describe('reducer: addCategory and deleteCategory', () => {
 
     expect(reducer(state, { type: 'deleteCategory', categoryId: 'default_astronomy' })).toBe(state);
     expect(reducer(state, { type: 'deleteCategory', categoryId: 'category_zzz' })).toBe(state);
+  });
+});
+
+describe('reducer: deck lists', () => {
+  const withLists = (lists: DeckList[], overrides: Partial<State> = {}): State => ({
+    ...stateOf([deck('d1', ['a']), deck('d2', ['a'])], [], [category('category_a')]),
+    deckLists: lists,
+    ...overrides,
+  });
+
+  describe('addDeckList', () => {
+    it('appends the list and keeps only the ids that resolve', () => {
+      const state = withLists([deckList('old')]);
+
+      const next = reducer(state, {
+        type: 'addDeckList',
+        list: deckList('new', {
+          name: 'New',
+          deckIds: ['d2', 'gone', 'd2'],
+          categoryIds: ['default_law', 'category_a', 'category_gone'],
+        }),
+      });
+
+      expect(next.deckLists.map(l => l.id)).toEqual(['old', 'new']);
+      expect(next.deckLists[1]).toEqual(
+        deckList('new', {
+          name: 'New',
+          deckIds: ['d2'],
+          categoryIds: ['default_law', 'category_a'],
+        }),
+      );
+      expect(next.decks).toBe(state.decks);
+    });
+  });
+
+  describe('updateDeckList', () => {
+    it('replaces the name, decks and categories, keeping visibility and creation time', () => {
+      const state = withLists([
+        deckList('a', { visible: false, createdAt: 9, deckIds: ['d1'] }),
+        deckList('b'),
+      ]);
+
+      const next = reducer(state, {
+        type: 'updateDeckList',
+        listId: 'a',
+        name: 'Renamed',
+        deckIds: ['d2', 'gone'],
+        categoryIds: ['category_a', 'category_gone'],
+      });
+
+      expect(next.deckLists[0]).toEqual({
+        id: 'a',
+        name: 'Renamed',
+        deckIds: ['d2'],
+        categoryIds: ['category_a'],
+        visible: false,
+        createdAt: 9,
+      });
+      expect(next.deckLists[1]).toBe(state.deckLists[1]);
+    });
+
+    it('returns the same state for an unknown list', () => {
+      const state = withLists([deckList('a')]);
+
+      expect(
+        reducer(state, {
+          type: 'updateDeckList',
+          listId: 'zzz',
+          name: 'x',
+          deckIds: [],
+          categoryIds: [],
+        }),
+      ).toBe(state);
+    });
+  });
+
+  describe('deleteDeckList', () => {
+    it('removes the list', () => {
+      const state = withLists([deckList('a'), deckList('b')]);
+
+      expect(reducer(state, { type: 'deleteDeckList', listId: 'a' }).deckLists.map(l => l.id)).toEqual(['b']);
+    });
+
+    it('clears the selection in the same dispatch when the list was active', () => {
+      const state = withLists([deckList('a'), deckList('b')], {
+        activeDeckListId: 'a',
+        listAreaOpen: true,
+      });
+
+      const next = reducer(state, { type: 'deleteDeckList', listId: 'a' });
+
+      expect(next.activeDeckListId).toBeNull();
+      expect(next.listAreaOpen).toBe(true);
+    });
+
+    it('keeps another list selected', () => {
+      const state = withLists([deckList('a'), deckList('b')], {
+        activeDeckListId: 'b',
+        listAreaOpen: true,
+      });
+
+      expect(reducer(state, { type: 'deleteDeckList', listId: 'a' }).activeDeckListId).toBe('b');
+    });
+
+    it('returns the same state for an unknown list', () => {
+      const state = withLists([deckList('a')]);
+
+      expect(reducer(state, { type: 'deleteDeckList', listId: 'zzz' })).toBe(state);
+    });
+  });
+
+  describe('setDeckListVisible', () => {
+    it('hides and shows one list', () => {
+      const state = withLists([deckList('a'), deckList('b')]);
+
+      const hidden = reducer(state, { type: 'setDeckListVisible', listId: 'a', visible: false });
+      expect(hidden.deckLists.map(l => l.visible)).toEqual([false, true]);
+
+      const shown = reducer(hidden, { type: 'setDeckListVisible', listId: 'a', visible: true });
+      expect(shown.deckLists.map(l => l.visible)).toEqual([true, true]);
+    });
+
+    it('clears the selection when the active list is hidden, not when another is', () => {
+      const state = withLists([deckList('a'), deckList('b')], {
+        activeDeckListId: 'a',
+        listAreaOpen: true,
+      });
+
+      expect(
+        reducer(state, { type: 'setDeckListVisible', listId: 'b', visible: false }).activeDeckListId,
+      ).toBe('a');
+      expect(
+        reducer(state, { type: 'setDeckListVisible', listId: 'a', visible: false }).activeDeckListId,
+      ).toBeNull();
+    });
+
+    it('returns the same state for an unknown list or an unchanged flag', () => {
+      const state = withLists([deckList('a')]);
+
+      expect(reducer(state, { type: 'setDeckListVisible', listId: 'zzz', visible: false })).toBe(state);
+      expect(reducer(state, { type: 'setDeckListVisible', listId: 'a', visible: true })).toBe(state);
+    });
+  });
+
+  describe('setAllListVisible', () => {
+    it('sets All\'s visibility and leaves the selection alone', () => {
+      const state = withLists([deckList('a')], { activeDeckListId: 'a', listAreaOpen: true });
+
+      const next = reducer(state, { type: 'setAllListVisible', visible: false });
+
+      expect(next.allListVisible).toBe(false);
+      expect(next.activeDeckListId).toBe('a');
+      expect(reducer(next, { type: 'setAllListVisible', visible: false })).toBe(next);
+    });
+  });
+
+  describe('selectDeckList', () => {
+    it('selects a visible list while the area is open', () => {
+      const state = withLists([deckList('a')], { listAreaOpen: true });
+
+      expect(reducer(state, { type: 'selectDeckList', listId: 'a' }).activeDeckListId).toBe('a');
+    });
+
+    it('is ignored while the area is closed', () => {
+      const state = withLists([deckList('a')]);
+
+      expect(reducer(state, { type: 'selectDeckList', listId: 'a' })).toBe(state);
+    });
+
+    it('is ignored for an unknown or hidden list', () => {
+      const state = withLists([deckList('a', { visible: false })], { listAreaOpen: true });
+
+      expect(reducer(state, { type: 'selectDeckList', listId: 'a' })).toBe(state);
+      expect(reducer(state, { type: 'selectDeckList', listId: 'zzz' })).toBe(state);
+    });
+
+    it('selects All with null, keeping the area open', () => {
+      const state = withLists([deckList('a')], { activeDeckListId: 'a', listAreaOpen: true });
+
+      const next = reducer(state, { type: 'selectDeckList', listId: null });
+
+      expect(next.activeDeckListId).toBeNull();
+      expect(next.listAreaOpen).toBe(true);
+      expect(reducer(next, { type: 'selectDeckList', listId: null })).toBe(next);
+    });
+  });
+
+  describe('setListAreaOpen', () => {
+    it('opens the area with no filter', () => {
+      const state = withLists([deckList('a')]);
+
+      const next = reducer(state, { type: 'setListAreaOpen', open: true });
+
+      expect(next.listAreaOpen).toBe(true);
+      expect(next.activeDeckListId).toBeNull();
+    });
+
+    it('clears the selection when it closes', () => {
+      const state = withLists([deckList('a')], { activeDeckListId: 'a', listAreaOpen: true });
+
+      const next = reducer(state, { type: 'setListAreaOpen', open: false });
+
+      expect(next.listAreaOpen).toBe(false);
+      expect(next.activeDeckListId).toBeNull();
+    });
+
+    it('returns the same state when the area is already in that state', () => {
+      const state = withLists([]);
+
+      expect(reducer(state, { type: 'setListAreaOpen', open: false })).toBe(state);
+    });
+  });
+
+  describe('keeping ids honest', () => {
+    it('deleteDeck removes the deck id from every list and leaves the rest', () => {
+      const state = withLists([
+        deckList('a', { deckIds: ['d1', 'd2'], categoryIds: ['category_a'] }),
+        deckList('b', { deckIds: ['d2'] }),
+      ]);
+
+      const next = reducer(state, { type: 'deleteDeck', deckId: 'd1' });
+
+      expect(next.deckLists[0]).toEqual(
+        deckList('a', { deckIds: ['d2'], categoryIds: ['category_a'] }),
+      );
+      expect(next.deckLists[1]).toBe(state.deckLists[1]);
+    });
+
+    it('deleteCategory removes a custom category id from every list', () => {
+      const state = withLists([
+        deckList('a', { deckIds: ['d1'], categoryIds: ['category_a', 'default_law'] }),
+        deckList('b', { categoryIds: ['default_law'] }),
+      ]);
+
+      const next = reducer(state, { type: 'deleteCategory', categoryId: 'category_a' });
+
+      expect(next.deckLists[0]).toEqual(
+        deckList('a', { deckIds: ['d1'], categoryIds: ['default_law'] }),
+      );
+      expect(next.deckLists[1]).toBe(state.deckLists[1]);
+    });
+
+    it('deleteCategory for a default or unknown id leaves the state, lists included', () => {
+      const state = withLists([deckList('a', { categoryIds: ['default_law', 'category_zzz'] })]);
+
+      expect(reducer(state, { type: 'deleteCategory', categoryId: 'default_law' })).toBe(state);
+      expect(reducer(state, { type: 'deleteCategory', categoryId: 'category_zzz' })).toBe(state);
+    });
+
+    it('addDeck, updateDeck and resetDeckStats do not touch the lists', () => {
+      const state = withLists([deckList('a', { deckIds: ['d1'] })]);
+
+      const added = reducer(state, { type: 'addDeck', deck: deck('d3', ['a']) });
+      const reset = reducer(state, { type: 'resetDeckStats', deckId: 'd1' });
+      const edited = reducer(state, {
+        type: 'updateDeck',
+        deckId: 'd1',
+        name: 'New name',
+        description: '',
+        categoryId: null,
+        cards: [{ id: 'a', question: 'a', answer: 'a' }],
+        at: 5,
+      });
+
+      expect(added.deckLists).toBe(state.deckLists);
+      expect(reset.deckLists).toBe(state.deckLists);
+      expect(edited.deckLists).toBe(state.deckLists);
+    });
   });
 });
 

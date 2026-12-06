@@ -62,6 +62,8 @@ const messages: Catalogue = {
       decksList: 'ชุดการ์ด',
       editDeck: 'แก้ไขชุดการ์ด',
       newDeck: 'ชุดการ์ดใหม่',
+      newDeckList: 'รายการใหม่',
+      editDeckList: 'แก้ไขรายการ',
       learnList: 'เรียนรู้',
       study: 'เซสชัน',
       categoriesList: 'หมวดหมู่',
@@ -335,6 +337,96 @@ const messages: Catalogue = {
       message: 'ขณะนี้ไม่สามารถเลี้ยงกาแฟได้ โปรดลองอีกครั้งในภายหลัง',
     },
   },
+  deckLists: {
+    filterButton: {
+      a11yLabel: 'กรองตามรายการชุดการ์ด',
+    },
+    deckListArea: {
+      groupA11yLabel: 'รายการชุดการ์ด',
+      allButton: 'ทั้งหมด',
+      manageButtonA11yLabel: 'จัดการรายการ',
+      manageButtonA11yHint: 'แสดง ซ่อน เพิ่ม และแก้ไขรายการ',
+      closeButtonA11yLabel: 'ปิดรายการชุดการ์ด',
+      closeButtonA11yHint: 'นำตัวกรองออกและซ่อนรายการ',
+    },
+    manageListsDialog: {
+      title: 'จัดการรายการชุดการ์ด',
+      hint: 'รายการที่ซ่อนจะไม่แสดงในตัวกรอง',
+      emptyHint: 'ยังไม่มีรายการ สร้างรายการเพื่อกรองชุดการ์ดของคุณ',
+      defaultPill: 'ค่าเริ่มต้น',
+      allToggleA11yLabel: 'ทั้งหมด รายการเริ่มต้น',
+      toggleA11yHint: 'แสดงหรือซ่อนรายการนี้ในตัวกรอง',
+      editButtonA11yLabel: 'แก้ไข {name}',
+      newListButton: 'รายการใหม่',
+    },
+    deckListEditScreen: {
+      saveButtonA11yLabel: 'บันทึกรายการ',
+      nameField: 'ชื่อ',
+      nameCounter: '{length}/{max}',
+      nameErrors: {
+        empty: 'กรุณากรอกชื่อ',
+        tooLong: {
+          other: 'ใช้ไม่เกิน {count} ตัวอักษร',
+        },
+        duplicate: 'มีรายการชื่อนี้อยู่แล้ว',
+      },
+      selectionHeading: 'หมวดหมู่และชุดการ์ด',
+      selectionCaption: 'เลือกหมวดหมู่เพื่อรวมชุดการ์ดทั้งหมดในหมวดนั้น รวมถึงชุดที่เพิ่มภายหลัง หรือเลือกชุดการ์ดทีละชุด',
+      includedCount: {
+        other: 'รวมไว้ {count} ชุด',
+      },
+      noCategoryHeading: 'ชุดการ์ดที่ไม่มีหมวดหมู่',
+      emptyCategoriesHeading: 'หมวดหมู่ที่ยังไม่มีชุดการ์ด',
+      categoryPartialTrailing: '{selected} จาก {count}',
+      categoryA11yLabel: {
+        other: '{name}, {count} ชุด',
+      },
+      categoryPartialA11yLabel: {
+        other: '{name}, เลือก {selected} จาก {count} ชุด',
+      },
+      categorySelectA11yHint: 'รวมชุดการ์ดทั้งหมดในหมวดนี้ รวมถึงที่เพิ่มภายหลัง',
+      categoryDeselectA11yHint: 'นำหมวดหมู่และชุดการ์ดในหมวดนี้ออกจากรายการ',
+      deckA11yLabel: {
+        other: '{name}, {count} การ์ด',
+      },
+      deckWithDescriptionA11yLabel: {
+        other: '{name}, {description}, {count} การ์ด',
+      },
+      deckInCategoryA11yHint: 'รวมอยู่ผ่านหมวดหมู่ การเลิกเลือกจะนำหมวดหมู่ออกและคงชุดการ์ดอื่นไว้',
+      noDecksHint: 'คุณยังไม่มีชุดการ์ด',
+    },
+    listOptionsMenu: {
+      triggerA11yLabel: 'ตัวเลือกของรายการ',
+      deleteItem: 'ลบรายการ',
+    },
+    deleteDeckListAlert: {
+      title: 'ลบรายการหรือไม่',
+      message: '"{name}" จะถูกลบ ชุดการ์ด หมวดหมู่ และสถิติของคุณจะไม่ได้รับผลกระทบ',
+    },
+    discardChangesAlert: {
+      title: 'ละทิ้งการเปลี่ยนแปลงหรือไม่',
+      messageNew: 'ยังไม่ได้บันทึกรายการนี้',
+      messageEdit: 'ยังไม่ได้บันทึกการแก้ไขรายการนี้',
+    },
+    listNotFound: {
+      title: 'ไม่พบรายการ',
+      message: 'รายการนี้ถูกลบแล้ว',
+    },
+    listEmptyState: {
+      decksTitle: 'ไม่มีชุดการ์ดในรายการนี้',
+      decksMessage: 'ยังไม่มีชุดการ์ดใน "{name}" แก้ไขรายการเพื่อเพิ่มชุดการ์ด',
+      sessionsTitle: 'ไม่มีเซสชันในรายการนี้',
+      sessionsMessage: 'ไม่มีเซสชันให้แสดงสำหรับชุดการ์ดใน "{name}"',
+      showAllButton: 'แสดงทั้งหมด',
+    },
+    searchEmptyState: {
+      messageInList: 'ไม่มีรายการที่ตรงกับ "{query}" ใน "{name}"',
+    },
+    statTile: {
+      decksCaptionInList: 'ใน "{name}"',
+      totalCardsCaptionInList: 'ในชุดการ์ดของ "{name}"',
+    },
+  },
   community: {
     title: 'ชุดการ์ดของชุมชน',
     searchPlaceholder: 'ค้นหาชุดการ์ดของชุมชน',
@@ -508,6 +600,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'ล้างเซสชันที่เสร็จสิ้น',
+      discardUncompletedItem: 'ละทิ้งเซสชันที่ยังไม่จบ',
     },
     emptyState: {
       noSessionsTitle: 'ยังไม่มีเซสชัน',
@@ -529,11 +622,25 @@ const messages: Catalogue = {
         other:
           'นำ {count} เซสชันที่เสร็จสิ้นออกจากรายการนี้หรือไม่ ผลลัพธ์ยังอยู่ในสถิติ',
       },
+      messageInList: {
+        other: 'นำ {count} เซสชันที่เสร็จสิ้นของทุกชุดการ์ดออก ไม่ใช่เฉพาะของ "{name}" หรือไม่ ผลลัพธ์ยังอยู่ในสถิติ',
+      },
     },
     discardSessionAlert: {
       title: 'ละทิ้งเซสชัน',
       message:
         'ละทิ้งเซสชันที่ยังไม่จบของ "{deckName}" หรือไม่ คำตอบของเซสชันจะถูกนำออกจากสถิติด้วย',
+    },
+    discardUncompletedSessionsAlert: {
+      title: 'ละทิ้งเซสชันที่ยังไม่จบ',
+      nothingToDiscard: 'ไม่มีเซสชันที่ยังไม่จบให้ละทิ้ง',
+      message: {
+        other:
+          'ละทิ้ง {count} เซสชันที่ยังไม่จบหรือไม่ คำตอบของเซสชันจะถูกนำออกจากสถิติด้วย และไม่สามารถย้อนกลับได้',
+      },
+      messageInList: {
+        other: 'ละทิ้ง {count} เซสชันที่ยังไม่จบของทุกชุดการ์ด ไม่ใช่เฉพาะของ "{name}" หรือไม่ คำตอบของเซสชันจะถูกนำออกจากสถิติด้วย และไม่สามารถย้อนกลับได้',
+      },
     },
     clearSessionAlert: {
       title: 'ล้างเซสชัน',

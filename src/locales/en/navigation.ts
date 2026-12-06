@@ -9,6 +9,8 @@ export const navigation = {
     decksList: 'Decks',
     editDeck: 'Edit deck',
     newDeck: 'New deck',
+    newDeckList: 'New list',
+    editDeckList: 'Edit list',
     learnList: 'Learn',
     study: 'Session',
     categoriesList: 'Categories',

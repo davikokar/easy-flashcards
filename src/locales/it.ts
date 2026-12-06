@@ -68,6 +68,8 @@ export const it: Language = {
         decksList: 'Mazzi',
         editDeck: 'Modifica mazzo',
         newDeck: 'Nuovo mazzo',
+        newDeckList: 'Nuovo elenco',
+        editDeckList: 'Modifica elenco',
         learnList: 'Impara',
         study: 'Sessione',
         categoriesList: 'Categorie',
@@ -349,6 +351,102 @@ export const it: Language = {
         message: 'Offrire un caffè non è possibile al momento. Riprova più tardi.',
       },
     },
+    deckLists: {
+      filterButton: {
+        a11yLabel: 'Filtra per elenco di mazzi',
+      },
+      deckListArea: {
+        groupA11yLabel: 'Elenchi di mazzi',
+        allButton: 'Tutti',
+        manageButtonA11yLabel: 'Gestisci elenchi',
+        manageButtonA11yHint: 'Mostra, nascondi, aggiungi e modifica gli elenchi',
+        closeButtonA11yLabel: 'Chiudi gli elenchi di mazzi',
+        closeButtonA11yHint: 'Rimuove il filtro e nasconde gli elenchi',
+      },
+      manageListsDialog: {
+        title: 'Gestisci elenchi di mazzi',
+        hint: 'Gli elenchi nascosti non compaiono nel filtro.',
+        emptyHint: 'Ancora nessun elenco. Creane uno per filtrare i mazzi.',
+        defaultPill: 'Predefinito',
+        allToggleA11yLabel: 'Tutti, l\'elenco predefinito',
+        toggleA11yHint: 'Mostra o nasconde questo elenco nel filtro',
+        editButtonA11yLabel: 'Modifica {name}',
+        newListButton: 'Nuovo elenco',
+      },
+      deckListEditScreen: {
+        saveButtonA11yLabel: 'Salva elenco',
+        nameField: 'Nome',
+        nameCounter: '{length}/{max}',
+        nameErrors: {
+          empty: 'Inserisci un nome.',
+          tooLong: {
+            one: 'Usa al massimo {count} carattere.',
+            other: 'Usa al massimo {count} caratteri.',
+          },
+          duplicate: 'Esiste già un elenco con questo nome.',
+        },
+        selectionHeading: 'Categorie e mazzi',
+        selectionCaption: 'Seleziona una categoria per includere tutti i suoi mazzi, anche quelli aggiunti in seguito. Oppure seleziona i mazzi uno per uno.',
+        includedCount: {
+          one: '{count} mazzo incluso',
+          other: '{count} mazzi inclusi',
+        },
+        noCategoryHeading: 'Mazzi senza categoria',
+        emptyCategoriesHeading: 'Categorie ancora senza mazzi',
+        categoryPartialTrailing: '{selected} di {count}',
+        categoryA11yLabel: {
+          one: '{name}, {count} mazzo',
+          other: '{name}, {count} mazzi',
+        },
+        categoryPartialA11yLabel: {
+          one: '{name}, {selected} di {count} mazzo selezionato',
+          other: '{name}, {selected} di {count} mazzi selezionati',
+        },
+        categorySelectA11yHint: 'Include tutti i suoi mazzi, anche quelli aggiunti in seguito',
+        categoryDeselectA11yHint: 'Rimuove la categoria e i suoi mazzi dall\'elenco',
+        deckA11yLabel: {
+          one: '{name}, {count} carta',
+          other: '{name}, {count} carte',
+        },
+        deckWithDescriptionA11yLabel: {
+          one: '{name}, {description}, {count} carta',
+          other: '{name}, {description}, {count} carte',
+        },
+        deckInCategoryA11yHint: 'Incluso tramite la sua categoria. Deselezionarlo rimuove la categoria e mantiene gli altri suoi mazzi.',
+        noDecksHint: 'Non hai ancora nessun mazzo.',
+      },
+      listOptionsMenu: {
+        triggerA11yLabel: 'Opzioni dell\'elenco',
+        deleteItem: 'Elimina elenco',
+      },
+      deleteDeckListAlert: {
+        title: 'Eliminare l\'elenco?',
+        message: '"{name}" verrà eliminato. Mazzi, categorie e statistiche non vengono modificati.',
+      },
+      discardChangesAlert: {
+        title: 'Scartare le modifiche?',
+        messageNew: 'Questo elenco non è stato salvato.',
+        messageEdit: 'Le modifiche a questo elenco non sono state salvate.',
+      },
+      listNotFound: {
+        title: 'Elenco non trovato',
+        message: 'Questo elenco è stato eliminato.',
+      },
+      listEmptyState: {
+        decksTitle: 'Nessun mazzo in questo elenco',
+        decksMessage: 'Nessun mazzo in "{name}" per ora. Modifica l\'elenco per aggiungerne.',
+        sessionsTitle: 'Nessuna sessione in questo elenco',
+        sessionsMessage: 'Nessuna sessione da mostrare per i mazzi in "{name}".',
+        showAllButton: 'Mostra tutto',
+      },
+      searchEmptyState: {
+        messageInList: 'Nessun risultato per "{query}" in "{name}".',
+      },
+      statTile: {
+        decksCaptionInList: 'In "{name}"',
+        totalCardsCaptionInList: 'Nei mazzi di "{name}"',
+      },
+    },
     community: {
       title: 'Mazzi della community',
       searchPlaceholder: 'Cerca mazzi della community',
@@ -526,6 +624,7 @@ export const it: Language = {
       },
       headerToolbar: {
         clearCompletedItem: 'Rimuovi sessioni completate',
+        discardUncompletedItem: 'Scarta sessioni non terminate',
       },
       emptyState: {
         noSessionsTitle: 'Ancora nessuna sessione',
@@ -548,11 +647,28 @@ export const it: Language = {
           other:
             'Rimuovere {count} sessioni completate da questo elenco? I risultati restano nelle Statistiche.',
         },
+        messageInList: {
+          one: 'Rimuovere {count} sessione completata di tutti i mazzi, non solo di "{name}"? I risultati restano nelle Statistiche.',
+          other: 'Rimuovere {count} sessioni completate di tutti i mazzi, non solo di "{name}"? I risultati restano nelle Statistiche.',
+        },
       },
       discardSessionAlert: {
         title: 'Scarta sessione',
         message:
           'Scartare la sessione non terminata di "{deckName}"? Anche le sue risposte vengono rimosse dalle Statistiche.',
+      },
+      discardUncompletedSessionsAlert: {
+        title: 'Scarta sessioni non terminate',
+        nothingToDiscard: 'Nessuna sessione non terminata da scartare.',
+        message: {
+          one: "Scartare {count} sessione non terminata? Anche le sue risposte vengono rimosse dalle Statistiche. L'operazione non può essere annullata.",
+          other:
+            "Scartare {count} sessioni non terminate? Anche le loro risposte vengono rimosse dalle Statistiche. L'operazione non può essere annullata.",
+        },
+        messageInList: {
+          one: 'Scartare {count} sessione non terminata di tutti i mazzi, non solo di "{name}"? Anche le sue risposte vengono rimosse dalle Statistiche. L\'operazione non può essere annullata.',
+          other: 'Scartare {count} sessioni non terminate di tutti i mazzi, non solo di "{name}"? Anche le loro risposte vengono rimosse dalle Statistiche. L\'operazione non può essere annullata.',
+        },
       },
       clearSessionAlert: {
         title: 'Rimuovi sessione',

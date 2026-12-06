@@ -241,8 +241,8 @@ the owning document instead, so that adding an ADR or a screen does not touch an
 
 ### State ownership
 
-- **`DecksContext` is the only store.** It holds `decks`, `sessions`, `categories`, `isLoading` and
-  `error`, and
+- **`DecksContext` is the only store.** It holds `decks`, `sessions`, `categories`, `deckLists`,
+  `allListVisible`, `activeDeckListId`, `listAreaOpen`, `isLoading` and `error`, and
   it exposes one function per operation. There is no second store and no global singleton; do
   not add one ([ADR-0003](docs/architecture/decisions/0003-single-context-reducer-store.md)). The
   one other provider is ADR-0020's `I18nProvider`: never a store, no reducer, and
@@ -300,19 +300,32 @@ the owning document instead, so that adding an ADR or a screen does not touch an
   `clearedAt !== null` (`isSessionCleared` in `stats.ts`): it drops off the Learn screen but stays
   in storage and is still counted by every session statistic. Only a completed session can be
   cleared. **Clear session** on a completed session and **Clear completed sessions** call
-  `clearSession` / `clearCompletedSessions`; the **Replay button** clears its original too, through
+  `clearSession` / `clearCompletedSessions`, each after a confirmation. A Session card swipes to
+  the right through one component, `SessionSwipeRow`, with its rules in
+  `src/utils/swipeToClear.ts`, and the swipe has two actions. **Swipe to clear**, on a completed
+  card, is a second way to clear one session: past the threshold it calls the same `clearSession`
+  **with no confirmation and no undo**
+  ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 3).
+  **Swipe to discard**, on an active card, calls `deleteSession` the same way, **with no
+  confirmation and no undo**, although that is a real delete
+  ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 4). Do not
+  extend that exception to clearing or discarding many sessions: **Clear completed sessions** and
+  **Discard uncompleted sessions** keep their confirmation. The **Replay button** clears its original too, through
   `replaySession`, which starts the new session and clears the source in **one dispatch** — do not
   rebuild it from `startSession` plus `clearSession`
   ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 1).
-  **Discard session** on an active session is the only
-  UI path that deletes one, through `deleteSession`, and it is an undo: in the same dispatch it
-  withdraws the session's answers from its deck's card counters, never below zero, so they leave
-  every statistic ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md)
-  Amendment 2). *Delete deck* and *Reset statistics* still
+  **Discard session** and **Swipe to discard** on an active session, and **Discard uncompleted
+  sessions** in the Learn screen's App menu, are the only UI paths that delete one, and each is an
+  undo: `deleteSession` for one session and `deleteActiveSessions` for every active one — a single
+  dispatch, not `deleteSession` in a loop — withdraw the sessions' answers from their decks' card
+  counters in the same dispatch, never below zero, so they leave every statistic
+  ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md) Amendments 2 and 4).
+  *Delete deck* and *Reset statistics* still
   remove that deck's sessions, cleared ones included
-  ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md)). Do not call
-  `deleteSession` on a completed session — nothing in the reducer stops it, and it would take that
-  session's answers out of the counters and out of every statistic.
+  ([ADR-0008](docs/architecture/decisions/0008-clear-completed-sessions.md)). `deleteSession`
+  refuses a completed session: the reducer returns the state unchanged for one, because deleting
+  it would take that session's answers out of the counters and out of every statistic. Keep that
+  guard, and do not route a completed session's removal around it.
 - **An answer is recorded the moment it is given**, not at the end of a session: `recordAnswer`
   appends `{ cardId, answer, answeredAt }` to `session.results` and bumps the card's counters in
   one dispatch, `answeredAt` being the dispatch's `at`
@@ -399,6 +412,27 @@ the owning document instead, so that adding an ADR or a screen does not touch an
   category is its deck's, looked up at render time — do not add one to `Session`
   ([ADR-0014](docs/architecture/decisions/0014-deck-belongs-to-one-category.md),
   [ADR-0002](docs/architecture/decisions/0002-sessions-are-snapshots.md) Amendment 6).
+- **A deck list is saved; which list is active is not.** `deckLists` and `allListVisible` are
+  written to `@easy-flashcards/deck-lists/v1`. `activeDeckListId` (`null` for no filter, which is
+  what All selects) and `listAreaOpen` are the store's only state that is **never saved**: the save
+  effect does not watch them, and `loaded` and `loadFailed` reset them to no filter, area closed,
+  so every launch starts unfiltered. They are shared, so choosing a list on the Decks, Learn or
+  Statistics screen filters all three. Do not persist them, and do not copy them into a screen's
+  local state. The reducer keeps them consistent in the same dispatch: deleting or hiding the
+  active list clears it, closing the Deck list area clears it, and `selectDeckList` ignores an
+  unknown or hidden list and any list while the area is closed
+  ([ADR-0026](docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md),
+  [ADR-0003](docs/architecture/decisions/0003-single-context-reducer-store.md) Amendment 11).
+  Membership is derived, never stored: a deck is in a list when its id is chosen or its category,
+  resolved with `findCategory`, is, through `filterDecksByList` in
+  [src/utils/deckLists.ts](src/utils/deckLists.ts), and a session follows its deck
+  (`filterSessionsByDecks`); nothing on a `Deck` or `Session` names a list, and `stats.ts` is
+  handed the filtered decks and sessions rather than knowing about lists. `addDeckList` and
+  `updateDeckList` keep only ids that resolve; `deleteDeck` and `deleteCategory` strip the id from
+  every list in the same dispatch. `addDeckList` mints a new id on every call and does not validate:
+  call `validateDeckListName` first and guard a second **Save**, as the New list screen does.
+  Learn's **Clear completed sessions** and **Discard uncompleted sessions** act on every session
+  even under a list, by the owner's choice; do not narrow them to the list without an ADR.
 
 ### Storage keys
 
@@ -412,6 +446,7 @@ writing, and normalising it.
 | `@easy-flashcards/categories/v1` | every custom `Category`; never the built-in ones ([ADR-0012](docs/architecture/decisions/0012-custom-categories-third-storage-key.md)) | [src/storage/categoriesStorage.ts](src/storage/categoriesStorage.ts) |
 | `@easy-flashcards/settings/v1` | the language the user chose, `{ language: string \| null }` — a registered language code, or `null` for the device's ([ADR-0021](docs/architecture/decisions/0021-settings-screen-language-choice-and-tip-purchase.md)); loaded and saved by `I18nProvider`, not by `DecksContext` | [src/storage/settingsStorage.ts](src/storage/settingsStorage.ts) |
 | `@easy-flashcards/identity/v1` | the secret that proves this device published a community deck, `{ authorUuid: string }` ([ADR-0022](docs/architecture/decisions/0022-community-decks-shared-through-github-and-a-worker.md)); created on the first share by `src/services/identity.ts`, loaded by no provider, never published — losing it loses the right to update what was shared | [src/storage/identityStorage.ts](src/storage/identityStorage.ts) |
+| `@easy-flashcards/deck-lists/v1` | one object, `{ allVisible: boolean, lists: DeckList[] }` — whether the All button is shown, and every deck list with its chosen `deckIds` and `categoryIds` and its `visible` flag; never which list is active ([ADR-0026](docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md), [ADR-0004](docs/architecture/decisions/0004-versioned-defensive-storage.md) Amendment 7); loaded and saved by `DecksContext` with the first three keys | [src/storage/deckListsStorage.ts](src/storage/deckListsStorage.ts) |
 
 - **A deck's files are not a key.** Zip packages added no key and changed no stored shape. Their
   files live in `<DocumentDirectoryPath>/deck-files/<deckId>/`, owned by
@@ -430,22 +465,26 @@ writing, and normalising it.
   not read or delete the `/v1` keys without an ADR.
 
 - **Reads are defensive and never throw on bad data.** Each loader drops rows it cannot make sense
-  of and fills in defaults for missing timestamps, and a corrupt key reads as `[]`, because the
+  of and fills in defaults for missing timestamps, and a corrupt key reads as `[]` — the deck-lists
+  key as `{ allVisible: true, lists: [] }` — because the
   alternative is an app that will not start after one corrupt write
   ([ADR-0004](docs/architecture/decisions/0004-versioned-defensive-storage.md)). A result with no
   finite `answeredAt` reads as its session's `startedAt`, so a damaged answer lands at its
-  session's start rather than in every timeframe (ADR-0015).
+  session's start rather than in every timeframe (ADR-0015). The deck-lists loader keeps a deck or
+  category id that names nothing, because it reads only its own key; display ignores it, and it
+  leaves the list only when that list is next saved (ADR-0026).
 - **Nothing is saved after a failed load.** If loading rejects, the store starts empty with `error`
   set, and the save effect stays off for that run so the empty state cannot overwrite the stored
   data ([ADR-0004](docs/architecture/decisions/0004-versioned-defensive-storage.md) Amendment 2).
-  Every key is loaded together, so any one failing — the categories key included — blocks saving
+  Every key is loaded together, so any one failing — the categories and deck-lists keys included — blocks saving
   all of them.
 - **The `/v1` suffix is the migration mechanism.** A shape change that the normaliser cannot absorb
   takes a new key, with the old one read once and converted. Do not change what `/v1` means. A new
   field whose default is the *true* value for every older record stays under `/v1`
   ([ADR-0004](docs/architecture/decisions/0004-versioned-defensive-storage.md) Amendment 1) — but
   still needs an ADR and approval, and an older build reading it loses it on its first save.
-- Every key is loaded together and written together, as whole arrays, by one `useEffect` each in
+- Every key `DecksContext` owns is loaded together and written together, whole — an array each, and
+  the deck-lists key's one object — by one `useEffect` each in
   `DecksContext`. There is
   no partial write and no write queue, and a failed write is swallowed deliberately so it cannot
   break a running session. Each key is its own `setItem`, so one can fail while another lands,
@@ -629,7 +668,9 @@ Recorded here so they are not rediscovered as surprises. The full list, with rea
   ([ADR-0011](docs/architecture/decisions/0011-deck-editing-is-one-action.md) Amendment 4). The
   Header toolbar's **Filter button**, a stub on the Decks and Learn screens, was removed rather
   than built ([ADR-0014](docs/architecture/decisions/0014-deck-belongs-to-one-category.md)
-  Amendment 7); the toolbar is the Search button and the App menu. There is no Import format
+  Amendment 7), and is back, built, on the Decks, Learn and Statistics screens, between the Search
+  button and the App menu, where it opens the Deck list area (ADR-0014 Amendment 10,
+  [ADR-0026](docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md)). There is no Import format
   menu: **Import deck from file** opens the picker directly; a zip is recognised by its first
   bytes, and otherwise `detectDeckFormat` chooses CSV or JSON from the file's content
   ([ADR-0017](docs/architecture/decisions/0017-deck-import-reads-exported-formats.md) Amendments 1
@@ -644,12 +685,18 @@ Recorded here so they are not rediscovered as surprises. The full list, with rea
   Category field of the Edit deck and New deck screens, its Deck stats card on the Statistics
   screen and the Category pill of its Deck identity row on the Deck statistics screen
   (ADR-0014 Amendment 6), and nowhere
-  else. Only the Community decks screen groups by category, and what it groups is the
+  else; the New list and Edit list screens' **Category and deck list** shows every category, each
+  that has decks with its deck count and followed by its decks
+  ([ADR-0026](docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md)
+  Amendment 1). Only the Community decks screen groups by category, and what it groups is the
   community's decks, by the category each download would get, with a deck count on its own tiles
-  (ADR-0014 Amendment 9). A deck count on the Categories tab's tiles, filtering the user's decks
-  by category and a per-category aggregation in Statistics are deliberate follow-ups
+  (ADR-0014 Amendment 9). The user's own decks are filtered by category only through a **deck
+  list** that chooses the category, on the Decks, Learn and Statistics screens
+  ([ADR-0026](docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md),
+  ADR-0014 Amendment 10); a list cannot choose *no category*. A deck count on the Categories tab's
+  tiles and a per-category aggregation in Statistics are deliberate follow-ups
   ([ADR-0014](docs/architecture/decisions/0014-deck-belongs-to-one-category.md) *Not decided
-  here*, Amendments 1, 2 and 9). An export writes the category reference as the `# category:`
+  here*, Amendments 1, 2, 9 and 10). An export writes the category reference as the `# category:`
   comment line in CSV and as the `category` string in JSON, never as a CSV column. Both importers
   read it back and the reducer resolves it, a custom category by its id or, ignoring case, its
   name on this device; a built-in is never matched by its display name, and no category is ever
@@ -671,8 +718,10 @@ Recorded here so they are not rediscovered as surprises. The full list, with rea
   `direction="ltr"` on the `NavigationContainer` keep it left-to-right — except that **the first
   launch on a right-to-left device can still be laid out right-to-left once**, because React
   Native reads those settings when it creates the root view. Only `android:supportsRtl="false"` in
-  the manifest would close that, and it has not been approved. The hand-drawn icons and the Study
-  screen's swipe direction assume left-to-right. The language is chosen on the Settings screen,
+  the manifest would close that, and it has not been approved. The hand-drawn icons, the Study
+  screen's swipe direction and the Learn screen's Session card swipe (**Swipe to clear** and
+  **Swipe to discard**) assume left-to-right. The
+  language is chosen on the Settings screen,
   stored, and applied at once (ADR-0020 Amendment 4); the device's language is the default,
   read once when `I18nProvider` mounts, so a device-language change made while the app runs is
   followed only after a restart. **The migrated UI has not been seen on a device in any
@@ -691,6 +740,16 @@ Recorded here so they are not rediscovered as surprises. The full list, with rea
   ([ADR-0023](docs/architecture/decisions/0023-deck-packages-zip-import-export-and-deck-files.md),
   [ADR-0024](docs/architecture/decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md),
   [ADR-0025](docs/architecture/decisions/0025-community-deck-packages.md), each Amendment 1).
+- **Deck lists have not been seen running, and their wiring is untested.** No device was attached
+  when they landed. `src/utils/deckLists.ts`, the reducer's list actions and the loader are
+  tested; the Filter button, the Deck list area, the Manage lists dialog, the New list and Edit
+  list screens, the filtering of the Decks, Learn and Statistics screens and the key's load and
+  save in `DecksContext.tsx` are not. Known, accepted differences: under All the Statistics
+  screen's `Sessions` tile still counts a session whose deck is gone, under a list it cannot; Learn's
+  bulk actions act on sessions the list hides; and a deck added while a list is active may not
+  show on the Decks screen until the filter is removed
+  ([ADR-0026](docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md),
+  [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) §8).
 
 ## What to ask before doing
 

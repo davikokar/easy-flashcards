@@ -4,6 +4,7 @@ import { categories } from './categories';
 import { categoryNames } from './categoryNames';
 import { common } from './common';
 import { community } from './community';
+import { deckLists } from './deckLists';
 import { deckStats } from './deckStats';
 import { decks } from './decks';
 import { editDeck } from './editDeck';
@@ -24,6 +25,7 @@ export const en = {
   shell,
   settings,
   decks,
+  deckLists,
   community,
   editDeck,
   learn,
