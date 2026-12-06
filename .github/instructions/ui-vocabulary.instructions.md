@@ -47,7 +47,8 @@ Each tab has one **root screen**; every other screen is a **detail screen** push
 stack. The two Categories screens are described in more detail under **Categories tab** below.
 
 - **Decks screen** (`DecksScreen`, route `DecksList`): The list of imported decks, one **Deck card**
-  each. Root of the Decks tab. Aliases: **deck list**, **deck library**
+  each. Root of the Decks tab. Aliases: **deck library**. Never **deck list**: that is a saved set
+  of decks, described under **Deck lists** below.
 - **Edit deck screen** (`EditDeckScreen`, route `EditDeck`, param `deckId`): One deck's title,
   description, category and cards as editable fields. Pushed onto the Decks stack from **Edit deck**
   in the Deck options menu. The same component also serves the **New deck screen**. Aliases: **deck
@@ -84,9 +85,22 @@ stack. The two Categories screens are described in more detail under **Categorie
   **Settings** item of the **App menu**, so the tab bar is hidden there and Back returns to the
   tab it came from ([ADR-0021](../../docs/architecture/decisions/0021-settings-screen-language-choice-and-tip-purchase.md)).
   Aliases: **settings**, **the preferences screen** (avoid the second)
+- **New list screen** (`DeckListEditScreen`, route `NewDeckList`, no params): the form that creates a
+  **deck list** — a name, a **Categories checklist** and a **Decks checklist**. Titled `New list`.
+  Pushed onto the **root stack**, above the tabs, from the **New list button** of the **Manage
+  lists dialog**, so the tab bar is hidden there and Back returns to the tab it came from. One
+  component, two routes, as the Edit deck screen and the New deck screen are: say **Edit list
+  screen** for an existing list and **New list screen** for a new one. Described under **New list and
+  Edit list screens** below
+  ([ADR-0026](../../docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md)).
+  Aliases: **list editor**
+- **Edit list screen** (`DeckListEditScreen`, route `EditDeckList`, param `listId`): the same form
+  for a stored list. Titled `Edit list`. Pushed onto the root stack from a **List row**'s **Edit
+  list button**. Its header also carries the **List options menu**.
 - **Statistics screen** (`StatsScreen`, route `StatsOverview`): the **Timeframe chips**, the
-  **Aggregated stats** across every deck, then the **Decks breakdown**, one **Deck stats card** per
-  deck. Root of the Statistics tab. Aliases: **stats overview**
+  **Aggregated stats** across every deck — or across the **Active list**'s decks — then the **Decks
+  breakdown**, one **Deck stats card** per deck. Root of the Statistics tab. Aliases: **stats
+  overview**
 - **Deck statistics screen** (`DeckStatsScreen`, route `DeckStats`, param `deckId`): One deck's
   **Deck identity row**, **Overall mastery card**, **Session history card** and **Card performance
   section**, titled with the deck's name. **Always all time** — it ignores the Statistics screen's
@@ -97,8 +111,9 @@ stack. The two Categories screens are described in more detail under **Categorie
 Use **screen** only for a route in a navigator. Use **tab** for the four above, **dialog** for
 modal content, **sheet** for the bottom sheet, and **area** for a region inside a screen.
 
-**The Settings screen is neither a tab root nor a detail screen of a tab.** It sits on a root stack
-above the tabs; use **screen** for it as for the others.
+**The Settings screen, the New list screen and the Edit list screen are neither a tab root nor a
+detail screen of a tab.** They sit on a root stack above the tabs; use **screen** for them as for
+the others.
 
 ## Screen structure
 
@@ -115,15 +130,15 @@ Statistics screens; the Categories screen mounts it (boxed) directly, with no Se
 navigator sets no default `headerRight`. It takes optional `extraItems` so a
 screen can add items without `AppMenu` gaining store knowledge: each root screen overrides
 `headerRight` itself (via `navigation.setOptions`), and the Learn screen's Header toolbar passes
-`menuItems` that supply **Clear completed sessions**.
+`menuItems` that supply **Clear completed sessions** and **Discard uncompleted sessions**.
 
 ## Header and menus
 
 - **App menu** (`AppMenu`, labelled `App menu`): the three-dot control at the right of the header
   on every tab's root screen — inside the **Header toolbar** on the Decks, Learn and Statistics
   screens, and on its own on the Categories screen (boxed in both). Holds **Export sample deck**
-  and **Settings**, which opens the **Settings screen**; on the Learn screen it also holds **Clear completed sessions**,
-  first. Detail screens do not show it. Aliases: **the
+  and **Settings**, which opens the **Settings screen**; on the Learn screen it also holds two items,
+  first **Clear completed sessions** and then **Discard uncompleted sessions**. Detail screens do not show it. Aliases: **the
   header menu**, **the overflow menu**
 - **Kebab menu** (`KebabMenu`): the reusable three-dot control. Default label `More options`;
   callers override it. Opens a **Menu sheet**. Has a `plain` variant (bare dots) and a `boxed`
@@ -142,8 +157,9 @@ screen can add items without `AppMenu` gaining store knowledge: each root screen
   marked by colour alone. Every other sheet is a list of actions and marks nothing.
 - **Menu icon** (`MenuIcon`): the small glyph on a menu item, and also used outside menus (the
   **Header toolbar**, the **Search bar**, the **Card search field**, the **Sort button**, the
-  **Deck meta row**, the **Session card footer**, the **Stat tiles** and
-  the **Remove card button**). The available names
+  **Deck meta row**, the **Session card footer**, the **Stat tiles**, the **Remove card button**, the
+  **Clear swipe area**, the **Discard swipe area**, the **Deck list area** and the **Manage lists
+  dialog**). The available names
   are the `MenuIconName` type in
   [src/components/MenuIcons.tsx](../../src/components/MenuIcons.tsx), and every glyph is drawn from
   nested `View`s. An optional `size` scales a glyph from its 20-point grid. **Reuse an existing
@@ -155,7 +171,18 @@ screen can add items without `AppMenu` gaining store knowledge: each root screen
   down) is the **Sort button**'s glyph and means ordering the list, not narrowing it. `back` (a
   left-pointing arrow: a triangular head and a stem) is the **Back to sessions** action's glyph and
   means leaving the Study screen's summary for the Learn list; it is not the header's back arrow,
-  which the navigator draws.
+  which the navigator draws. `broom` (a small broom tilted 45 degrees, handle at the upper right,
+  with two plus-shaped sparkles at the upper left) is the glyph of **clearing**: the session is
+  hidden from the Learn list and its results are kept. It is on **Clear completed sessions**,
+  **Clear session** and the **Clear swipe area**. It is not `delete`, which stays for **Discard
+  session**, **Discard uncompleted sessions**, the **Discard swipe area** and every real deletion (decks, cards, categories, **Reset statistics**).
+  `filter` (a funnel: a wide top bar over a downward-pointing cone that narrows into a short stem)
+  is the **Filter button**'s glyph and means narrowing what a screen shows to a **deck list**; it
+  is not `sort`, which orders a list, and not `search`, which matches text. `eye` (a rounded
+  eye outline with a solid round pupil) and `eyeOff` (the same eye with a slash from its upper
+  left to its lower right) are the two states of the **Visibility toggle**: shown and hidden in the
+  **Deck list area**. They mean nothing else here. The **Manage lists button** is `settings`,
+  the **Edit list button** is `edit` (the pencil) and the **Close lists button** is `close`.
 - **Export sample deck dialog** (in `AppMenu`): the centred `Modal` explaining the two sample
   files it saves, a CSV and a JSON of the same deck — how the CSV is laid out, what the JSON adds
   back, and that basic HTML is allowed, in a body that scrolls — with **Export** and **Cancel**
@@ -164,9 +191,9 @@ screen can add items without `AppMenu` gaining store knowledge: each root screen
   ([ADR-0016](../../docs/architecture/decisions/0016-deck-export-file-formats.md) Amendment 3). The
   dialog closes once at least one file was saved, and a final `Alert` reports the outcome. Its
   **Export** button is not the **Custom separator dialog**'s, which is a different button in a
-  different dialog. One of the six dialogs in the app that are not an `Alert`; the
+  different dialog. One of the seven dialogs in the app that are not an `Alert`; the
   others are the **Session setup dialog**, the **Category picker**, the **Custom colour dialog**,
-  the **Custom separator dialog** and the **Language dialog**.
+  the **Custom separator dialog**, the **Language dialog** and the **Manage lists dialog**.
 - **Settings row** (`SettingsRow`): one full-width row of the **Settings screen** — a **Menu icon**
   (`globe`, `share`, `star`, `mail`, `info`, `cup`, `lock` or `file`), a label, and an optional
   muted value after the label (the current language on **Change language**, the version on
@@ -184,9 +211,10 @@ outcomes.
   (see *Naming and the catalogue*). The titled confirmations and refusals are `emptyDeckAlert`
   (`Empty deck`), `deleteDeckAlert`, `titleNeededAlert` (`Title needed`), `cardIncompleteAlert`
   (`Card incomplete`), `removeCardsAlert` (`Remove cards?`), `discardChangesAlert` (the **Discard
-  prompt**; the Edit deck and New category screens each have one), `deckUnavailableAlert`,
-  `clearCompletedSessionsAlert`, `discardSessionAlert`, `clearSessionAlert` and
-  `deleteCategoryAlert`. The Settings screen's alerts are `aboutAlert`, `linkFailedAlert`,
+  prompt**; the Edit deck, New category and New list / Edit list screens each have one),
+  `deckUnavailableAlert`, `clearCompletedSessionsAlert`, `discardSessionAlert`,
+  `clearSessionAlert`, `deleteCategoryAlert` and `deleteDeckListAlert` (`Delete list?`). The
+  Settings screen's alerts are `aboutAlert`, `linkFailedAlert`,
   `emailFailedAlert`, `coffeeThanksAlert` and `coffeeUnavailableAlert`, in the `settings`
   catalogue file. The Deck statistics screen's `Reset statistics` alert is its
   `resetAlert`, and the import and export outcome alerts are the `importAlert`, `exportAlert` and
@@ -195,9 +223,11 @@ outcomes.
 ## Header toolbar
 
 - **Header toolbar** (`HeaderToolbar`): the rounded-square buttons at the right of the header on
-  the Decks, Learn and Statistics screens, in this order: **Search button**, then the **App menu**
-  (the Kebab menu in its `boxed` variant). Each screen sets the toolbar as `headerRight` itself,
-  supplying the Search button's label and, optionally, `menuItems` for the App menu. All three screens use
+  the Decks, Learn and Statistics screens, in this order: **Search button**, **Filter button**, then
+  the **App menu** (the Kebab menu in its `boxed` variant). Each screen sets the toolbar as
+  `headerRight` itself, supplying the Search button's label, the Filter button's label and what to
+  do when it is pressed and, optionally, `menuItems` for the App menu. The three buttons are the
+  same 36-point bordered square, each with a 48-point touch target. All three screens use
   the same header style: a `colors.background` header (not the `surface` default of the other
   screens) and a 24-point, 700-weight title; the Categories screen uses that header style too but
   not the toolbar. It was the **Decks toolbar** before the Learn screen used it.
@@ -206,11 +236,22 @@ outcomes.
   pressing it while the bar is open behaves exactly like the **Close search button** — clears the
   query and hides the bar. While the bar is open the button is **active**: primary-coloured border
   and glyph, and `accessibilityState.expanded` is true.
+- **Filter button**: the `filter` glyph, labelled `Filter by deck list` on all three screens, with
+  `accessibilityState.expanded` false. **It opens the Deck list area and then disappears**: it is
+  not rendered while the area is open, so Search and the App menu move to the right by one slot,
+  and it comes back when the area is closed by the **Close lists button**. It is not a toggle and it
+  never looks active, because a filter is only ever active while the area is open. It reappears
+  with the screen reader's focus on it, and the area it opened takes the focus when it opens, so
+  neither press leaves focus on a button that is gone. It was a placeholder stub until
+  [ADR-0014](../../docs/architecture/decisions/0014-deck-belongs-to-one-category.md) Amendment 7 removed it;
+  [ADR-0026](../../docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md)
+  brings it back with a purpose.
 
 ## Search
 
 - **Search bar** (`SearchBar`): the rounded `surface` bar at the top of a screen's content, above the
-  list and below the header, shown only while search is open. A search glyph (the `search` Menu
+  list and below the header (and below the **Deck list area** while that is open), shown only while
+  search is open. A search glyph (the `search` Menu
   icon), the **Search input**, and the **Close search button**. Stateless: the screen owns the
   query and whether the bar is open. The list filters as the user types; a title matches when
   **every typed word appears in it, in any order, case-insensitively**. A blank query shows
@@ -232,7 +273,171 @@ outcomes.
   Community decks screen it replaces the **Search results list** or the **Deck level**'s list, and
   the Search bar never closes. Distinct
   from `No decks yet`, `No sessions yet`, `No statistics yet` and `No community decks yet`, which
-  mean there is nothing to search.
+  mean there is nothing to search. **While a deck list is active** the message names it, ``Nothing
+  matches "{query}" in "{name}".`` (`deckLists.searchEmptyState.messageInList`), because the deck
+  may exist outside the list; the title and the action are unchanged. A search narrows what the
+  list already narrowed — **the list filters first, then the search** — so this state means the
+  list has decks (or sessions) and the query matches none of them; a list with nothing in it is
+  the **List empty state**, which takes precedence.
+
+## Deck lists
+
+Added by [ADR-0026](../../docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md).
+A **deck list** (`DeckList`) is a named set of decks the user makes, to narrow what the **Decks**,
+**Learn** and **Statistics** screens show. Say **deck list**, or **list** when the context is
+clear; never "the filter" for the list itself — the **Filter button** opens the lists and a list
+*filters*. It is not the **Decks screen** (never "the deck list"), not a **category** (a deck has at
+most one category and can be in any number of lists) and not a **session**. A list's **name is
+user data** and is never translated. The rules every screen follows:
+
+- **A deck is in a list when it is chosen one by one or its category is chosen** (a union; a deck
+  matching both counts once). A deck with no category, or whose category no longer exists, is in a
+  list only by being chosen itself. Nothing offers a list "no category" choice.
+- **A session follows its deck**: it shows under a list when its deck is in it, looked up at
+  render time, and a session whose deck is gone shows only under **All**. A session stores no list.
+- **The Statistics screen follows the list** in every figure (the **Mastery ring**, the four **Stat
+  tiles**, each **Deck stats card** and the **Decks breakdown** count); the **Timeframe chips** apply
+  on top. The **Deck statistics screen** shows one deck and is never filtered.
+- **Lists are shown in the order they were created**, after **All**, which is always first. There is
+  no reordering.
+- **The selection is shared by the three screens and never saved.** The **Active list** and whether
+  the **Deck list area** is open are the same on the Decks, Learn and Statistics screens, and every
+  launch starts with no filter and the area closed.
+- **Deck lists are not in a deck file, not sent to the community and not on a session.**
+
+- **All** (`All`): the default list. It is **not stored as a list**: choosing it is having **no
+  filter**. It can be hidden from the **Deck list area** (the **Visibility toggle** on its **List
+  row**) but cannot be renamed, edited or deleted. Not the **All** chip of the **Card status
+  chips**, which narrows cards by status, and not the **All time** **Timeframe chip**.
+- **Active list**: the deck list whose **List button** is selected, or none (**no filter**) when
+  **All** is selected or no button is. Held by the store as `activeDeckListId`, `null` for none.
+  Deleting or hiding the active list returns to no filter in the same step; so does the **Close
+  lists button**; **List empty state**'s **Show all** selects **All**.
+- **Deck list area** (`DeckListArea`, owner `deckListArea`): the fixed row **directly under the
+  header**, shown only while it is open, **above** the **Search bar** when that is open and, on the
+  Statistics screen, above the **Timeframe chips** as well. One horizontal row, 48 points high, with
+  `spacing.md` side padding on the screen's `colors.background`: on the left a horizontally scrolling
+  radio group of **List buttons**, then **pinned at the right end**, outside the scrolling part,
+  the **Manage lists button** and the **Close lists button**. **There is no New list button and no
+  help button in it**: **New list** is in the **Manage lists dialog**. With every list hidden it
+  holds only the two pinned buttons. Stateless: the screen supplies the lists and callbacks. The
+  scroll group is a `radiogroup` labelled `Deck lists` with `importantForAccessibility="yes"`, and
+  scrolls the selected button into view when the selection changes. **It takes the screen reader's
+  focus when the Filter button opens it** and not when a tab simply shows it already open.
+  - **List button**: one pill, `All` or a list's name. A `radio` labelled with the name, with
+    `accessibilityState` `{ checked, selected }` both set. **Selected is a `colors.primary` fill with
+    `colors.background` text; the others a `surfaceAlt` fill with `colors.textMuted` text** — the
+    **Timeframe chip**'s look, deliberately, so the two radio rows read alike. A pill is at least
+    36 points high with `spacing.md` side padding, 14-point 600-weight text on **one line, at most
+    160 points wide, truncated with an ellipsis**, inside a 48-point-high, 48-point-minimum touch
+    target. A chip, not a **Button**. Pressing one selects it; pressing the selected one does
+    nothing.
+  - **All button**: the first **List button**, text `All`; absent when **All** is hidden.
+  - **Manage lists button**: the `settings` glyph in the **Header toolbar**'s bordered 36-point
+    square (`surface` fill, `border` outline, `colors.textMuted` glyph) inside a 48-point touch
+    target, labelled `Manage lists`, hint `Show, hide, add and edit lists`. Opens the **Manage lists
+    dialog**. An **outlined** icon button, not a filled **Button**.
+  - **Close lists button**: the `close` glyph in the same bordered square, labelled `Close deck
+    lists`, hint `Removes the filter and hides the lists`. **Removes any filter and closes the
+    area in one step**, so the **Filter button** comes back. Not the **Close search button**.
+- **Manage lists dialog** (`ManageListsDialog`, owner `manageListsDialog`): the centred `Modal`
+  the **Manage lists button** opens, titled `Manage deck lists`, with the muted line `Hidden lists are
+  not shown in the filter.`, a scrolling column of **List rows**, then the **New list button** and
+  **Close** fixed below it, stacked and full width as in the other dialogs. The seventh dialog that
+  is not an `Alert`; it uses the same dimmed backdrop, `surface` panel, 420-point maximum width and
+  90% maximum height as the others, and `accessibilityViewIsModal`. Each screen of the three mounts
+  its own, and its open state is local to the screen. **Nothing in it waits for a Save**: a
+  **Visibility toggle** applies and persists at once. **Close**, the backdrop and the Back button
+  close it. **New list** and **Edit list** close it first and then open the screen, and the
+  dialog is **not** reopened when that screen is left.
+  - **List row**: one `surfaceAlt` rounded row at least 56 points high — a **Visibility toggle**, the
+    name (up to two lines, 16 points, `colors.text`, or `colors.textDim` while the list is hidden)
+    and an **Edit list button**. **All**'s row is first, shows the **Default pill** after the name,
+    and has **no Edit list button**; every other row is a stored list, in stored order.
+  - **Visibility toggle**: a 48-point button at the start of the row showing `eye` in `colors.primary`
+    when the list is shown and `eyeOff` in `colors.textDim` when it is hidden — a different glyph,
+    not only a different colour. A `switch` with `accessibilityState.checked`, labelled with the
+    list's name (`All, the default list` for All) and the hint `Shows or hides this list in the
+    filter`. Hiding the **Active list** returns to no filter.
+  - **Default pill**: the small neutral pill `Default` after **All**'s name — the **Deck identity
+    row**'s pill look on a darker ground (`surface` fill, `border` outline, 12-point
+    `colors.textMuted` text, not tinted) — that marks **All** as the default list. Hidden from
+    accessibility, since All's toggle label says it.
+  - **Edit list button**: the `edit` glyph in `colors.textMuted`, a 48-point button at the end of a
+    stored list's row, labelled ``Edit {name}``. Opens the **Edit list screen**.
+  - **New list button**: the primary **Button** `New list`. Opens the **New list screen**.
+  - With no stored list the column shows **All**'s row and the muted hint `No lists yet. Create one
+    to filter your decks.`
+- **List empty state**: the **Empty state** shown **in place of the list** when a deck list is active
+  and nothing of the screen's content is in it, with the action **Show all**, which selects
+  **All** and leaves the area open. Titles and messages: on the Decks and Statistics screens `No
+  decks in this list` / ``No deck is in "{name}" yet. Edit the list to add some.``; on the Learn
+  screen `No sessions in this list` / ``No sessions to show for the decks in "{name}".``. On the
+  Statistics screen it replaces the **Timeframe chips**, the **Aggregated stats** and the **Decks
+  breakdown** as well, as `No statistics yet` does. **Precedence, first that applies**: nothing exists
+  (`No decks yet`, `No sessions yet`, `No sessions to show`, `No statistics yet`), then the **List
+  empty state**, then the **Search empty state**.
+- **Learn screen's bulk actions ignore the list.** **Clear completed sessions** and **Discard
+  uncompleted sessions** act on **every** session even while a list is active, as they already
+  ignore a search ([ADR-0026](../../docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md)).
+  While a list is active their confirmation says so, with an extra whole message of its own
+  (`learn.clearCompletedSessionsAlert.messageInList`, `learn.discardUncompletedSessionsAlert.messageInList`):
+  ``Clear {n} completed session(s) of all decks, not only "{name}"? …``. Without an active list the
+  wording is unchanged.
+- **Statistics captions under a list**: the **Decks** and **Total cards** **Stat tiles** read ``In
+  "{name}"`` and ``Across decks in "{name}"`` (`deckLists.statTile.*`) instead of `In your library`
+  and `Across all decks`, which would be false there.
+
+## New list and Edit list screens
+
+One component, `DeckListEditScreen` (owner `deckListEditScreen`), on two routes of the **root stack**,
+`NewDeckList` and `EditDeckList`, reached from the **Manage lists dialog**
+([ADR-0026](../../docs/architecture/decisions/0026-deck-lists-filter-decks-learn-statistics.md)).
+It is a screen, not part of the dialog, because the soft keyboard overlays the window on the test
+phone. It is **modelled on the New category screen and the Edit deck screen**: a draft held on the
+screen, nothing reaching the store until **Save**, one `addDeckList` or `updateDeckList`, the same
+**Discard prompt**, and a form that is a `FlatList` inside a `KeyboardAvoidingView` with
+`behavior="padding"`, so the long **Decks checklist** is virtualised. Top to bottom:
+
+- **List name field**: the `Name` **FormField**, at most **30 characters** (typing stops at the
+  limit), **auto-focused on the New list screen** and not on the Edit list screen. Beneath it a
+  helper line holds the error and a `{n}/30` counter, as the New category screen's **Name field**
+  does, as a polite live region. The error appears only **after the user has typed**: `Enter a
+  name.`, `Use 30 characters or fewer.` or `A list with this name already exists.` — compared
+  ignoring case against the other lists (the one being edited excluded) **and against `All`**, in
+  the current language and in English, because All is the default list.
+- **Categories checklist**: a heading row — `Categories` with `{n} selected` at its end (a polite
+  live region) — the caption `Every deck in a chosen category is in the list.`, then one **Check
+  row** per category, built-in and custom in **one** alphabetical list by display name, each with
+  its **Category square** (28-point) before the name and the deck count (``{n} deck(s)``) at the
+  end. **There is no "no category" row**: a list cannot select it.
+- **Decks checklist**: a heading row — `Decks` with `{n} selected` — the caption `Decks you choose
+  are in the list as well.`, then one **Check row** per deck, alphabetical by name ignoring case,
+  with its card count (``{n} card(s)``) at the end and **no Category square**. With no deck at all
+  the muted line `You have no decks yet.` stands in for the rows. Only decks that exist are shown:
+  a deck or category deleted while the screen is open drops out of the checklist and of the draft.
+- **Save button** (on these screens): the `Save` text button at the end of the header, labelled
+  `Save list` (not `Save deck` or `Save category`). **Disabled until the name is valid**, and on
+  the Edit list screen also **until the draft differs from the stored list**. A list with nothing
+  chosen can be saved; it simply matches nothing. Saving goes back to the screen it came from and
+  **does not select the list**. The New list screen ignores a second press (`addDeckList` mints a
+  new id every call).
+- **Discard prompt** (`discardChangesAlert`, in the `deckLists` catalogue file): leaving with unsaved
+  changes shows `Discard changes?` with **Keep editing** and a destructive **Discard**; the message
+  is `This list has not been saved.` on the New list screen and `Your edits to this list have not
+  been saved.` on the Edit list screen. On the New list screen "unsaved" means the name is
+  non-blank or anything is chosen.
+- **List options menu** (Edit list screen only): the `plain` **Kebab menu** at the far right of the
+  header, after **Save**, labelled `List options`; its **Menu sheet** is titled with the list's
+  stored name and holds **Delete list** (`delete` glyph, destructive) and nothing else, as the
+  **Category options menu** does.
+- **Delete list**: confirmed by the `deleteDeckListAlert`, `Delete list?` — ``"{name}" will be
+  deleted. Your decks, categories and statistics are not affected.`` — with **Cancel** and a
+  destructive **Delete**. It deletes only the list; if it is the **Active list** the screens return
+  to no filter. It leaves the screen without the **Discard prompt**. There is no Delete list on
+  the New list screen, and none in the **Manage lists dialog**.
+- **List not found state**: the **Empty state** `List not found` (message `This list has been
+  deleted.`, action `Back`) on the Edit list screen when the list no longer exists.
 
 ## Decks screen
 
@@ -322,8 +527,8 @@ outcomes.
 - **Inverted session**: a session whose faces are swapped — the Flip card's front shows each
   card's answer and its back the question
   ([ADR-0010](../../docs/architecture/decisions/0010-inverted-sessions.md)). The direction is fixed
-  when the session is created and never changes. It is kept by the **Replay button**, **Start a
-  new session** and **Study the whole deck again**, and a **Review pass** shows the faces in the
+  when the session is created and never changes. It is kept by the **Replay button** and **Study
+  the whole deck again**, and a **Review pass** shows the faces in the
   original session's direction. Only starting from a deck chooses a direction; the plain **Start
   session button** is never inverted. Statistics do not distinguish it.
 - **Export to file**: the item in the **Deck options menu** (`export` glyph, **before Delete deck**
@@ -374,7 +579,8 @@ outcomes.
   **Import from community** (`globe` glyph), which opens the **Community decks screen**, and
   **Add deck manually**, which opens the **New deck screen**. Do not describe the app as supporting
   XML or JSONL.
-- **Decks empty state**: `No decks yet`.
+- **Decks empty state**: `No decks yet`. While a deck list is active and none of its decks exist,
+  the **List empty state** shows instead.
 
 ## Community decks screen
 
@@ -559,8 +765,8 @@ sections below say where the two differ; everything else applies to both.
   **clears the original** (a **Cleared session**: the completed Session card leaves the list and a
   new active one takes its place), keeps the original's **inverted** setting, and opens the
   new session in the Study screen. No confirmation. If the deck is gone or no card resolves it
-  shows a `Deck unavailable` alert and changes nothing. Not **Start a new session** in the Session
-  options menu, which is also counted and over the whole deck but clears nothing.
+  shows a `Deck unavailable` alert and changes nothing. Not **Study the whole deck again** on the
+  **Session summary**, which is also counted and over the whole deck but clears nothing.
 - **Review errors button**: the warning icon-only Button with a `replay` glyph, shown **only on a
   completed session that ever had missed or unsure cards** (hidden when it never had any, and when
   its deck no longer resolves), to the left of the Replay button. Labelled ``Review the {n} missed
@@ -584,28 +790,80 @@ sections below say where the two differ; everything else applies to both.
 - **Cleared session**: a completed session the user removed from the Learn list
   ([ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md)). It is hidden
   from the Learn screen but kept and **still counted everywhere** (Sessions tile, Deck meta row,
-  Figures ribbon, Session history card), and there is no way to show it again. A session becomes cleared in three ways:
-  **Clear session** (one), **Clear completed sessions** (all), and the **Replay button**
-  (the replayed one). Say "clear", never "delete", for this; only
-  **Discard session** really deletes. An active session cannot be cleared.
+  Figures ribbon, Session history card), and there is no way to show it again. A session becomes cleared in four ways:
+  **Clear session** (one), **Swipe to clear** (one, by gesture), **Clear completed sessions** (all),
+  and the **Replay button** (the replayed one). Say "clear", never "delete", for this; only
+  **Discard session**, **Swipe to discard** and **Discard uncompleted sessions** really delete, and
+  only an active session. An active session cannot be cleared.
 - **Clear completed sessions**: the destructive item at the top of the **App menu** on the Learn
-  screen (delete glyph). With nothing to clear it alerts `No completed sessions to clear.`;
+  screen (`broom` glyph). With nothing to clear it alerts `No completed sessions to clear.`;
   otherwise an `Alert` says how many completed sessions will be removed from the list and that
-  their results stay in Statistics, with **Cancel** and a destructive **Clear**.
+  their results stay in Statistics, with **Cancel** and a destructive **Clear**. It acts on **every**
+  completed session even while a deck list is active (see **Deck lists**), and then says so.
+- **Discard uncompleted sessions**: the destructive item in the **App menu** on the Learn screen,
+  after **Clear completed sessions** (`delete` glyph). A real delete of **every active session**
+  at once, which also **removes their answers from Statistics**
+  ([ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 4).
+  It keeps its confirmation: an `Alert` gives how many sessions will be discarded and says their
+  answers are removed from Statistics, with **Cancel** and a destructive **Discard**; with no
+  active session it alerts that there is nothing to discard and changes nothing. Completed
+  sessions, cleared or not, are never touched. It too acts on **every** active session while a
+  deck list is active, and then says so. Not **Discard session**, which discards one, and
+  not **Clear completed sessions**, which archives and deletes nothing.
+- **Swipe to clear**: the gesture that clears one session — dragging a **completed, not-yet-cleared**
+  Session card to the right, which reveals the **Clear swipe area** on its left. Releasing past a
+  threshold slides the card off and **clears the session at once, with no confirmation** — the
+  owner's explicit request
+  ([ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 3);
+  there is no `Alert` and no cancel step, and nothing undoes it. A shorter drag springs back and
+  clears nothing. It is for **completed** cards only: it only ever offers **Clear session**, and
+  deletes nothing; an **active** card swipes to discard instead (**Swipe to discard**). A swipe to
+  the left does nothing. It is an
+  accelerator, not the only path — **Clear session** in the **Session options menu** stays the
+  way to do it without a gesture, keeps its `clearSessionAlert` confirmation, and is what
+  screen-reader users have instead of the swipe. Not the
+  **Study screen**'s flip card swipe, which moves between cards. One component, `SessionSwipeRow`
+  (`action: 'clear' | 'discard'`), serves both swipes with the same gesture rules.
+- **Swipe to discard**: the gesture that discards one session — dragging an **active** Session
+  card to the right, which reveals the **Discard swipe area** on its left. Releasing past the same
+  threshold as **Swipe to clear** slides the card off and **discards the session at once, with no
+  confirmation** — the owner's explicit request
+  ([ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 4);
+  there is no `Alert` and no cancel step, and **nothing undoes it**. A shorter drag springs back
+  and discards nothing, and a swipe to the left does nothing. Unlike a clear, a discard is a real
+  delete: the session's answers leave every statistic. It is an accelerator, not the only path —
+  **Discard session** in the **Session options menu** stays the way to do it without a gesture,
+  keeps its `discardSessionAlert` confirmation, and is what screen-reader users have instead of the
+  swipe. A **completed** card never swipes to discard. Not **Swipe to clear**, which archives and
+  deletes nothing, and not the **Study screen**'s flip card swipe.
+- **Clear swipe area**: the `colors.success` area revealed on the left of a Session card while it
+  is moved by **Swipe to clear**, holding the `broom` **Menu icon** tinted `colors.background`.
+  Decoration for the gesture only: hidden from accessibility, and faded in as the card is
+  moved, so nothing of it shows at rest. Green because clearing keeps the results, unlike **Discard session**,
+  which is danger red. Not a button and not the **Clear completed sessions** item, though both
+  show the `broom` glyph.
+- **Discard swipe area**: the `colors.danger` area revealed on the left of a Session card while it
+  is moved by **Swipe to discard**, holding the `delete` **Menu icon** tinted `colors.background`.
+  Built and behaving as the **Clear swipe area** — hidden from accessibility, faded in as the card
+  is moved, nothing of it at rest — and red because a discard loses the session's answers. Not a
+  button and not the **Discard uncompleted sessions** item or **Discard session**, though all
+  show the `delete` glyph.
 - **Session options menu**: the Kebab menu on a Session card, labelled
   ``Options for the {deck name} session``. Its Menu sheet is titled with the deck name, after the
-  session's deck's **Category square** when it has a category. Holds **Start a new session** (a
-  counted session over the whole deck, in deck order, keeping the session's **inverted** setting; it clears nothing and
-  shows `Deck unavailable` when the deck is gone or empty) and a destructive item
-  labelled **Discard session** when active (a real delete, which also **removes the session's
-  answers from Statistics** — its Alert says so,
+  session's deck's **Category square** when it has a category. Holds one destructive item,
+  confirmed by an Alert: **Discard session** when the session is active (a real delete, which also
+  **removes the session's answers from Statistics** — its Alert says so,
   [ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 2) and
   **Clear session** when completed
   (archives it as a **Cleared session**; the confirmation says its results stay in Statistics).
-  **Clear session** was **Delete session** before ADR-0008.
+  **Swipe to discard** and **Swipe to clear** are the same two actions by gesture, without the
+  confirmation.
+  **Clear session** carries the `broom` glyph and **Discard session** the `delete` glyph, so the
+  two never look alike. **Clear session** was **Delete session** before ADR-0008.
 - **Sessions empty state**: `No sessions yet` when no session exists at all, and `No sessions to
   show` when sessions exist but every one is cleared (its message says cleared sessions still count
-  in Statistics). Both carry a **Go to decks** action.
+  in Statistics). Both carry a **Go to decks** action. While a deck list is active and none of
+  its decks has a listed session, the **List empty state** shows instead.
 
 ## Study screen
 
@@ -789,7 +1047,7 @@ A deck belongs to at most one category
   `colors.background`) centred in it — the category made small enough to sit beside a title. Shown
   at the top left of a **Deck card**, a **Session card** and a **Deck stats card**, inside the **Category field**, and in
   28-point size before the title in the Menu sheet of the **Deck options menu** and the **Session
-  options menu**, in 24-point size inside the **Category pill** of the Deck statistics screen's **Deck identity row**, and at the left of a **Community deck card** in the **Search results list** (not at the Deck level). It is
+  options menu**, in 24-point size inside the **Category pill** of the Deck statistics screen's **Deck identity row**, at the left of a **Community deck card** in the **Search results list** (not at the Deck level), and in 28-point size before each category's name in the **Categories checklist** of the **New list and Edit list screens**. It is
   an image for accessibility and has no press behaviour. Not the **Category tile**, which is larger
   and carries the name below it. Do not call it a "badge" (that is the **Review badge**) or a "chip".
 - **Name field**: the `Name` text field on the New category screen (a **FormField**), at most 30
@@ -854,16 +1112,20 @@ A deck belongs to at most one category
 
 ## Statistics screens
 
-- The **Statistics screen** has a **Header toolbar** with the **Search button** (`Search decks`) and
-  the **App menu** only, and the same header style as Decks and Learn. Its
+- The **Statistics screen** has a **Header toolbar** with the **Search button** (`Search decks`),
+  the **Filter button** and the **App menu**, and the same header style as Decks and Learn. Its
   **Search bar** filters the **Deck stats cards** by deck name and the count in the **Decks
   breakdown** heading follows it; the **Aggregated stats** are not filtered by search and stay
-  totals across every deck (though they follow the **Timeframe chips**). The Deck statistics
+  totals across every deck — or, while a deck list is active, across the decks of that list, since
+  **the list filters every figure on this screen** (see **Deck lists**) — though they follow the **Timeframe
+  chips**. From the top of the content: the **Deck list area** when open, the **Search bar** when
+  open, the **Timeframe chips**, then the list. The Deck statistics
   screen has no Search button and no Search bar; it searches cards with its own always-visible
-  **Card search field**.
+  **Card search field**, and it is never filtered by a deck list.
 - **Timeframe chips** (`TimeframeChips`, a `radiogroup` labelled `Timeframe`): the fixed,
   non-scrolling row of **Timeframe chips** at the top of the Statistics screen's content, under the
-  **Search bar** when it is open and above the list. Hidden when there are no decks. The selection
+  **Deck list area** and the **Search bar** when they are open and above the list. Hidden when there
+  are no decks, and while the **List empty state** shows. The selection
   is local to the screen, starts at `All time` and is never stored
   ([ADR-0015](../../docs/architecture/decisions/0015-answers-carry-a-timestamp-under-v2-keys.md)).
   It changes the **Mastery ring**, the `Total reviews` and `Sessions` **Stat tiles**, and each **Deck
@@ -879,8 +1141,9 @@ A deck belongs to at most one category
   a **Button**: no new Button variant. Not the **Category square** (do not call that a chip).
 - **Aggregated stats** (`StatsScreen`'s list header): the first section of the Statistics screen —
   the small uppercase muted heading `Aggregated stats`, then one `surface` card holding the **Mastery
-  ring** above a two-by-two grid of **Stat tiles**. Shown whenever any deck exists, and never
-  filtered by search; it follows the **Timeframe chips**. It was the **Global summary** (a large success rate, a **Success bar** and a
+  ring** above a two-by-two grid of **Stat tiles**. Shown whenever any deck exists (and the **List
+  empty state** is not showing), and never
+  filtered by search; it follows the **Timeframe chips** and the **Active list**. It was the **Global summary** (a large success rate, a **Success bar** and a
   row of seven tiles that spelled out `Ok`, `Okeish` and `Not Ok`).
 - **Mastery ring** (`MasteryRing`, labelled ``Success rate {rate}. {shares}. Counts: …``): the
   circular gauge at the top of the Aggregated stats card — 60 short bars round a ring, coloured
@@ -901,7 +1164,9 @@ A deck belongs to at most one category
   tile reserves two caption lines, so values line up across a row. In order: `Decks` (`DecksIcon`,
   `In your library`), `Total cards` (`file`, `Across all decks`), `Total reviews` (`tally`, whose
   caption names the timeframe: `Answers recorded`, `Answers this month`, `Answers in the last 7
-  days`) and `Sessions` (`clock`, `{n} active`). `Decks` and `Total cards` ignore the **Timeframe
+  days`) and `Sessions` (`clock`, `{n} active`). While a deck list is active the first two captions
+  read ``In "{name}"`` and ``Across decks in "{name}"``, since the figures count only that list's
+  decks. `Decks` and `Total cards` ignore the **Timeframe
   chips**; `Total reviews` and `Sessions` follow them, and `{n} active` counts the active sessions
   inside the window. A session is in a window when it started in it or has an answer in it.
   `Sessions` counts every such session, **cleared ones included**
@@ -925,7 +1190,8 @@ A deck belongs to at most one category
   gap ([ADR-0014](../../docs/architecture/decisions/0014-deck-belongs-to-one-category.md)
   Amendment 2). It was the **Deck stats row**, a name that no longer exists; the row's success bar
   and `Tap for per-card details` line are gone.
-- **Statistics empty state**: `No statistics yet`. The Deck statistics screen's own states are
+- **Statistics empty state**: `No statistics yet`. While a deck list is active and none of its
+  decks exist, the **List empty state** shows instead. The Deck statistics screen's own states are
   under **Deck statistics screen**, next.
 
 ## Deck statistics screen
@@ -1188,7 +1454,19 @@ and the words appear only in accessibility labels.
   designed to replace it.
 - **Empty state** (`EmptyState`): every list's empty content — a title, a message, and an optional
   action. Each one's title is listed with its screen above; the **Search empty state** is under
-  **Search**.
+  **Search**, and the **List empty state** under **Deck lists**.
+- **Check row** (`CheckRow`): one row of a multi-select checklist, used by the **Categories
+  checklist** and the **Decks checklist**. A `surfaceAlt` rounded row (`radius.md`) at least 48
+  points high with `spacing.md` side padding, holding a 24-point checkbox, an optional leading
+  element (the **Category square**), the label (up to two lines, 16 points) and an optional muted
+  trailing text (12 points, one line, kept whole). The checkbox is the **Session options**' look —
+  a 2-point `textDim` outline, filled `colors.primary` with a `tick` **Answer icon** in
+  `colors.background` when checked, so the state is never colour alone. A `Pressable` with
+  `accessibilityRole="checkbox"` and its state in `accessibilityState.checked`, labelled with the
+  name and, when there is trailing text, ``{name}, {details}`` (`deckLists.checkRow.a11yLabel`).
+  Rows are `spacing.xs` apart. Stateless: the screen owns the draft. A checkbox, not a radio: do not
+  use the **Category tile**'s `selected` ring for a multi-select. The **Session setup dialog**
+  keeps its own older row of the same look.
 - **Rich text** (`RichText`): renders a card's HTML. Supports inline formatting, headings, lists,
   `<br>`, `<hr>`, and `<font color>`; **there is no block layout, no images, and no tables**
   ([ADR-0001](../../docs/architecture/decisions/0001-own-the-html-renderer.md)). An `<img>` shows
@@ -1231,7 +1509,7 @@ These are constraints, not suggestions. Each one is load-bearing somewhere.
   all of which need contrast against a fixed background,
   and the **modal backdrop scrim** (`#000000aa`) behind the Menu sheet, the Export sample deck
   dialog, the Session setup dialog, the Category picker, the Custom colour dialog, the Custom
-  separator dialog and the Language dialog — a translucent
+  separator dialog, the Language dialog and the Manage lists dialog — a translucent
   black has to dim whatever is underneath, so
   it cannot be one of the opaque theme colours. Reuse that value for any new modal; do not pick a
   second one.
@@ -1258,7 +1536,17 @@ These are constraints, not suggestions. Each one is load-bearing somewhere.
   `Never`; `formatRate` returns `--`. Both no-data cases are deliberately distinct from `0%`. A date
   keeps the device's regional format, whatever language the text is in.
 - **A destructive action is confirmed by an `Alert`, and its menu item carries `destructive: true`.**
-  Both, every time.
+  Both, every time. There are two documented exceptions, both gestures the owner asked for with no
+  confirmation. **Swipe to clear** clears a completed session with no `Alert` because clearing
+  deletes nothing
+  ([ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 3).
+  **Swipe to discard** discards an active session with no `Alert` even though that **is** a real
+  delete — the session's answers leave every statistic and nothing undoes it
+  ([ADR-0008](../../docs/architecture/decisions/0008-clear-completed-sessions.md) Amendment 4); the
+  reasoning is only that the owner asked and that the swipe is a deliberate, mostly sideways drag
+  past a threshold, so do not treat it as a precedent for any other delete. Every menu path —
+  **Clear session**, **Discard session**, **Clear completed sessions** and **Discard uncompleted
+  sessions** — and every other real delete still confirms.
 
 ## Naming and the catalogue
 

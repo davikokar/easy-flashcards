@@ -63,6 +63,8 @@ const messages: Catalogue = {
       decksList: '卡组',
       editDeck: '编辑卡组',
       newDeck: '新建卡组',
+      newDeckList: '新建列表',
+      editDeckList: '编辑列表',
       learnList: '学习',
       study: '学习会话',
       categoriesList: '分类',
@@ -336,6 +338,83 @@ const messages: Catalogue = {
       message: '目前无法请喝咖啡，请稍后再试。',
     },
   },
+  deckLists: {
+    filterButton: {
+      a11yLabel: '按卡组列表筛选',
+    },
+    deckListArea: {
+      groupA11yLabel: '卡组列表',
+      allButton: '全部',
+      manageButtonA11yLabel: '管理列表',
+      manageButtonA11yHint: '显示、隐藏、添加和编辑列表',
+      closeButtonA11yLabel: '关闭卡组列表',
+      closeButtonA11yHint: '移除筛选并隐藏列表',
+    },
+    manageListsDialog: {
+      title: '管理卡组列表',
+      hint: '隐藏的列表不会显示在筛选中。',
+      emptyHint: '还没有列表。创建一个列表来筛选卡组。',
+      defaultPill: '默认',
+      allToggleA11yLabel: '全部，默认列表',
+      toggleA11yHint: '在筛选中显示或隐藏此列表',
+      editButtonA11yLabel: '编辑 {name}',
+      newListButton: '新建列表',
+    },
+    deckListEditScreen: {
+      saveButtonA11yLabel: '保存列表',
+      nameField: '名称',
+      nameCounter: '{length}/{max}',
+      nameErrors: {
+        empty: '请输入名称。',
+        tooLong: {
+          other: '最多使用 {count} 个字符。',
+        },
+        duplicate: '已存在同名的列表。',
+      },
+      categoriesHeading: '分类',
+      categoriesCaption: '所选分类中的每个卡组都在列表中。',
+      decksHeading: '卡组',
+      decksCaption: '你选择的卡组也在列表中。',
+      selectedCount: {
+        other: '已选 {count} 个',
+      },
+      noDecksHint: '你还没有卡组。',
+    },
+    checkRow: {
+      a11yLabel: '{name}, {details}',
+    },
+    listOptionsMenu: {
+      triggerA11yLabel: '列表选项',
+      deleteItem: '删除列表',
+    },
+    deleteDeckListAlert: {
+      title: '删除列表？',
+      message: '将删除“{name}”。你的卡组、分类和统计不受影响。',
+    },
+    discardChangesAlert: {
+      title: '放弃更改？',
+      messageNew: '此列表尚未保存。',
+      messageEdit: '你对此列表的修改尚未保存。',
+    },
+    listNotFound: {
+      title: '未找到列表',
+      message: '此列表已被删除。',
+    },
+    listEmptyState: {
+      decksTitle: '此列表中没有卡组',
+      decksMessage: '“{name}”中还没有卡组。编辑列表即可添加。',
+      sessionsTitle: '此列表中没有学习会话',
+      sessionsMessage: '“{name}”中的卡组没有可显示的学习会话。',
+      showAllButton: '显示全部',
+    },
+    searchEmptyState: {
+      messageInList: '在“{name}”中没有与“{query}”匹配的内容。',
+    },
+    statTile: {
+      decksCaptionInList: '在“{name}”中',
+      totalCardsCaptionInList: '“{name}”中所有卡组',
+    },
+  },
   community: {
     title: '社区卡组',
     searchPlaceholder: '搜索社区卡组',
@@ -504,6 +583,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: '清除已完成的学习会话',
+      discardUncompletedItem: '放弃未完成的学习会话',
     },
     emptyState: {
       noSessionsTitle: '还没有学习会话',
@@ -525,11 +605,25 @@ const messages: Catalogue = {
         other:
           '要从此列表中移除 {count} 个已完成的学习会话吗？它们的结果会保留在统计中。',
       },
+      messageInList: {
+        other: '要移除所有卡组中已完成的 {count} 个学习会话（而不只是“{name}”中的）吗？它们的结果会保留在统计中。',
+      },
     },
     discardSessionAlert: {
       title: '放弃学习会话',
       message:
         '要放弃“{deckName}”未完成的学习会话吗？它的答案也会从统计中移除。',
+    },
+    discardUncompletedSessionsAlert: {
+      title: '放弃未完成的学习会话',
+      nothingToDiscard: '没有可放弃的未完成学习会话。',
+      message: {
+        other:
+          '要放弃 {count} 个未完成的学习会话吗？它们的答案也会从统计中移除。此操作无法撤销。',
+      },
+      messageInList: {
+        other: '要放弃所有卡组中未完成的 {count} 个学习会话（而不只是“{name}”中的）吗？它们的答案也会从统计中移除。此操作无法撤销。',
+      },
     },
     clearSessionAlert: {
       title: '清除学习会话',

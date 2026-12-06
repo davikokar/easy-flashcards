@@ -32,4 +32,6 @@ export type RootTabParamList = {
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<RootTabParamList>;
   Settings: undefined;
+  NewDeckList: undefined;
+  EditDeckList: { listId: string };
 };

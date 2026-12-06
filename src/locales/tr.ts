@@ -64,6 +64,8 @@ const messages: Catalogue = {
       decksList: 'Desteler',
       editDeck: 'Desteyi düzenle',
       newDeck: 'Yeni deste',
+      newDeckList: 'Yeni liste',
+      editDeckList: 'Listeyi düzenle',
       learnList: 'Öğren',
       study: 'Oturum',
       categoriesList: 'Kategoriler',
@@ -343,6 +345,85 @@ const messages: Catalogue = {
       message: 'Kahve ısmarlamak şu anda mümkün değil. Lütfen daha sonra tekrar dene.',
     },
   },
+  deckLists: {
+    filterButton: {
+      a11yLabel: 'Deste listesine göre filtrele',
+    },
+    deckListArea: {
+      groupA11yLabel: 'Deste listeleri',
+      allButton: 'Tümü',
+      manageButtonA11yLabel: 'Listeleri yönet',
+      manageButtonA11yHint: 'Listeleri göster, gizle, ekle ve düzenle',
+      closeButtonA11yLabel: 'Deste listelerini kapat',
+      closeButtonA11yHint: 'Filtreyi kaldırır ve listeleri gizler',
+    },
+    manageListsDialog: {
+      title: 'Deste listelerini yönet',
+      hint: 'Gizli listeler filtrede gösterilmez.',
+      emptyHint: 'Henüz liste yok. Destelerinizi filtrelemek için bir tane oluşturun.',
+      defaultPill: 'Varsayılan',
+      allToggleA11yLabel: 'Tümü, varsayılan liste',
+      toggleA11yHint: 'Bu listeyi filtrede gösterir veya gizler',
+      editButtonA11yLabel: '{name} listesini düzenle',
+      newListButton: 'Yeni liste',
+    },
+    deckListEditScreen: {
+      saveButtonA11yLabel: 'Listeyi kaydet',
+      nameField: 'Ad',
+      nameCounter: '{length}/{max}',
+      nameErrors: {
+        empty: 'Bir ad girin.',
+        tooLong: {
+          one: '{count} karakter veya daha azını kullanın.',
+          other: '{count} karakter veya daha azını kullanın.',
+        },
+        duplicate: 'Bu adda bir liste zaten var.',
+      },
+      categoriesHeading: 'Kategoriler',
+      categoriesCaption: 'Seçilen bir kategorideki her deste listede yer alır.',
+      decksHeading: 'Desteler',
+      decksCaption: 'Seçtiğiniz desteler de listede yer alır.',
+      selectedCount: {
+        one: '{count} seçili',
+        other: '{count} seçili',
+      },
+      noDecksHint: 'Henüz hiç desteniz yok.',
+    },
+    checkRow: {
+      a11yLabel: '{name}, {details}',
+    },
+    listOptionsMenu: {
+      triggerA11yLabel: 'Liste seçenekleri',
+      deleteItem: 'Listeyi sil',
+    },
+    deleteDeckListAlert: {
+      title: 'Liste silinsin mi?',
+      message: '"{name}" silinecek. Desteleriniz, kategorileriniz ve istatistikleriniz etkilenmez.',
+    },
+    discardChangesAlert: {
+      title: 'Değişiklikler atılsın mı?',
+      messageNew: 'Bu liste kaydedilmedi.',
+      messageEdit: 'Bu listede yaptığınız düzenlemeler kaydedilmedi.',
+    },
+    listNotFound: {
+      title: 'Liste bulunamadı',
+      message: 'Bu liste silindi.',
+    },
+    listEmptyState: {
+      decksTitle: 'Bu listede deste yok',
+      decksMessage: '"{name}" listesinde henüz deste yok. Eklemek için listeyi düzenleyin.',
+      sessionsTitle: 'Bu listede oturum yok',
+      sessionsMessage: '"{name}" listesindeki destelere ait gösterilecek oturum yok.',
+      showAllButton: 'Tümünü göster',
+    },
+    searchEmptyState: {
+      messageInList: '"{name}" listesinde "{query}" ile eşleşen sonuç yok.',
+    },
+    statTile: {
+      decksCaptionInList: '"{name}" içinde',
+      totalCardsCaptionInList: '"{name}" listesindeki destelerde',
+    },
+  },
   community: {
     title: 'Topluluk desteleri',
     searchPlaceholder: 'Topluluk destelerinde ara',
@@ -516,6 +597,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'Tamamlanan oturumları temizle',
+      discardUncompletedItem: 'Bitmemiş oturumları at',
     },
     emptyState: {
       noSessionsTitle: 'Henüz oturum yok',
@@ -537,11 +619,28 @@ const messages: Catalogue = {
         other:
           '{count} tamamlanmış oturum bu listeden kaldırılsın mı? Sonuçları istatistiklerde kalır.',
       },
+      messageInList: {
+        one: 'Yalnızca "{name}" listesindeki değil, tüm destelerdeki {count} tamamlanmış oturum kaldırılsın mı? Sonuçları istatistiklerde kalır.',
+        other: 'Yalnızca "{name}" listesindeki değil, tüm destelerdeki {count} tamamlanmış oturum kaldırılsın mı? Sonuçları istatistiklerde kalır.',
+      },
     },
     discardSessionAlert: {
       title: 'Oturumu at',
       message:
         '"{deckName}" destesindeki bitmemiş oturum atılsın mı? Cevapları da istatistiklerden kaldırılır.',
+    },
+    discardUncompletedSessionsAlert: {
+      title: 'Bitmemiş oturumları at',
+      nothingToDiscard: 'Atılacak bitmemiş oturum yok.',
+      message: {
+        one: '{count} bitmemiş oturum atılsın mı? Cevapları da istatistiklerden kaldırılır. Bu işlem geri alınamaz.',
+        other:
+          '{count} bitmemiş oturum atılsın mı? Cevapları da istatistiklerden kaldırılır. Bu işlem geri alınamaz.',
+      },
+      messageInList: {
+        one: 'Yalnızca "{name}" listesindeki değil, tüm destelerdeki {count} bitmemiş oturum atılsın mı? Cevapları da istatistiklerden kaldırılır. Bu işlem geri alınamaz.',
+        other: 'Yalnızca "{name}" listesindeki değil, tüm destelerdeki {count} bitmemiş oturum atılsın mı? Cevapları da istatistiklerden kaldırılır. Bu işlem geri alınamaz.',
+      },
     },
     clearSessionAlert: {
       title: 'Oturumu temizle',

@@ -211,6 +211,43 @@ files directory, under `deck-files/<deckId>/`.
   files shows without its images there, and one deleted there keeps its folder until a newer build
   sweeps it.
 
+## Amendment 7 — 2026-12-05
+
+Recorded ahead of the work it governs, under
+[ADR-0026](0026-deck-lists-filter-decks-learn-statistics.md), with the owner's approval. The
+decision above is unchanged and applies in full to a **sixth key**,
+`@easy-flashcards/deck-lists/v1`, owned by `src/storage/deckListsStorage.ts`, which holds the
+user's deck lists.
+
+- **One object, not an array**: `{ "allVisible": boolean, "lists": DeckList[] }`, with
+  `DeckList = { id, name, deckIds, categoryIds, visible, createdAt }`. It is the first key the store
+  writes that is not a bare array; the settings key ([ADR-0021](0021-settings-screen-language-choice-and-tip-purchase.md))
+  is the precedent for an object.
+- **The same `/v1` rule.** A shape change the normaliser cannot absorb takes a new key; an additive
+  field whose default is the true value for every older record stays under `/v1` (Amendment 1).
+- **The same defensive read**, never throwing. A missing, unparsable or non-object value reads as
+  `{ allVisible: true, lists: [] }`; `lists` goes through `parseStoredArray`; a row whose `id` is
+  not a string or whose `name` is blank is dropped, and the first of two rows sharing an id wins;
+  `deckIds` and `categoryIds` keep only non-empty strings, without duplicates, else `[]`; `visible`
+  and `allVisible` are `false` only when stored as exactly `false`; a `createdAt` that is not a
+  finite number reads as `Date.now()`. The full rules are ADR-0026's.
+- **Ids that point at nothing are kept.** The loader reads only its own key and never checks a deck
+  or category id against the decks or categories keys, for the reason
+  [ADR-0014](0014-deck-belongs-to-one-category.md) gave: a key that failed to parse would otherwise
+  strip every list on the next save. Display ignores such an id.
+- **The same no-save-after-failed-load rule, across four keys.** The store's mount load reads the
+  decks, sessions, categories and deck-lists keys in one `Promise.all`; if any one rejects, the
+  store starts empty with `error` set, and the save effect writes **none** of the four for that run
+  (Amendments 2 and 3). One save effect writes all four, each whole. The settings and identity keys
+  are outside that load, as before.
+- **What is never stored.** The active list and whether the list area is open are store state that
+  is never written to this key or any other ([ADR-0003](0003-single-context-reducer-store.md)
+  Amendment 11); every launch starts with no filter.
+- **Downgrades are safe for this key**, as for the categories key (Amendment 3): an older build
+  never reads or writes it. Decks or custom categories deleted in an older build leave their ids in
+  the lists, which the newer build ignores on display and drops the next time the list is saved.
+- No existing key or stored shape changes.
+
 ## References
 
 - [`src/storage/decksStorage.ts`](../../../src/storage/decksStorage.ts),
@@ -223,5 +260,6 @@ files directory, under `deck-files/<deckId>/`.
 - [ADR-0015](0015-answers-carry-a-timestamp-under-v2-keys.md) — the `/v2` keys (Amendment 4)
 - [ADR-0023](0023-deck-packages-zip-import-export-and-deck-files.md) — deck files stored outside
   AsyncStorage, linked by deck id (Amendment 6)
+- [ADR-0026](0026-deck-lists-filter-decks-learn-statistics.md) — the deck-lists key (Amendment 7)
 - [ARCHITECTURE.md §5](../ARCHITECTURE.md)
 - [AGENTS.md](../../../AGENTS.md) — *Storage keys*, and *What to ask before doing*

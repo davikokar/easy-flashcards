@@ -65,6 +65,8 @@ const messages: Catalogue = {
       decksList: 'Mazos',
       editDeck: 'Editar mazo',
       newDeck: 'Nuevo mazo',
+      newDeckList: 'Nueva lista',
+      editDeckList: 'Editar lista',
       learnList: 'Aprender',
       study: 'Sesión',
       categoriesList: 'Categorías',
@@ -346,6 +348,85 @@ const messages: Catalogue = {
       message: 'Invitar a un café no está disponible ahora mismo. Inténtalo de nuevo más tarde.',
     },
   },
+  deckLists: {
+    filterButton: {
+      a11yLabel: 'Filtrar por lista de mazos',
+    },
+    deckListArea: {
+      groupA11yLabel: 'Listas de mazos',
+      allButton: 'Todos',
+      manageButtonA11yLabel: 'Gestionar listas',
+      manageButtonA11yHint: 'Mostrar, ocultar, añadir y editar listas',
+      closeButtonA11yLabel: 'Cerrar las listas de mazos',
+      closeButtonA11yHint: 'Quita el filtro y oculta las listas',
+    },
+    manageListsDialog: {
+      title: 'Gestionar listas de mazos',
+      hint: 'Las listas ocultas no se muestran en el filtro.',
+      emptyHint: 'Aún no hay listas. Crea una para filtrar tus mazos.',
+      defaultPill: 'Predeterminada',
+      allToggleA11yLabel: 'Todos, la lista predeterminada',
+      toggleA11yHint: 'Muestra u oculta esta lista en el filtro',
+      editButtonA11yLabel: 'Editar {name}',
+      newListButton: 'Nueva lista',
+    },
+    deckListEditScreen: {
+      saveButtonA11yLabel: 'Guardar lista',
+      nameField: 'Nombre',
+      nameCounter: '{length}/{max}',
+      nameErrors: {
+        empty: 'Introduce un nombre.',
+        tooLong: {
+          one: 'Usa como máximo {count} carácter.',
+          other: 'Usa como máximo {count} caracteres.',
+        },
+        duplicate: 'Ya existe una lista con este nombre.',
+      },
+      categoriesHeading: 'Categorías',
+      categoriesCaption: 'Todos los mazos de una categoría elegida están en la lista.',
+      decksHeading: 'Mazos',
+      decksCaption: 'Los mazos que elijas también están en la lista.',
+      selectedCount: {
+        one: '{count} seleccionado',
+        other: '{count} seleccionados',
+      },
+      noDecksHint: 'Aún no tienes mazos.',
+    },
+    checkRow: {
+      a11yLabel: '{name}, {details}',
+    },
+    listOptionsMenu: {
+      triggerA11yLabel: 'Opciones de la lista',
+      deleteItem: 'Eliminar lista',
+    },
+    deleteDeckListAlert: {
+      title: '¿Eliminar lista?',
+      message: 'Se eliminará "{name}". Tus mazos, categorías y estadísticas no se ven afectados.',
+    },
+    discardChangesAlert: {
+      title: '¿Descartar cambios?',
+      messageNew: 'Esta lista no se ha guardado.',
+      messageEdit: 'Tus cambios en esta lista no se han guardado.',
+    },
+    listNotFound: {
+      title: 'Lista no encontrada',
+      message: 'Esta lista se ha eliminado.',
+    },
+    listEmptyState: {
+      decksTitle: 'No hay mazos en esta lista',
+      decksMessage: 'Aún no hay ningún mazo en "{name}". Edita la lista para añadir alguno.',
+      sessionsTitle: 'No hay sesiones en esta lista',
+      sessionsMessage: 'No hay sesiones que mostrar para los mazos de "{name}".',
+      showAllButton: 'Mostrar todo',
+    },
+    searchEmptyState: {
+      messageInList: 'Nada coincide con "{query}" en "{name}".',
+    },
+    statTile: {
+      decksCaptionInList: 'En "{name}"',
+      totalCardsCaptionInList: 'En los mazos de "{name}"',
+    },
+  },
   community: {
     title: 'Mazos de la comunidad',
     searchPlaceholder: 'Buscar mazos de la comunidad',
@@ -523,6 +604,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'Limpiar sesiones completadas',
+      discardUncompletedItem: 'Descartar sesiones sin terminar',
     },
     emptyState: {
       noSessionsTitle: 'Aún no hay sesiones',
@@ -545,11 +627,28 @@ const messages: Catalogue = {
         other:
           '¿Quitar {count} sesiones completadas de esta lista? Sus resultados se conservan en Estadísticas.',
       },
+      messageInList: {
+        one: '¿Quitar {count} sesión completada de todos los mazos, no solo de "{name}"? Sus resultados se conservan en Estadísticas.',
+        other: '¿Quitar {count} sesiones completadas de todos los mazos, no solo de "{name}"? Sus resultados se conservan en Estadísticas.',
+      },
     },
     discardSessionAlert: {
       title: 'Descartar sesión',
       message:
         '¿Descartar la sesión sin terminar de "{deckName}"? Sus respuestas también se quitan de Estadísticas.',
+    },
+    discardUncompletedSessionsAlert: {
+      title: 'Descartar sesiones sin terminar',
+      nothingToDiscard: 'No hay sesiones sin terminar que descartar.',
+      message: {
+        one: '¿Descartar {count} sesión sin terminar? Sus respuestas también se quitan de Estadísticas. No se puede deshacer.',
+        other:
+          '¿Descartar {count} sesiones sin terminar? Sus respuestas también se quitan de Estadísticas. No se puede deshacer.',
+      },
+      messageInList: {
+        one: '¿Descartar {count} sesión sin terminar de todos los mazos, no solo de "{name}"? Sus respuestas también se quitan de Estadísticas. No se puede deshacer.',
+        other: '¿Descartar {count} sesiones sin terminar de todos los mazos, no solo de "{name}"? Sus respuestas también se quitan de Estadísticas. No se puede deshacer.',
+      },
     },
     clearSessionAlert: {
       title: 'Limpiar sesión',

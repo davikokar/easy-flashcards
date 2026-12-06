@@ -65,6 +65,8 @@ const messages: Catalogue = {
       decksList: 'Stapel',
       editDeck: 'Stapel bearbeiten',
       newDeck: 'Neuer Stapel',
+      newDeckList: 'Neue Liste',
+      editDeckList: 'Liste bearbeiten',
       learnList: 'Lernen',
       study: 'Sitzung',
       categoriesList: 'Kategorien',
@@ -350,6 +352,85 @@ const messages: Catalogue = {
         'Einen Kaffee zu spendieren ist gerade nicht möglich. Bitte versuche es später erneut.',
     },
   },
+  deckLists: {
+    filterButton: {
+      a11yLabel: 'Nach Stapelliste filtern',
+    },
+    deckListArea: {
+      groupA11yLabel: 'Stapellisten',
+      allButton: 'Alle',
+      manageButtonA11yLabel: 'Listen verwalten',
+      manageButtonA11yHint: 'Listen anzeigen, ausblenden, hinzufügen und bearbeiten',
+      closeButtonA11yLabel: 'Stapellisten schließen',
+      closeButtonA11yHint: 'Entfernt den Filter und blendet die Listen aus',
+    },
+    manageListsDialog: {
+      title: 'Stapellisten verwalten',
+      hint: 'Ausgeblendete Listen werden im Filter nicht angezeigt.',
+      emptyHint: 'Noch keine Listen. Eine Liste erstellen, um die Stapel zu filtern.',
+      defaultPill: 'Standard',
+      allToggleA11yLabel: 'Alle, die Standardliste',
+      toggleA11yHint: 'Zeigt diese Liste im Filter an oder blendet sie aus',
+      editButtonA11yLabel: '{name} bearbeiten',
+      newListButton: 'Neue Liste',
+    },
+    deckListEditScreen: {
+      saveButtonA11yLabel: 'Liste speichern',
+      nameField: 'Name',
+      nameCounter: '{length}/{max}',
+      nameErrors: {
+        empty: 'Einen Namen eingeben.',
+        tooLong: {
+          one: 'Höchstens {count} Zeichen verwenden.',
+          other: 'Höchstens {count} Zeichen verwenden.',
+        },
+        duplicate: 'Eine Liste mit diesem Namen existiert bereits.',
+      },
+      categoriesHeading: 'Kategorien',
+      categoriesCaption: 'Jeder Stapel in einer gewählten Kategorie gehört zur Liste.',
+      decksHeading: 'Stapel',
+      decksCaption: 'Gewählte Stapel gehören ebenfalls zur Liste.',
+      selectedCount: {
+        one: '{count} ausgewählt',
+        other: '{count} ausgewählt',
+      },
+      noDecksHint: 'Es gibt noch keine Stapel.',
+    },
+    checkRow: {
+      a11yLabel: '{name}, {details}',
+    },
+    listOptionsMenu: {
+      triggerA11yLabel: 'Listenoptionen',
+      deleteItem: 'Liste löschen',
+    },
+    deleteDeckListAlert: {
+      title: 'Liste löschen?',
+      message: '„{name}“ wird gelöscht. Stapel, Kategorien und Statistiken bleiben unverändert.',
+    },
+    discardChangesAlert: {
+      title: 'Änderungen verwerfen?',
+      messageNew: 'Diese Liste wurde nicht gespeichert.',
+      messageEdit: 'Die Änderungen an dieser Liste wurden nicht gespeichert.',
+    },
+    listNotFound: {
+      title: 'Liste nicht gefunden',
+      message: 'Diese Liste wurde gelöscht.',
+    },
+    listEmptyState: {
+      decksTitle: 'Keine Stapel in dieser Liste',
+      decksMessage: 'In „{name}“ ist noch kein Stapel. Die Liste bearbeiten, um welche hinzuzufügen.',
+      sessionsTitle: 'Keine Sitzungen in dieser Liste',
+      sessionsMessage: 'Keine Sitzungen für die Stapel in „{name}“.',
+      showAllButton: 'Alle anzeigen',
+    },
+    searchEmptyState: {
+      messageInList: 'Keine Treffer für „{query}“ in „{name}“.',
+    },
+    statTile: {
+      decksCaptionInList: 'In „{name}“',
+      totalCardsCaptionInList: 'In den Stapeln von „{name}“',
+    },
+  },
   community: {
     title: 'Community-Stapel',
     searchPlaceholder: 'Community-Stapel durchsuchen',
@@ -525,6 +606,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'Abgeschlossene Sitzungen entfernen',
+      discardUncompletedItem: 'Unvollständige Sitzungen verwerfen',
     },
     emptyState: {
       noSessionsTitle: 'Noch keine Sitzungen',
@@ -547,11 +629,28 @@ const messages: Catalogue = {
         other:
           '{count} abgeschlossene Sitzungen aus dieser Liste entfernen? Ihre Ergebnisse bleiben in der Statistik erhalten.',
       },
+      messageInList: {
+        one: '{count} abgeschlossene Sitzung aller Stapel entfernen, nicht nur von „{name}“? Ihre Ergebnisse bleiben in der Statistik erhalten.',
+        other: '{count} abgeschlossene Sitzungen aller Stapel entfernen, nicht nur von „{name}“? Ihre Ergebnisse bleiben in der Statistik erhalten.',
+      },
     },
     discardSessionAlert: {
       title: 'Sitzung verwerfen',
       message:
         'Die unvollständige Sitzung für „{deckName}“ verwerfen? Ihre Antworten werden auch aus der Statistik entfernt.',
+    },
+    discardUncompletedSessionsAlert: {
+      title: 'Unvollständige Sitzungen verwerfen',
+      nothingToDiscard: 'Keine unvollständigen Sitzungen zum Verwerfen.',
+      message: {
+        one: '{count} unvollständige Sitzung verwerfen? Ihre Antworten werden auch aus der Statistik entfernt. Das lässt sich nicht rückgängig machen.',
+        other:
+          '{count} unvollständige Sitzungen verwerfen? Ihre Antworten werden auch aus der Statistik entfernt. Das lässt sich nicht rückgängig machen.',
+      },
+      messageInList: {
+        one: '{count} unvollständige Sitzung aller Stapel verwerfen, nicht nur von „{name}“? Ihre Antworten werden auch aus der Statistik entfernt. Das lässt sich nicht rückgängig machen.',
+        other: '{count} unvollständige Sitzungen aller Stapel verwerfen, nicht nur von „{name}“? Ihre Antworten werden auch aus der Statistik entfernt. Das lässt sich nicht rückgängig machen.',
+      },
     },
     clearSessionAlert: {
       title: 'Sitzung entfernen',

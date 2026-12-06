@@ -357,6 +357,39 @@ decided here* item "filtering by category" for the **Community decks screen** on
 - Nothing persisted changes, and no route and no dependency is added. On iOS a tile would show its
   colour without its glyph, as Amendment 1 records for the other places.
 
+## Amendment 10 — 2026-12-05
+
+Recorded ahead of the work it governs, under
+[ADR-0026](0026-deck-lists-filter-decks-learn-statistics.md), with the owner's approval. The
+decision above is unchanged; this settles the *Not decided here* item "filtering the Decks or Learn
+screen by category" — and the Statistics screen with them — through **deck lists**, and brings the
+Filter button back.
+
+- **A deck list can select categories.** A deck is in a list when the list selects it by id or
+  selects its category. The category is resolved only with `findCategory` — the *Resolving an id*
+  rule above — so a deck with no category, or whose `categoryId` no longer resolves, matches no
+  category. Membership is derived, never stored, so re-categorising a deck moves it into or out of
+  a list with no write. A list selects built-in and custom categories alike.
+- **The Filter button returns to the Header toolbar**, between Search and the App menu, on the
+  Decks, Learn and Statistics screens, and opens the list area. This reverses, at the owner's
+  request, Amendment 7's removal; Amendment 7 itself left the control to "the change that builds
+  it", and this is that change. The `filter` glyph deleted then is drawn again from `View`s.
+- **`deleteCategory` also removes the category's id from every list**, in the same dispatch that
+  removes the category and detaches its decks. A default or unknown id still leaves the state
+  unchanged, lists included.
+- **Sessions still store no category, and no list.** A session is shown under a list when its deck
+  is in it, resolved at display time as its category is (ADR-0002 Amendment 6). A session whose deck
+  no longer exists shows only under All, as it shows no category.
+- **What is filtered:** the Decks screen, the Learn screen and every figure on the Statistics
+  screen. **Not filtered:** the Deck statistics screen, the Categories tab and the Community decks
+  screen, whose grouping by category (Amendment 9) is unchanged.
+- **Still not decided:** a deck count on the Categories tab's tiles, a per-category aggregation in
+  Statistics, and a "no category" choice in a list. A list's figures on the Statistics screen sum
+  its decks; they are not a per-category breakdown.
+- A new storage key holds the lists ([ADR-0004](0004-versioned-defensive-storage.md) Amendment 7);
+  nothing about a deck's `categoryId`, the decks key or the categories key changes. No dependency is
+  added.
+
 ## References
 
 - [ADR-0002](0002-sessions-are-snapshots.md) — snapshots; amended by this record (Amendment 6)
@@ -376,6 +409,8 @@ decided here* item "filtering by category" for the **Community decks screen** on
   resolution on import (Amendment 8)
 - [ADR-0022](0022-community-decks-shared-through-github-and-a-worker.md) — community decks, grouped
   by category on the Community decks screen (Amendment 9)
+- [ADR-0026](0026-deck-lists-filter-decks-learn-statistics.md) — deck lists, which filter by deck
+  and by category, and the Filter button's return (Amendment 10)
 - [`src/types.ts`](../../../src/types.ts) — `Deck`
 - [`src/storage/decksStorage.ts`](../../../src/storage/decksStorage.ts) — the `categoryId` default
 - [`src/state/reducer.ts`](../../../src/state/reducer.ts) — `updateDeck`, `deleteCategory`;

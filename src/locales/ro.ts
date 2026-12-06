@@ -80,6 +80,8 @@ export const ro: Language = {
         decksList: 'Pachete',
         editDeck: 'Editează pachetul',
         newDeck: 'Pachet nou',
+        newDeckList: 'Listă nouă',
+        editDeckList: 'Editează lista',
         learnList: 'Învățare',
         study: 'Sesiune',
         categoriesList: 'Categorii',
@@ -367,6 +369,87 @@ export const ro: Language = {
         message: 'Cumpărarea unei cafele nu este disponibilă acum. Încearcă din nou mai târziu.',
       },
     },
+    deckLists: {
+      filterButton: {
+        a11yLabel: 'Filtrează după lista de pachete',
+      },
+      deckListArea: {
+        groupA11yLabel: 'Liste de pachete',
+        allButton: 'Toate',
+        manageButtonA11yLabel: 'Gestionează listele',
+        manageButtonA11yHint: 'Afișează, ascunde, adaugă și editează liste',
+        closeButtonA11yLabel: 'Închide listele de pachete',
+        closeButtonA11yHint: 'Elimină filtrul și ascunde listele',
+      },
+      manageListsDialog: {
+        title: 'Gestionează listele de pachete',
+        hint: 'Listele ascunse nu sunt afișate în filtru.',
+        emptyHint: 'Încă nu există liste. Creează una pentru a-ți filtra pachetele.',
+        defaultPill: 'Implicită',
+        allToggleA11yLabel: 'Toate, lista implicită',
+        toggleA11yHint: 'Afișează sau ascunde această listă în filtru',
+        editButtonA11yLabel: 'Editează {name}',
+        newListButton: 'Listă nouă',
+      },
+      deckListEditScreen: {
+        saveButtonA11yLabel: 'Salvează lista',
+        nameField: 'Nume',
+        nameCounter: '{length}/{max}',
+        nameErrors: {
+          empty: 'Introdu un nume.',
+          tooLong: {
+            one: 'Folosește cel mult {count} caracter.',
+            few: 'Folosește cel mult {count} caractere.',
+            other: 'Folosește cel mult {count} de caractere.',
+          },
+          duplicate: 'Există deja o listă cu acest nume.',
+        },
+        categoriesHeading: 'Categorii',
+        categoriesCaption: 'Fiecare pachet dintr-o categorie aleasă face parte din listă.',
+        decksHeading: 'Pachete',
+        decksCaption: 'Pachetele pe care le alegi fac, de asemenea, parte din listă.',
+        selectedCount: {
+          one: 'Selectat: {count}',
+          few: 'Selectate: {count}',
+          other: 'Selectate: {count}',
+        },
+        noDecksHint: 'Încă nu ai niciun pachet.',
+      },
+      checkRow: {
+        a11yLabel: '{name}, {details}',
+      },
+      listOptionsMenu: {
+        triggerA11yLabel: 'Opțiuni pentru listă',
+        deleteItem: 'Șterge lista',
+      },
+      deleteDeckListAlert: {
+        title: 'Ștergi lista?',
+        message: '"{name}" va fi ștearsă. Pachetele, categoriile și statisticile tale nu sunt afectate.',
+      },
+      discardChangesAlert: {
+        title: 'Renunți la modificări?',
+        messageNew: 'Această listă nu a fost salvată.',
+        messageEdit: 'Modificările aduse acestei liste nu au fost salvate.',
+      },
+      listNotFound: {
+        title: 'Listă negăsită',
+        message: 'Această listă a fost ștearsă.',
+      },
+      listEmptyState: {
+        decksTitle: 'Niciun pachet în această listă',
+        decksMessage: 'Încă niciun pachet în "{name}". Editează lista pentru a adăuga câteva.',
+        sessionsTitle: 'Nicio sesiune în această listă',
+        sessionsMessage: 'Nicio sesiune de afișat pentru pachetele din "{name}".',
+        showAllButton: 'Afișează tot',
+      },
+      searchEmptyState: {
+        messageInList: 'Nimic nu se potrivește cu "{query}" în "{name}".',
+      },
+      statTile: {
+        decksCaptionInList: 'În "{name}"',
+        totalCardsCaptionInList: 'În pachetele din "{name}"',
+      },
+    },
     community: {
       title: 'Pachete din comunitate',
       searchPlaceholder: 'Caută pachete din comunitate',
@@ -549,6 +632,7 @@ export const ro: Language = {
       },
       headerToolbar: {
         clearCompletedItem: 'Elimină sesiunile finalizate',
+        discardUncompletedItem: 'Renunță la sesiunile nefinalizate',
       },
       emptyState: {
         noSessionsTitle: 'Nicio sesiune încă',
@@ -572,11 +656,31 @@ export const ro: Language = {
           other:
             'Elimini {count} de sesiuni finalizate din această listă? Rezultatele rămân în Statistici.',
         },
+        messageInList: {
+          one: 'Elimini {count} sesiune finalizată din toate pachetele, nu doar din "{name}"? Rezultatele rămân în Statistici.',
+          few: 'Elimini {count} sesiuni finalizate din toate pachetele, nu doar din "{name}"? Rezultatele rămân în Statistici.',
+          other: 'Elimini {count} de sesiuni finalizate din toate pachetele, nu doar din "{name}"? Rezultatele rămân în Statistici.',
+        },
       },
       discardSessionAlert: {
         title: 'Renunță la sesiune',
         message:
           'Renunți la sesiunea nefinalizată pentru "{deckName}"? Răspunsurile ei sunt eliminate și din Statistici.',
+      },
+      discardUncompletedSessionsAlert: {
+        title: 'Renunță la sesiunile nefinalizate',
+        nothingToDiscard: 'Nu există sesiuni nefinalizate la care să renunți.',
+        message: {
+          one: 'Renunți la {count} sesiune nefinalizată? Răspunsurile ei sunt eliminate și din Statistici. Acțiunea nu poate fi anulată.',
+          few: 'Renunți la {count} sesiuni nefinalizate? Răspunsurile lor sunt eliminate și din Statistici. Acțiunea nu poate fi anulată.',
+          other:
+            'Renunți la {count} de sesiuni nefinalizate? Răspunsurile lor sunt eliminate și din Statistici. Acțiunea nu poate fi anulată.',
+        },
+        messageInList: {
+          one: 'Renunți la {count} sesiune nefinalizată din toate pachetele, nu doar din "{name}"? Răspunsurile ei sunt eliminate și din Statistici. Acțiunea nu poate fi anulată.',
+          few: 'Renunți la {count} sesiuni nefinalizate din toate pachetele, nu doar din "{name}"? Răspunsurile lor sunt eliminate și din Statistici. Acțiunea nu poate fi anulată.',
+          other: 'Renunți la {count} de sesiuni nefinalizate din toate pachetele, nu doar din "{name}"? Răspunsurile lor sunt eliminate și din Statistici. Acțiunea nu poate fi anulată.',
+        },
       },
       clearSessionAlert: {
         title: 'Elimină sesiunea',

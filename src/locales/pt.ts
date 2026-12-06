@@ -70,6 +70,8 @@ export const pt: Language = {
         decksList: 'Baralhos',
         editDeck: 'Editar baralho',
         newDeck: 'Novo baralho',
+        newDeckList: 'Nova lista',
+        editDeckList: 'Editar lista',
         learnList: 'Aprender',
         study: 'Sessão',
         categoriesList: 'Categorias',
@@ -352,6 +354,85 @@ export const pt: Language = {
         message: 'Pagar um café não está disponível agora. Tente novamente mais tarde.',
       },
     },
+    deckLists: {
+      filterButton: {
+        a11yLabel: 'Filtrar por lista de baralhos',
+      },
+      deckListArea: {
+        groupA11yLabel: 'Listas de baralhos',
+        allButton: 'Todos',
+        manageButtonA11yLabel: 'Gerenciar listas',
+        manageButtonA11yHint: 'Mostrar, ocultar, adicionar e editar listas',
+        closeButtonA11yLabel: 'Fechar as listas de baralhos',
+        closeButtonA11yHint: 'Remove o filtro e oculta as listas',
+      },
+      manageListsDialog: {
+        title: 'Gerenciar listas de baralhos',
+        hint: 'Listas ocultas não aparecem no filtro.',
+        emptyHint: 'Nenhuma lista ainda. Crie uma para filtrar seus baralhos.',
+        defaultPill: 'Padrão',
+        allToggleA11yLabel: 'Todos, a lista padrão',
+        toggleA11yHint: 'Mostra ou oculta esta lista no filtro',
+        editButtonA11yLabel: 'Editar {name}',
+        newListButton: 'Nova lista',
+      },
+      deckListEditScreen: {
+        saveButtonA11yLabel: 'Salvar lista',
+        nameField: 'Nome',
+        nameCounter: '{length}/{max}',
+        nameErrors: {
+          empty: 'Digite um nome.',
+          tooLong: {
+            one: 'Use {count} caractere ou menos.',
+            other: 'Use {count} caracteres ou menos.',
+          },
+          duplicate: 'Já existe uma lista com este nome.',
+        },
+        categoriesHeading: 'Categorias',
+        categoriesCaption: 'Todos os baralhos de uma categoria escolhida estão na lista.',
+        decksHeading: 'Baralhos',
+        decksCaption: 'Os baralhos que você escolher também estão na lista.',
+        selectedCount: {
+          one: '{count} selecionado',
+          other: '{count} selecionados',
+        },
+        noDecksHint: 'Você ainda não tem baralhos.',
+      },
+      checkRow: {
+        a11yLabel: '{name}, {details}',
+      },
+      listOptionsMenu: {
+        triggerA11yLabel: 'Opções da lista',
+        deleteItem: 'Excluir lista',
+      },
+      deleteDeckListAlert: {
+        title: 'Excluir lista?',
+        message: '"{name}" será excluída. Seus baralhos, categorias e estatísticas não são afetados.',
+      },
+      discardChangesAlert: {
+        title: 'Descartar alterações?',
+        messageNew: 'Esta lista não foi salva.',
+        messageEdit: 'As edições feitas nesta lista não foram salvas.',
+      },
+      listNotFound: {
+        title: 'Lista não encontrada',
+        message: 'Esta lista foi excluída.',
+      },
+      listEmptyState: {
+        decksTitle: 'Nenhum baralho nesta lista',
+        decksMessage: 'Ainda não há nenhum baralho em "{name}". Edite a lista para adicionar alguns.',
+        sessionsTitle: 'Nenhuma sessão nesta lista',
+        sessionsMessage: 'Nenhuma sessão para mostrar nos baralhos de "{name}".',
+        showAllButton: 'Mostrar tudo',
+      },
+      searchEmptyState: {
+        messageInList: 'Nada corresponde a "{query}" em "{name}".',
+      },
+      statTile: {
+        decksCaptionInList: 'Em "{name}"',
+        totalCardsCaptionInList: 'Nos baralhos de "{name}"',
+      },
+    },
     community: {
       title: 'Baralhos da comunidade',
       searchPlaceholder: 'Pesquisar baralhos da comunidade',
@@ -529,6 +610,7 @@ export const pt: Language = {
       },
       headerToolbar: {
         clearCompletedItem: 'Limpar sessões concluídas',
+        discardUncompletedItem: 'Descartar sessões não concluídas',
       },
       emptyState: {
         noSessionsTitle: 'Nenhuma sessão ainda',
@@ -551,11 +633,28 @@ export const pt: Language = {
           other:
             'Remover {count} sessões concluídas desta lista? Os resultados delas continuam nas Estatísticas.',
         },
+        messageInList: {
+          one: 'Remover {count} sessão concluída de todos os baralhos, não só de "{name}"? O resultado dela continua nas Estatísticas.',
+          other: 'Remover {count} sessões concluídas de todos os baralhos, não só de "{name}"? Os resultados delas continuam nas Estatísticas.',
+        },
       },
       discardSessionAlert: {
         title: 'Descartar sessão',
         message:
           'Descartar a sessão não concluída de "{deckName}"? As respostas dela também são removidas das Estatísticas.',
+      },
+      discardUncompletedSessionsAlert: {
+        title: 'Descartar sessões não concluídas',
+        nothingToDiscard: 'Não há sessões não concluídas para descartar.',
+        message: {
+          one: 'Descartar {count} sessão não concluída? As respostas dela também são removidas das Estatísticas. Não é possível desfazer.',
+          other:
+            'Descartar {count} sessões não concluídas? As respostas delas também são removidas das Estatísticas. Não é possível desfazer.',
+        },
+        messageInList: {
+          one: 'Descartar {count} sessão não concluída de todos os baralhos, não só de "{name}"? As respostas dela também são removidas das Estatísticas. Não é possível desfazer.',
+          other: 'Descartar {count} sessões não concluídas de todos os baralhos, não só de "{name}"? As respostas delas também são removidas das Estatísticas. Não é possível desfazer.',
+        },
       },
       clearSessionAlert: {
         title: 'Limpar sessão',

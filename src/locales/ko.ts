@@ -62,6 +62,8 @@ const messages: Catalogue = {
       decksList: '덱',
       editDeck: '덱 편집',
       newDeck: '새 덱',
+      newDeckList: '새 목록',
+      editDeckList: '목록 편집',
       learnList: '학습',
       study: '세션',
       categoriesList: '카테고리',
@@ -337,6 +339,83 @@ const messages: Catalogue = {
       message: '지금은 커피를 사줄 수 없어요. 나중에 다시 시도해 주세요.',
     },
   },
+  deckLists: {
+    filterButton: {
+      a11yLabel: '덱 목록으로 필터링',
+    },
+    deckListArea: {
+      groupA11yLabel: '덱 목록',
+      allButton: '전체',
+      manageButtonA11yLabel: '목록 관리',
+      manageButtonA11yHint: '목록을 표시하거나 숨기고 추가, 편집해요',
+      closeButtonA11yLabel: '덱 목록 닫기',
+      closeButtonA11yHint: '필터를 해제하고 목록을 숨겨요',
+    },
+    manageListsDialog: {
+      title: '덱 목록 관리',
+      hint: '숨긴 목록은 필터에 표시되지 않아요.',
+      emptyHint: '아직 목록이 없어요. 덱을 필터링하려면 목록을 만드세요.',
+      defaultPill: '기본',
+      allToggleA11yLabel: '전체, 기본 목록',
+      toggleA11yHint: '이 목록을 필터에 표시하거나 숨겨요',
+      editButtonA11yLabel: '{name} 편집',
+      newListButton: '새 목록',
+    },
+    deckListEditScreen: {
+      saveButtonA11yLabel: '목록 저장',
+      nameField: '이름',
+      nameCounter: '{length}/{max}',
+      nameErrors: {
+        empty: '이름을 입력하세요.',
+        tooLong: {
+          other: '{count}자 이하로 입력하세요.',
+        },
+        duplicate: '이미 같은 이름의 목록이 있어요.',
+      },
+      categoriesHeading: '카테고리',
+      categoriesCaption: '선택한 카테고리의 모든 덱이 목록에 포함돼요.',
+      decksHeading: '덱',
+      decksCaption: '직접 고른 덱도 목록에 포함돼요.',
+      selectedCount: {
+        other: '{count}개 선택됨',
+      },
+      noDecksHint: '아직 덱이 없어요.',
+    },
+    checkRow: {
+      a11yLabel: '{name}, {details}',
+    },
+    listOptionsMenu: {
+      triggerA11yLabel: '목록 옵션',
+      deleteItem: '목록 삭제',
+    },
+    deleteDeckListAlert: {
+      title: '목록을 삭제할까요?',
+      message: '"{name}" 목록이 삭제돼요. 덱, 카테고리, 통계에는 영향이 없어요.',
+    },
+    discardChangesAlert: {
+      title: '변경 사항을 버릴까요?',
+      messageNew: '이 목록이 저장되지 않았어요.',
+      messageEdit: '이 목록의 편집 내용이 저장되지 않았어요.',
+    },
+    listNotFound: {
+      title: '목록을 찾을 수 없어요',
+      message: '이 목록은 삭제되었어요.',
+    },
+    listEmptyState: {
+      decksTitle: '이 목록에 덱이 없어요',
+      decksMessage: '"{name}" 목록에 아직 덱이 없어요. 목록을 편집해서 추가하세요.',
+      sessionsTitle: '이 목록에 세션이 없어요',
+      sessionsMessage: '"{name}" 목록의 덱에 표시할 세션이 없어요.',
+      showAllButton: '모두 보기',
+    },
+    searchEmptyState: {
+      messageInList: '"{name}" 목록에 "{query}"에 해당하는 항목이 없어요.',
+    },
+    statTile: {
+      decksCaptionInList: '"{name}" 목록',
+      totalCardsCaptionInList: '"{name}" 목록의 덱 전체',
+    },
+  },
   community: {
     title: '커뮤니티 덱',
     searchPlaceholder: '커뮤니티 덱 검색',
@@ -506,6 +585,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: '완료한 세션 지우기',
+      discardUncompletedItem: '끝나지 않은 세션 버리기',
     },
     emptyState: {
       noSessionsTitle: '아직 세션이 없어요',
@@ -527,11 +607,25 @@ const messages: Catalogue = {
         other:
           '완료한 세션 {count}개를 이 목록에서 지울까요? 결과는 통계에 그대로 남아요.',
       },
+      messageInList: {
+        other: '"{name}" 목록만이 아니라 모든 덱의 완료한 세션 {count}개를 지울까요? 결과는 통계에 그대로 남아요.',
+      },
     },
     discardSessionAlert: {
       title: '세션 버리기',
       message:
         '"{deckName}" 덱의 끝나지 않은 세션을 버릴까요? 답변도 통계에서 삭제돼요.',
+    },
+    discardUncompletedSessionsAlert: {
+      title: '끝나지 않은 세션 버리기',
+      nothingToDiscard: '버릴 미완료 세션이 없어요.',
+      message: {
+        other:
+          '끝나지 않은 세션 {count}개를 버릴까요? 답변도 통계에서 삭제돼요. 이 작업은 되돌릴 수 없어요.',
+      },
+      messageInList: {
+        other: '"{name}" 목록만이 아니라 모든 덱의 끝나지 않은 세션 {count}개를 버릴까요? 답변도 통계에서 삭제돼요. 이 작업은 되돌릴 수 없어요.',
+      },
     },
     clearSessionAlert: {
       title: '세션 지우기',

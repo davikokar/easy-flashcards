@@ -144,6 +144,24 @@ for the required format and status rules.
 > ADR-0024's flip requirement and is release-blocking until a device spike or the persistent
 > WebView; the Study screen reads every file of the deck; deck CSS loses `url(#…)` references; the
 > Worker publishes an uploaded zip byte for byte and can leave a claimable zip without a manifest.
+> ADR-0008 carries an Amendment 3, recorded ahead of the work that makes **Swipe to clear** clear a
+> completed session without a confirmation, at the owner's request; it also records the swipe
+> itself, which landed without an amendment. Every other clear and every delete keeps its
+> confirmation, and there is still no undo. It changes nothing persisted; ARCHITECTURE.md links to
+> it now that the work has landed.
+> ADR-0008 carries an Amendment 4, recorded ahead of the work that adds **Discard uncompleted
+> sessions** to the Learn screen's App menu — one new reducer action, `deleteActiveSessions`,
+> confirmed — and **Swipe to discard** on an active Session card, which discards it with no
+> confirmation at the owner's request. That reverses, for the swipe only, Amendment 3's "no delete
+> is ever unconfirmed"; `deleteSession` also stops accepting a completed session. It changes
+> nothing persisted. ARCHITECTURE.md links to Amendment 4 now that the work has landed.
+> ADR-0026 was recorded ahead of its work, together with Amendment 11 to ADR-0003, Amendment 7 to
+> ADR-0004 and Amendment 10 to ADR-0014: named deck lists, chosen by deck and by category, filter
+> the Decks, Learn and Statistics screens through a Filter button that returns to the Header
+> toolbar. The lists are stored under a sixth key, `@easy-flashcards/deck-lists/v1`, approved by
+> the owner; which list is active is store state that is shared by the three screens and never
+> saved. No existing key or stored shape changes. ARCHITECTURE.md links to it now that the work
+> has landed.
 
 ### Index
 
@@ -174,3 +192,4 @@ for the required format and status rules.
 | [ADR-0023](decisions/0023-deck-packages-zip-import-export-and-deck-files.md) | A deck can be imported from a zip package, its supporting files are kept per deck in the app's private files directory, and such a deck is exported back as a zip | Active | 2026-11-28 |
 | [ADR-0024](decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md) | The card faces of a deck with files are rendered in a sandboxed WebView | Active | 2026-11-28 |
 | [ADR-0025](decisions/0025-community-deck-packages.md) | Community deck packages — shared zips under `packages/`, a second Worker endpoint, and a size cap chosen to fit the Workers Free plan | Active | 2026-11-28 |
+| [ADR-0026](decisions/0026-deck-lists-filter-decks-learn-statistics.md) | Deck lists filter the Decks, Learn and Statistics screens, stored under their own key | Active | 2026-12-05 |

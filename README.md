@@ -69,11 +69,14 @@ each card.
   not cleared, unfinished first, each with its progress split into ok / okeish / not ok. Resume a
   session in progress. Replay a completed one to play the same cards again as a new session, which
   takes the original's place in the list (the original is cleared, and still counts in
-  Statistics). *Start a new session* in a session's menu studies the whole deck again and leaves
-  the session where it is. Either way the new session keeps the original's direction. Completed
+  Statistics), and keeps the original's direction. Completed
   sessions can also be cleared from the list, one at a time or all at once; they still count in
-  Statistics. Discarding an unfinished session deletes it and takes its answers back out of the
-  statistics.
+  Statistics. To clear one, use its menu, which asks first, or swipe its card to the right, which
+  clears it straight away with no undo; a short swipe springs back. Discarding an unfinished
+  session deletes it and takes its answers back out of the statistics. Use its menu, which asks
+  first, or swipe its card to the right, which discards it straight away with no undo, or discard
+  every unfinished session at once with *Discard uncompleted sessions* in the Learn tab's menu,
+  which asks first.
 - **Error review**: a completed session with cards you missed or were unsure of shows a review
   button with the number still to fix. Reviewing goes through those cards once, in the session's
   order and direction; answering *Ok* marks a card fixed for that session, and the others stay for
@@ -82,6 +85,17 @@ each card.
 - **Search** on the *Decks*, *Learn* and *Statistics* tabs: the search button opens a search bar
   that narrows the list by deck name as you type. Every word you type must appear in the name, in
   any order and ignoring case. On *Statistics* the overall totals stay unfiltered.
+- **Deck lists** on the *Decks*, *Learn* and *Statistics* tabs: the filter button (a funnel, next
+  to the search button) opens a row of lists under the header. A list is a named set of decks you
+  make, by choosing decks one by one, whole categories, or both; a deck is in it when you chose it
+  or its category. Pick a list and all three tabs show only its decks, their sessions and their
+  statistics; *All* shows everything again, and the close button removes the filter and hides the
+  row. Search then narrows what the list shows. *Manage lists* (the gear in the row) shows or hides
+  each list's button, *All* included, and creates and edits lists; a list's name is up to 30
+  characters and must differ from the others and from *All*. Lists are remembered, but which one
+  is picked is not: the app always opens unfiltered. *Clear completed sessions* and *Discard
+  uncompleted sessions* on the *Learn* tab still act on every session, not only the list's, and
+  their confirmation says so.
 - **HTML formatting** on both sides of a card: `<b>`, `<i>`, `<u>`, `<s>`, `<br />`, `<p>`,
   `<ul>`/`<ol>`/`<li>`, `<h1>`-`<h6>`, `<code>`, `<mark>`, `<font color="...">`, HTML entities.
   The contents of `<style>`, `<script>`, `<head>` and `<title>` are not shown, and an image shows
@@ -116,7 +130,8 @@ each card.
   menus, on the deck's card on the *Statistics* tab, and at the top of the deck's statistics
   screen. Deleting a category leaves its
   decks with no category (the confirmation says how many). Categories cannot be edited, and you
-  cannot yet filter by category or see totals per category in *Statistics*. The category icons are
+  cannot yet see totals per category in *Statistics*; to see only a category's decks, choose it in
+  a deck list. The category icons are
   Android-only.
 - **Settings**: *Settings* in the app menu (the three-dot button at the top right of each tab)
   opens a screen with four sections. *General* has *Change language*, which lists the languages
@@ -302,11 +317,11 @@ with `npm run android`; reloading the JavaScript in Metro is not enough. The fir
 | --- | --- |
 | [src/navigation](src/navigation) | Bottom tabs + per-tab native stacks |
 | [src/screens](src/screens) | One file per screen: decks, sessions and study, categories, statistics |
-| [src/components](src/components) | Flip card, HTML renderer, buttons, progress bars, the session history chart, dialogs, category tiles, squares and pickers, colour sliders |
+| [src/components](src/components) | Flip card, HTML renderer, buttons, progress bars, the session history chart, the session card's swipe to clear or discard, the deck list row and its dialog, dialogs, category tiles, squares and pickers, colour sliders |
 | [src/state](src/state) | Context store (`DecksContext.tsx`) over a pure reducer (`reducer.ts`), auto-persisting |
 | [src/storage](src/storage) | AsyncStorage read/write with defensive normalisation, one module per key |
 | [src/services](src/services) | Document picker + file read + CSV or JSON parsing; deck and sample deck export through the save dialog; reading the device language; share, store, mail and link hand-offs; the in-app tip purchase; the community decks' network calls and the author identity |
-| [src/utils](src/utils) | Pure logic: CSV, JSON and HTML parsing, deck import and export formats, statistics, the session chart's geometry, search, categories, colour maths, the translation engine, and more |
+| [src/utils](src/utils) | Pure logic: CSV, JSON and HTML parsing, deck import and export formats, statistics, the session chart's geometry, search, categories, deck lists, colour maths, the translation engine, and more |
 | [src/locales](src/locales) | The UI text catalogue: English, one file per area; one file per translation; and the registry of languages |
 | [src/i18n](src/i18n) | The provider with the `useT()` and `useLanguage()` hooks that give screens and components their text and the saved language choice |
 | [src/assets/category-icons](src/assets/category-icons) | Category icons: Material Symbols by Google (Apache License 2.0, see its `NOTICE`) as Android vector drawables |
@@ -322,7 +337,7 @@ with `npm run android`; reloading the JavaScript in Metro is not enough. The fir
   ([src/components/RichText.tsx](src/components/RichText.tsx)) built on nested `Text` nodes.
 - `react-native-svg` draws the session chart on a deck's statistics screen, and is used for data
   charts only: icons are drawn from plain views or Android vector drawables, and card HTML is
-  rendered as text
+  rendered as text, or in a web view for a deck with files
   ([ADR-0018](docs/architecture/decisions/0018-react-native-svg-draws-charts.md)). It is a native
   module, and npm does not check it against the React Native version, so a React Native upgrade
   needs its supported versions checked by hand.

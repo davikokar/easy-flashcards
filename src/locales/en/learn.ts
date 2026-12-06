@@ -27,6 +27,11 @@ export const learn = {
       one: 'Remove {count} completed session from this list? Their results stay in Statistics.',
       other: 'Remove {count} completed sessions from this list? Their results stay in Statistics.',
     },
+    messageInList: {
+      one: 'Clear {count} completed session of all decks, not only "{name}"? Its results stay in Statistics.',
+      other:
+        'Clear {count} completed sessions of all decks, not only "{name}"? Their results stay in Statistics.',
+    },
   },
   discardSessionAlert: {
     title: 'Discard session',
@@ -40,6 +45,11 @@ export const learn = {
       one: 'Discard {count} unfinished session? Its answers are also removed from Statistics. This cannot be undone.',
       other:
         'Discard {count} unfinished sessions? Their answers are also removed from Statistics. This cannot be undone.',
+    },
+    messageInList: {
+      one: 'Discard {count} unfinished session of all decks, not only "{name}"? Its answers are also removed from Statistics. This cannot be undone.',
+      other:
+        'Discard {count} unfinished sessions of all decks, not only "{name}"? Their answers are also removed from Statistics. This cannot be undone.',
     },
   },
   clearSessionAlert: {

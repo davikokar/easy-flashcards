@@ -3,14 +3,17 @@ import { Alert, FlatList, StyleSheet, View } from 'react-native';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import DeckListArea from '../components/DeckListArea';
 import EmptyState from '../components/EmptyState';
 import HeaderToolbar from '../components/HeaderToolbar';
+import ManageListsDialog from '../components/ManageListsDialog';
 import SearchBar from '../components/SearchBar';
 import SessionCard from '../components/SessionCard';
 import SessionSwipeRow from '../components/SessionSwipeRow';
 import { useT } from '../i18n/I18nProvider';
 import { useDecks } from '../state/DecksContext';
 import { LearnStackParamList, RootTabParamList } from '../navigation/types';
+import { useOpenDeckListEditor } from '../navigation/useOpenDeckListEditor';
 import { useOpenSettings } from '../navigation/useOpenSettings';
 import { Category, Session } from '../types';
 import {
@@ -25,6 +28,12 @@ import {
   sortSessions,
 } from '../utils/stats';
 import { findCategory } from '../utils/categories';
+import {
+  filterDecksByList,
+  filterSessionsByDecks,
+  resolveActiveList,
+  visibleDeckLists,
+} from '../utils/deckLists';
 import { filterByTitle } from '../utils/search';
 import { colors, spacing } from '../theme';
 
@@ -35,23 +44,51 @@ type Props = CompositeScreenProps<
 
 export default function LearnScreen({ navigation }: Props) {
   const {
+    decks,
     sessions,
     categories,
+    deckLists,
+    allListVisible,
+    activeDeckListId,
+    listAreaOpen,
     getDeck,
     replaySession,
     deleteSession,
     clearSession,
     clearCompletedSessions,
     deleteActiveSessions,
+    selectDeckList,
+    openListArea,
+    closeListArea,
+    setDeckListVisible,
+    setAllListVisible,
   } = useDecks();
   const t = useT();
   const openSettings = useOpenSettings();
+  const { openNew: openNewList, openEdit: openEditList } = useOpenDeckListEditor();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [manageOpen, setManageOpen] = useState(false);
+  // Which of the Filter button and the Deck list area takes screen-reader focus after the other goes.
+  const [focusArea, setFocusArea] = useState(false);
+  const [focusFilter, setFocusFilter] = useState(false);
   const ordered = useMemo(() => sortSessions(listedSessions(sessions)), [sessions]);
+  const activeList = useMemo(
+    () => resolveActiveList(deckLists, activeDeckListId),
+    [deckLists, activeDeckListId],
+  );
+  const areaLists = useMemo(() => visibleDeckLists(deckLists), [deckLists]);
+  // A session whose deck has gone is in no list, so it shows only under All.
+  const listSessions = useMemo(
+    () =>
+      activeList === null
+        ? ordered
+        : filterSessionsByDecks(ordered, filterDecksByList(decks, activeList, categories)),
+    [ordered, decks, activeList, categories],
+  );
   const visibleSessions = useMemo(
-    () => filterByTitle(ordered, query, session => session.deckName),
-    [ordered, query],
+    () => filterByTitle(listSessions, query, session => session.deckName),
+    [listSessions, query],
   );
   const clearableCount = useMemo(() => clearableSessionCount(sessions), [sessions]);
   const activeCount = useMemo(() => sessions.filter(isSessionActive).length, [sessions]);
@@ -92,6 +129,7 @@ export default function LearnScreen({ navigation }: Props) {
     }
   }, [searchOpen, closeSearch]);
 
+  // Both bulk actions act on every session; while a list is active the alert says so.
   const confirmClearCompleted = useCallback(() => {
     if (clearableCount === 0) {
       Alert.alert(
@@ -102,7 +140,12 @@ export default function LearnScreen({ navigation }: Props) {
     }
     Alert.alert(
       t('learn.clearCompletedSessionsAlert.title'),
-      t('learn.clearCompletedSessionsAlert.message', { count: clearableCount }),
+      activeList === null
+        ? t('learn.clearCompletedSessionsAlert.message', { count: clearableCount })
+        : t('learn.clearCompletedSessionsAlert.messageInList', {
+            count: clearableCount,
+            name: activeList.name,
+          }),
       [
         { text: t('common.actions.cancel'), style: 'cancel' },
         {
@@ -112,7 +155,7 @@ export default function LearnScreen({ navigation }: Props) {
         },
       ],
     );
-  }, [clearableCount, clearCompletedSessions, t]);
+  }, [clearableCount, clearCompletedSessions, activeList, t]);
 
   const confirmDiscardUncompleted = useCallback(() => {
     if (activeCount === 0) {
@@ -124,7 +167,12 @@ export default function LearnScreen({ navigation }: Props) {
     }
     Alert.alert(
       t('learn.discardUncompletedSessionsAlert.title'),
-      t('learn.discardUncompletedSessionsAlert.message', { count: activeCount }),
+      activeList === null
+        ? t('learn.discardUncompletedSessionsAlert.message', { count: activeCount })
+        : t('learn.discardUncompletedSessionsAlert.messageInList', {
+            count: activeCount,
+            name: activeList.name,
+          }),
       [
         { text: t('common.actions.cancel'), style: 'cancel' },
         {
@@ -134,7 +182,33 @@ export default function LearnScreen({ navigation }: Props) {
         },
       ],
     );
-  }, [activeCount, deleteActiveSessions, t]);
+  }, [activeCount, deleteActiveSessions, activeList, t]);
+
+  const showFilter = useCallback(() => {
+    setFocusArea(true);
+    setFocusFilter(false);
+    openListArea();
+  }, [openListArea]);
+  const hideFilter = useCallback(() => {
+    setFocusFilter(true);
+    setFocusArea(false);
+    closeListArea();
+  }, [closeListArea]);
+  const clearFocusArea = useCallback(() => setFocusArea(false), []);
+  const clearFocusFilter = useCallback(() => setFocusFilter(false), []);
+  const openManage = useCallback(() => setManageOpen(true), []);
+  const closeManage = useCallback(() => setManageOpen(false), []);
+  const newList = useCallback(() => {
+    setManageOpen(false);
+    openNewList();
+  }, [openNewList]);
+  const editList = useCallback(
+    (listId: string) => {
+      setManageOpen(false);
+      openEditList(listId);
+    },
+    [openEditList],
+  );
 
   const toolbar = useMemo(
     () => (
@@ -142,6 +216,11 @@ export default function LearnScreen({ navigation }: Props) {
         onSearch={toggleSearch}
         searchActive={searchOpen}
         searchLabel={t('learn.learnScreen.searchA11yLabel')}
+        onFilter={showFilter}
+        filterLabel={t('deckLists.filterButton.a11yLabel')}
+        filterHidden={listAreaOpen}
+        focusFilter={focusFilter}
+        onFocusSent={clearFocusFilter}
         menuItems={[
           {
             label: t('learn.headerToolbar.clearCompletedItem'),
@@ -162,6 +241,10 @@ export default function LearnScreen({ navigation }: Props) {
     [
       toggleSearch,
       searchOpen,
+      showFilter,
+      listAreaOpen,
+      focusFilter,
+      clearFocusFilter,
       confirmClearCompleted,
       confirmDiscardUncompleted,
       t,
@@ -227,6 +310,18 @@ export default function LearnScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
+      {listAreaOpen ? (
+        <DeckListArea
+          lists={areaLists}
+          showAll={allListVisible}
+          activeId={activeList === null ? null : activeList.id}
+          onSelect={selectDeckList}
+          onManage={openManage}
+          onClose={hideFilter}
+          focusOnMount={focusArea}
+          onFocusSent={clearFocusArea}
+        />
+      ) : null}
       {searchOpen ? (
         <SearchBar
           value={query}
@@ -261,10 +356,24 @@ export default function LearnScreen({ navigation }: Props) {
               actionLabel={t('learn.emptyState.goToDecksButton')}
               onAction={() => navigation.navigate('DecksTab', { screen: 'DecksList' })}
             />
+          ) : activeList !== null && listSessions.length === 0 ? (
+            <EmptyState
+              title={t('deckLists.listEmptyState.sessionsTitle')}
+              message={t('deckLists.listEmptyState.sessionsMessage', { name: activeList.name })}
+              actionLabel={t('deckLists.listEmptyState.showAllButton')}
+              onAction={() => selectDeckList(null)}
+            />
           ) : (
             <EmptyState
               title={t('common.search.noMatchesTitle')}
-              message={t('common.search.noMatchesMessage', { query: query.trim() })}
+              message={
+                activeList === null
+                  ? t('common.search.noMatchesMessage', { query: query.trim() })
+                  : t('deckLists.searchEmptyState.messageInList', {
+                      query: query.trim(),
+                      name: activeList.name,
+                    })
+              }
               actionLabel={t('common.search.clearSearchButton')}
               onAction={() => setQuery('')}
             />
@@ -319,6 +428,16 @@ export default function LearnScreen({ navigation }: Props) {
             </SessionSwipeRow>
           );
         }}
+      />
+      <ManageListsDialog
+        visible={manageOpen}
+        allVisible={allListVisible}
+        lists={deckLists}
+        onToggleAll={setAllListVisible}
+        onToggleList={setDeckListVisible}
+        onEdit={editList}
+        onNew={newList}
+        onClose={closeManage}
       />
     </View>
   );

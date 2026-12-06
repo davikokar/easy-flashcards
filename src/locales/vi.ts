@@ -62,6 +62,8 @@ const messages: Catalogue = {
       decksList: 'Bộ thẻ',
       editDeck: 'Sửa bộ thẻ',
       newDeck: 'Bộ thẻ mới',
+      newDeckList: 'Danh sách mới',
+      editDeckList: 'Sửa danh sách',
       learnList: 'Học',
       study: 'Phiên học',
       categoriesList: 'Danh mục',
@@ -335,6 +337,83 @@ const messages: Catalogue = {
       message: 'Hiện không thể mời cà phê. Vui lòng thử lại sau.',
     },
   },
+  deckLists: {
+    filterButton: {
+      a11yLabel: 'Lọc theo danh sách bộ thẻ',
+    },
+    deckListArea: {
+      groupA11yLabel: 'Danh sách bộ thẻ',
+      allButton: 'Tất cả',
+      manageButtonA11yLabel: 'Quản lý danh sách',
+      manageButtonA11yHint: 'Hiện, ẩn, thêm và sửa danh sách',
+      closeButtonA11yLabel: 'Đóng danh sách bộ thẻ',
+      closeButtonA11yHint: 'Bỏ bộ lọc và ẩn các danh sách',
+    },
+    manageListsDialog: {
+      title: 'Quản lý danh sách bộ thẻ',
+      hint: 'Danh sách bị ẩn sẽ không hiện trong bộ lọc.',
+      emptyHint: 'Chưa có danh sách nào. Hãy tạo một danh sách để lọc các bộ thẻ.',
+      defaultPill: 'Mặc định',
+      allToggleA11yLabel: 'Tất cả, danh sách mặc định',
+      toggleA11yHint: 'Hiện hoặc ẩn danh sách này trong bộ lọc',
+      editButtonA11yLabel: 'Sửa {name}',
+      newListButton: 'Danh sách mới',
+    },
+    deckListEditScreen: {
+      saveButtonA11yLabel: 'Lưu danh sách',
+      nameField: 'Tên',
+      nameCounter: '{length}/{max}',
+      nameErrors: {
+        empty: 'Nhập tên.',
+        tooLong: {
+          other: 'Dùng tối đa {count} ký tự.',
+        },
+        duplicate: 'Đã có danh sách với tên này.',
+      },
+      categoriesHeading: 'Danh mục',
+      categoriesCaption: 'Mọi bộ thẻ thuộc danh mục đã chọn đều nằm trong danh sách.',
+      decksHeading: 'Bộ thẻ',
+      decksCaption: 'Các bộ thẻ bạn chọn cũng nằm trong danh sách.',
+      selectedCount: {
+        other: 'Đã chọn {count}',
+      },
+      noDecksHint: 'Bạn chưa có bộ thẻ nào.',
+    },
+    checkRow: {
+      a11yLabel: '{name}, {details}',
+    },
+    listOptionsMenu: {
+      triggerA11yLabel: 'Tùy chọn danh sách',
+      deleteItem: 'Xóa danh sách',
+    },
+    deleteDeckListAlert: {
+      title: 'Xóa danh sách?',
+      message: '"{name}" sẽ bị xóa. Các bộ thẻ, danh mục và thống kê của bạn không bị ảnh hưởng.',
+    },
+    discardChangesAlert: {
+      title: 'Bỏ thay đổi?',
+      messageNew: 'Danh sách này chưa được lưu.',
+      messageEdit: 'Các chỉnh sửa của danh sách này chưa được lưu.',
+    },
+    listNotFound: {
+      title: 'Không tìm thấy danh sách',
+      message: 'Danh sách này đã bị xóa.',
+    },
+    listEmptyState: {
+      decksTitle: 'Không có bộ thẻ trong danh sách này',
+      decksMessage: 'Chưa có bộ thẻ nào trong "{name}". Hãy sửa danh sách để thêm.',
+      sessionsTitle: 'Không có phiên trong danh sách này',
+      sessionsMessage: 'Không có phiên nào để hiển thị cho các bộ thẻ trong "{name}".',
+      showAllButton: 'Hiện tất cả',
+    },
+    searchEmptyState: {
+      messageInList: 'Không có kết quả nào khớp với "{query}" trong "{name}".',
+    },
+    statTile: {
+      decksCaptionInList: 'Trong "{name}"',
+      totalCardsCaptionInList: 'Trong các bộ thẻ của "{name}"',
+    },
+  },
   community: {
     title: 'Bộ thẻ của cộng đồng',
     searchPlaceholder: 'Tìm bộ thẻ của cộng đồng',
@@ -506,6 +585,7 @@ const messages: Catalogue = {
     },
     headerToolbar: {
       clearCompletedItem: 'Gỡ các phiên đã hoàn thành',
+      discardUncompletedItem: 'Bỏ các phiên chưa hoàn thành',
     },
     emptyState: {
       noSessionsTitle: 'Chưa có phiên học',
@@ -527,11 +607,25 @@ const messages: Catalogue = {
         other:
           'Gỡ {count} phiên đã hoàn thành khỏi danh sách này? Kết quả vẫn được giữ trong Thống kê.',
       },
+      messageInList: {
+        other: 'Gỡ {count} phiên đã hoàn thành của tất cả bộ thẻ, không chỉ của "{name}"? Kết quả vẫn được giữ trong Thống kê.',
+      },
     },
     discardSessionAlert: {
       title: 'Bỏ phiên học',
       message:
         'Bỏ phiên chưa hoàn thành của "{deckName}"? Các câu trả lời của phiên cũng bị xóa khỏi Thống kê.',
+    },
+    discardUncompletedSessionsAlert: {
+      title: 'Bỏ các phiên chưa hoàn thành',
+      nothingToDiscard: 'Không có phiên chưa hoàn thành để bỏ.',
+      message: {
+        other:
+          'Bỏ {count} phiên chưa hoàn thành? Các câu trả lời của các phiên cũng bị xóa khỏi Thống kê. Không thể hoàn tác.',
+      },
+      messageInList: {
+        other: 'Bỏ {count} phiên chưa hoàn thành của tất cả bộ thẻ, không chỉ của "{name}"? Các câu trả lời của các phiên cũng bị xóa khỏi Thống kê. Không thể hoàn tác.',
+      },
     },
     clearSessionAlert: {
       title: 'Gỡ phiên học',

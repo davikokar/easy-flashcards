@@ -69,6 +69,8 @@ export const fr: Language = {
         decksList: 'Paquets',
         editDeck: 'Modifier le paquet',
         newDeck: 'Nouveau paquet',
+        newDeckList: 'Nouvelle liste',
+        editDeckList: 'Modifier la liste',
         learnList: 'Apprendre',
         study: 'Session',
         categoriesList: 'Catégories',
@@ -357,6 +359,85 @@ export const fr: Language = {
         message: "Offrir un café n'est pas possible pour le moment. Réessayez plus tard.",
       },
     },
+    deckLists: {
+      filterButton: {
+        a11yLabel: 'Filtrer par liste de paquets',
+      },
+      deckListArea: {
+        groupA11yLabel: 'Listes de paquets',
+        allButton: 'Tous',
+        manageButtonA11yLabel: 'Gérer les listes',
+        manageButtonA11yHint: 'Afficher, masquer, ajouter et modifier des listes',
+        closeButtonA11yLabel: 'Fermer les listes de paquets',
+        closeButtonA11yHint: 'Supprime le filtre et masque les listes',
+      },
+      manageListsDialog: {
+        title: 'Gérer les listes de paquets',
+        hint: 'Les listes masquées ne sont pas affichées dans le filtre.',
+        emptyHint: 'Aucune liste pour le moment. Créez-en une pour filtrer vos paquets.',
+        defaultPill: 'Par défaut',
+        allToggleA11yLabel: 'Tous, la liste par défaut',
+        toggleA11yHint: 'Affiche ou masque cette liste dans le filtre',
+        editButtonA11yLabel: 'Modifier {name}',
+        newListButton: 'Nouvelle liste',
+      },
+      deckListEditScreen: {
+        saveButtonA11yLabel: 'Enregistrer la liste',
+        nameField: 'Nom',
+        nameCounter: '{length}/{max}',
+        nameErrors: {
+          empty: 'Saisissez un nom.',
+          tooLong: {
+            one: 'Utilisez {count} caractère au maximum.',
+            other: 'Utilisez {count} caractères au maximum.',
+          },
+          duplicate: 'Une liste portant ce nom existe déjà.',
+        },
+        categoriesHeading: 'Catégories',
+        categoriesCaption: 'Tous les paquets d\'une catégorie choisie font partie de la liste.',
+        decksHeading: 'Paquets',
+        decksCaption: 'Les paquets que vous choisissez font aussi partie de la liste.',
+        selectedCount: {
+          one: '{count} sélectionné',
+          other: '{count} sélectionnés',
+        },
+        noDecksHint: 'Vous n\'avez pas encore de paquets.',
+      },
+      checkRow: {
+        a11yLabel: '{name}, {details}',
+      },
+      listOptionsMenu: {
+        triggerA11yLabel: 'Options de la liste',
+        deleteItem: 'Supprimer la liste',
+      },
+      deleteDeckListAlert: {
+        title: 'Supprimer la liste\u00a0?',
+        message: '«\u00a0{name}\u00a0» sera supprimée. Vos paquets, catégories et statistiques ne sont pas affectés.',
+      },
+      discardChangesAlert: {
+        title: 'Abandonner les modifications\u00a0?',
+        messageNew: 'Cette liste n\'a pas été enregistrée.',
+        messageEdit: 'Vos modifications de cette liste n\'ont pas été enregistrées.',
+      },
+      listNotFound: {
+        title: 'Liste introuvable',
+        message: 'Cette liste a été supprimée.',
+      },
+      listEmptyState: {
+        decksTitle: 'Aucun paquet dans cette liste',
+        decksMessage: 'Aucun paquet dans «\u00a0{name}\u00a0» pour le moment. Modifiez la liste pour en ajouter.',
+        sessionsTitle: 'Aucune session dans cette liste',
+        sessionsMessage: 'Aucune session à afficher pour les paquets de «\u00a0{name}\u00a0».',
+        showAllButton: 'Tout afficher',
+      },
+      searchEmptyState: {
+        messageInList: 'Aucun résultat pour «\u00a0{query}\u00a0» dans «\u00a0{name}\u00a0».',
+      },
+      statTile: {
+        decksCaptionInList: 'Dans «\u00a0{name}\u00a0»',
+        totalCardsCaptionInList: 'Dans les paquets de «\u00a0{name}\u00a0»',
+      },
+    },
     community: {
       title: 'Paquets de la communauté',
       searchPlaceholder: 'Rechercher des paquets de la communauté',
@@ -537,6 +618,7 @@ export const fr: Language = {
       },
       headerToolbar: {
         clearCompletedItem: 'Effacer les sessions terminées',
+        discardUncompletedItem: 'Abandonner les sessions inachevées',
       },
       emptyState: {
         noSessionsTitle: 'Aucune session pour le moment',
@@ -559,11 +641,28 @@ export const fr: Language = {
           other:
             'Retirer {count} sessions terminées de cette liste\u00a0? Leurs résultats restent dans les statistiques.',
         },
+        messageInList: {
+          one: 'Retirer {count} session terminée de tous les paquets, et pas seulement de «\u00a0{name}\u00a0»\u00a0? Ses résultats restent dans les statistiques.',
+          other: 'Retirer {count} sessions terminées de tous les paquets, et pas seulement de «\u00a0{name}\u00a0»\u00a0? Leurs résultats restent dans les statistiques.',
+        },
       },
       discardSessionAlert: {
         title: 'Abandonner la session',
         message:
           'Abandonner la session inachevée pour «\u00a0{deckName}\u00a0»\u00a0? Ses réponses sont aussi retirées des statistiques.',
+      },
+      discardUncompletedSessionsAlert: {
+        title: 'Abandonner les sessions inachevées',
+        nothingToDiscard: 'Aucune session inachevée à abandonner.',
+        message: {
+          one: 'Abandonner {count} session inachevée\u00a0? Ses réponses sont aussi retirées des statistiques. Cette action est irréversible.',
+          other:
+            'Abandonner {count} sessions inachevées\u00a0? Leurs réponses sont aussi retirées des statistiques. Cette action est irréversible.',
+        },
+        messageInList: {
+          one: 'Abandonner {count} session inachevée de tous les paquets, et pas seulement de «\u00a0{name}\u00a0»\u00a0? Ses réponses sont aussi retirées des statistiques. Cette action est irréversible.',
+          other: 'Abandonner {count} sessions inachevées de tous les paquets, et pas seulement de «\u00a0{name}\u00a0»\u00a0? Leurs réponses sont aussi retirées des statistiques. Cette action est irréversible.',
+        },
       },
       clearSessionAlert: {
         title: 'Effacer la session',

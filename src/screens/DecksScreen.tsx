@@ -5,14 +5,17 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import CustomSeparatorDialog from '../components/CustomSeparatorDialog';
 import DeckCard from '../components/DeckCard';
+import DeckListArea from '../components/DeckListArea';
 import EmptyState from '../components/EmptyState';
 import HeaderToolbar from '../components/HeaderToolbar';
+import ManageListsDialog from '../components/ManageListsDialog';
 import MenuSheet from '../components/MenuSheet';
 import SearchBar from '../components/SearchBar';
 import SessionSetupDialog from '../components/SessionSetupDialog';
 import { useT } from '../i18n/I18nProvider';
 import { useDecks } from '../state/DecksContext';
 import { DecksStackParamList, RootTabParamList } from '../navigation/types';
+import { useOpenDeckListEditor } from '../navigation/useOpenDeckListEditor';
 import { useOpenSettings } from '../navigation/useOpenSettings';
 import { Deck } from '../types';
 import {
@@ -23,6 +26,7 @@ import {
   summarizeSessionsByDeck,
 } from '../utils/stats';
 import { findCategory } from '../utils/categories';
+import { filterDecksByList, resolveActiveList, visibleDeckLists } from '../utils/deckLists';
 import {
   DeckExportOptions,
   EXPORT_FORMAT_NAMES,
@@ -52,10 +56,28 @@ const START_DEBOUNCE_MS = 1000;
 type ExportRequest = DeckExportOptions | { format: 'zip' };
 
 export default function DecksScreen({ navigation }: Props) {
-  const { decks, sessions, categories, error, addDeck, deleteDeck, setDeckCommunityId, startSession } =
-    useDecks();
+  const {
+    decks,
+    sessions,
+    categories,
+    deckLists,
+    allListVisible,
+    activeDeckListId,
+    listAreaOpen,
+    error,
+    addDeck,
+    deleteDeck,
+    setDeckCommunityId,
+    startSession,
+    selectDeckList,
+    openListArea,
+    closeListArea,
+    setDeckListVisible,
+    setAllListVisible,
+  } = useDecks();
   const t = useT();
   const openSettings = useOpenSettings();
+  const { openNew: openNewDeckList, openEdit: openEditDeckList } = useOpenDeckListEditor();
   const [isImporting, setIsImporting] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const shareInFlight = useRef(false);
@@ -63,6 +85,10 @@ export default function DecksScreen({ navigation }: Props) {
   const [openMenu, setOpenMenu] = useState<'add' | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [manageOpen, setManageOpen] = useState(false);
+  // Focus moves to the area when the Filter button disappears, and back when it returns.
+  const [focusArea, setFocusArea] = useState(false);
+  const [focusFilter, setFocusFilter] = useState(false);
   // The deck id stays set after the dialog closes so its title does not blank during the fade-out.
   const [setupDeckId, setSetupDeckId] = useState<string | null>(null);
   const [setupVisible, setSetupVisible] = useState(false);
@@ -76,7 +102,20 @@ export default function DecksScreen({ navigation }: Props) {
   const [isExportingDeck, setIsExportingDeck] = useState(false);
   const exportInFlight = useRef(false);
   const sessionsByDeck = useMemo(() => summarizeSessionsByDeck(sessions), [sessions]);
-  const visibleDecks = useMemo(() => filterByTitle(decks, query, deck => deck.name), [decks, query]);
+  const activeList = useMemo(
+    () => resolveActiveList(deckLists, activeDeckListId),
+    [deckLists, activeDeckListId],
+  );
+  const listDecks = useMemo(
+    () => filterDecksByList(decks, activeList, categories),
+    [decks, activeList, categories],
+  );
+  const visibleDecks = useMemo(
+    () => filterByTitle(listDecks, query, deck => deck.name),
+    [listDecks, query],
+  );
+  const visibleLists = useMemo(() => visibleDeckLists(deckLists), [deckLists]);
+  const listIsEmpty = activeList !== null && listDecks.length === 0 && decks.length > 0;
 
   const closeSearch = useCallback(() => {
     setSearchOpen(false);
@@ -90,16 +129,58 @@ export default function DecksScreen({ navigation }: Props) {
     }
   }, [searchOpen, closeSearch]);
 
+  const showListArea = useCallback(() => {
+    setFocusArea(true);
+    setFocusFilter(false);
+    openListArea();
+  }, [openListArea]);
+  const hideListArea = useCallback(() => {
+    setFocusFilter(true);
+    setFocusArea(false);
+    closeListArea();
+  }, [closeListArea]);
+  const clearFocusArea = useCallback(() => setFocusArea(false), []);
+  const clearFocusFilter = useCallback(() => setFocusFilter(false), []);
+  const openManage = useCallback(() => setManageOpen(true), []);
+  const closeManage = useCallback(() => setManageOpen(false), []);
+  const newDeckList = useCallback(() => {
+    setManageOpen(false);
+    openNewDeckList();
+  }, [openNewDeckList]);
+  const editDeckList = useCallback(
+    (listId: string) => {
+      setManageOpen(false);
+      openEditDeckList(listId);
+    },
+    [openEditDeckList],
+  );
+  const showAllDecks = useCallback(() => selectDeckList(null), [selectDeckList]);
+  const clearQuery = useCallback(() => setQuery(''), []);
+
   const toolbar = useMemo(
     () => (
       <HeaderToolbar
         onSearch={toggleSearch}
         searchActive={searchOpen}
         searchLabel={t('decks.decksScreen.searchA11yLabel')}
+        onFilter={showListArea}
+        filterLabel={t('deckLists.filterButton.a11yLabel')}
+        filterHidden={listAreaOpen}
+        focusFilter={focusFilter}
+        onFocusSent={clearFocusFilter}
         onOpenSettings={openSettings}
       />
     ),
-    [toggleSearch, searchOpen, t, openSettings],
+    [
+      toggleSearch,
+      searchOpen,
+      showListArea,
+      listAreaOpen,
+      focusFilter,
+      clearFocusFilter,
+      t,
+      openSettings,
+    ],
   );
 
   useLayoutEffect(() => {
@@ -395,6 +476,18 @@ export default function DecksScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
+      {listAreaOpen ? (
+        <DeckListArea
+          lists={visibleLists}
+          showAll={allListVisible}
+          activeId={activeList ? activeList.id : null}
+          onSelect={selectDeckList}
+          onManage={openManage}
+          onClose={hideListArea}
+          focusOnMount={focusArea}
+          onFocusSent={clearFocusArea}
+        />
+      ) : null}
       {searchOpen ? (
         <SearchBar
           value={query}
@@ -411,7 +504,7 @@ export default function DecksScreen({ navigation }: Props) {
         contentContainerStyle={[
           styles.listContent,
           // No matches stays top-aligned: the keyboard overlays the bottom half of the list.
-          visibleDecks.length === 0 && decks.length === 0 && styles.listContentEmpty,
+          visibleDecks.length === 0 && (decks.length === 0 || listIsEmpty) && styles.listContentEmpty,
         ]}
         ListHeaderComponent={
           error ? <Text style={styles.error}>{t('decks.decksScreen.loadError')}</Text> : undefined
@@ -422,12 +515,26 @@ export default function DecksScreen({ navigation }: Props) {
               title={t('decks.decksScreen.emptyTitle')}
               message={t('decks.decksScreen.emptyMessage')}
             />
+          ) : activeList && listIsEmpty ? (
+            <EmptyState
+              title={t('deckLists.listEmptyState.decksTitle')}
+              message={t('deckLists.listEmptyState.decksMessage', { name: activeList.name })}
+              actionLabel={t('deckLists.listEmptyState.showAllButton')}
+              onAction={showAllDecks}
+            />
           ) : (
             <EmptyState
               title={t('common.search.noMatchesTitle')}
-              message={t('common.search.noMatchesMessage', { query: query.trim() })}
+              message={
+                activeList
+                  ? t('deckLists.searchEmptyState.messageInList', {
+                      query: query.trim(),
+                      name: activeList.name,
+                    })
+                  : t('common.search.noMatchesMessage', { query: query.trim() })
+              }
               actionLabel={t('common.search.clearSearchButton')}
-              onAction={() => setQuery('')}
+              onAction={clearQuery}
             />
           )
         }
@@ -532,6 +639,17 @@ export default function DecksScreen({ navigation }: Props) {
         onShuffledChange={setSetupShuffled}
         onStart={startFromSetup}
         onCancel={closeSessionSetup}
+      />
+
+      <ManageListsDialog
+        visible={manageOpen}
+        allVisible={allListVisible}
+        lists={deckLists}
+        onToggleAll={setAllListVisible}
+        onToggleList={setDeckListVisible}
+        onEdit={editDeckList}
+        onNew={newDeckList}
+        onClose={closeManage}
       />
     </View>
   );

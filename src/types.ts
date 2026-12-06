@@ -238,3 +238,22 @@ export type Category = {
   icon: CategoryIcon;
   createdAt: number;
 };
+
+/** A user-made set of decks, chosen one by one, by category, or both (ADR-0026). */
+export type DeckList = {
+  id: string;
+  /** Trimmed, as entered; user data, never translated. */
+  name: string;
+  deckIds: string[];
+  /** Default or custom category ids. */
+  categoryIds: string[];
+  /** Whether the list has a button in the list area. */
+  visible: boolean;
+  createdAt: number;
+};
+
+/** What the deck-lists key holds: whether All is shown, and the lists. */
+export type DeckListsData = {
+  allVisible: boolean;
+  lists: DeckList[];
+};

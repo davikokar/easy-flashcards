@@ -25,7 +25,10 @@ export type MenuIconName =
   | 'info'
   | 'cup'
   | 'lock'
-  | 'broom';
+  | 'broom'
+  | 'filter'
+  | 'eye'
+  | 'eyeOff';
 
 type Props = { name: MenuIconName; color: string; size?: number };
 
@@ -254,6 +257,29 @@ function Glyph({ name, color }: { name: MenuIconName; color: string }) {
           <View style={[styles.broomSparkleBar, styles.broomLargeDown, { backgroundColor: color }]} />
           <View style={[styles.broomSparkleBar, styles.broomSmallAcross, { backgroundColor: color }]} />
           <View style={[styles.broomSparkleBar, styles.broomSmallDown, { backgroundColor: color }]} />
+        </View>
+      );
+    case 'filter':
+      return (
+        <View style={styles.container}>
+          <View style={[styles.filterBar, { backgroundColor: color }]} />
+          <View style={[styles.filterCone, { borderTopColor: color }]} />
+          <View style={[styles.filterStem, { backgroundColor: color }]} />
+        </View>
+      );
+    case 'eye':
+      return (
+        <View style={styles.container}>
+          <View style={[styles.eyeLid, { borderColor: color }]} />
+          <View style={[styles.eyePupil, { backgroundColor: color }]} />
+        </View>
+      );
+    case 'eyeOff':
+      return (
+        <View style={styles.container}>
+          <View style={[styles.eyeLid, { borderColor: color }]} />
+          <View style={[styles.eyePupil, { backgroundColor: color }]} />
+          <View style={[styles.eyeSlash, { backgroundColor: color }]} />
         </View>
       );
   }
@@ -895,5 +921,51 @@ const styles = StyleSheet.create({
     left: 9.75,
     width: 1.5,
     height: 5,
+  },
+  // A funnel: a bar, a downward triangle, and a stem.
+  filterBar: {
+    position: 'absolute',
+    top: 3,
+    width: 16,
+    height: 2,
+    borderRadius: 1,
+  },
+  filterCone: {
+    position: 'absolute',
+    top: 5,
+    width: 0,
+    height: 0,
+    borderTopWidth: 6,
+    borderLeftWidth: 7,
+    borderRightWidth: 7,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+  },
+  filterStem: {
+    position: 'absolute',
+    top: 10,
+    width: 4,
+    height: 6,
+    borderRadius: 1,
+  },
+  eyeLid: {
+    position: 'absolute',
+    width: 18,
+    height: 11,
+    borderWidth: 1.5,
+    borderRadius: 5.5,
+  },
+  eyePupil: {
+    position: 'absolute',
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+  },
+  eyeSlash: {
+    position: 'absolute',
+    width: 20,
+    height: 2,
+    borderRadius: 1,
+    transform: [{ rotate: '45deg' }],
   },
 });
