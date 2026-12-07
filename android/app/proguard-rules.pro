@@ -8,3 +8,5 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
+# None needed: React Native, react-native-iap (Nitro) and react-native-svg ship consumer rules, and the
+# other native modules are kept through RN's @DoNotStrip rules. Add a rule only for a proven release crash.

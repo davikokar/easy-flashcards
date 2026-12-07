@@ -55,9 +55,11 @@ react {
 }
 
 /**
- * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
+ * Run R8 (shrink + obfuscate) on release builds; Play Console requires a minimum obfuscation percentage.
+ * shrinkResources stays off: RN loads bundled drawables (category icons) by name at runtime, which the
+ * resource shrinker cannot see.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -82,7 +84,7 @@ android {
         applicationId "com.davide.seddio.easyflashcards"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
+        versionCode 3
         versionName new groovy.json.JsonSlurper().parse(file("../../package.json")).version
     }
     signingConfigs {
