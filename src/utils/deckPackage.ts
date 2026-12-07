@@ -460,11 +460,15 @@ export function extractCssReferences(css: string): string[] {
 /**
  * The raw reference texts in one side of a card: the `src` of any element, the `href` of `link`
  * and `image`, and the `url(...)` of a `style` attribute or `<style>` element. Entities in
- * attribute values are decoded; the result is neither resolved nor de-duplicated.
+ * attribute values are decoded; the result is neither resolved nor de-duplicated. Elements named
+ * in `ignoredTags` (lower case) contribute nothing, neither their attributes nor a `<style>` body.
  */
-export function extractHtmlReferences(html: string): string[] {
+export function extractHtmlReferences(html: string, ignoredTags: readonly string[] = []): string[] {
   const references: string[] = [];
   scanTags(html, (tag, attributes, body) => {
+    if (ignoredTags.includes(tag)) {
+      return;
+    }
     for (const { name, value } of attributes) {
       if (
         name === 'src' ||

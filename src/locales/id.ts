@@ -708,6 +708,13 @@ const messages: Catalogue = {
       showQuestionA11yLabel: 'Tampilkan pertanyaan',
       showAnswerA11yLabel: 'Tampilkan jawaban',
     },
+    zoomButton: {
+      a11yLabel: 'Perbesar gambar',
+      a11yHint: 'Membuka gambar di sisi kartu ini dalam layar penuh',
+    },
+    imageViewer: {
+      a11yLabel: 'Penampil gambar',
+    },
     sessionSummary: {
       title: 'Sesi selesai',
       successRateA11yLabel: 'Tingkat keberhasilan {rate}',

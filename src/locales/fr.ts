@@ -747,6 +747,13 @@ export const fr: Language = {
         showQuestionA11yLabel: 'Afficher la question',
         showAnswerA11yLabel: 'Afficher la réponse',
       },
+      zoomButton: {
+        a11yLabel: "Agrandir l'image",
+        a11yHint: 'Ouvre en plein écran les images de ce côté de la carte',
+      },
+      imageViewer: {
+        a11yLabel: "Visionneuse d'images",
+      },
       sessionSummary: {
         title: 'Session terminée',
         successRateA11yLabel: 'Taux de réussite {rate}',

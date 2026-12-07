@@ -1,6 +1,8 @@
 import {
   CARD_PAGE_SCRIPT,
   CardTheme,
+  IMAGE_VIEWER_CONTENT_SECURITY_POLICY,
+  IMAGE_VIEWER_MAX_SCALE,
   MAX_FACE_DATA_URI_CHARS,
   SANITISER_REMOVED_ATTRIBUTES,
   SANITISER_REMOVED_TAGS,
@@ -9,6 +11,8 @@ import {
   buildContentSecurityPolicy,
   buildDeckStyle,
   buildFacesPayload,
+  buildImageViewerDocument,
+  faceImageUris,
   imageMimeType,
   indexDeckFiles,
   parseHeightMessage,
@@ -29,6 +33,8 @@ const theme: CardTheme = {
 };
 
 const NONCE = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+// Joined so the no-script-url lint rule does not see a literal.
+const SCRIPT_URL = 'javascript' + ':alert(1)';
 
 function textFile(path: string, text: string) {
   return { path, bytes: utf8Encode(text) };
@@ -300,6 +306,278 @@ describe('buildFacesPayload', () => {
 
     expect(Object.keys(face.images)).toHaveLength(1);
     expect(MAX_FACE_DATA_URI_CHARS).toBe(8 * 1048576);
+  });
+});
+
+describe('faceImageUris', () => {
+  const PNG = 'data:image/png;base64,AQID';
+  const SVG = 'data:image/svg+xml;base64,AQID';
+
+  type TestFile = { path: string; bytes: Uint8Array };
+
+  function faceOf(html: string, files: TestFile[] = [binaryFile('a.png', 1, 2, 3)], face = 0): string[] {
+    const payload = buildFacesPayload([html, html], indexDeckFiles(files), face);
+    return faceImageUris(payload.faces[face]);
+  }
+
+  it('lists the data uri of an img src', () => {
+    expect(faceOf('<img src="a.png">')).toEqual([PNG]);
+  });
+
+  it('lists the data uri of an svg image href', () => {
+    const files = [binaryFile('a.svg', 1, 2, 3)];
+
+    expect(faceOf('<svg><image href="a.svg"/></svg>', files)).toEqual([SVG]);
+    expect(faceOf('<svg><image xlink:href="a.svg"/></svg>', files)).toEqual([SVG]);
+  });
+
+  it('lists the images of a style attribute, as the page receives them', () => {
+    expect(faceOf('<div style="background:url(a.png)">x</div>')).toEqual([PNG]);
+  });
+
+  it('lists each image once, whatever the spelling of its reference', () => {
+    const html = '<img src="a.png"><img src="./a.png"><img src="a.png?v=2"><img src="a.png">';
+
+    expect(faceOf(html)).toEqual([PNG]);
+  });
+
+  it('keeps the order in which the face first refers to the images', () => {
+    const files = [binaryFile('a.png', 1), binaryFile('b.png', 2), binaryFile('c.jpg', 3)];
+    const html = '<img src="c.jpg"><img src="a.png"><img src="c.jpg"><img src="b.png">';
+
+    expect(faceOf(html, files)).toEqual([
+      'data:image/jpeg;base64,Aw==',
+      'data:image/png;base64,AQ==',
+      'data:image/png;base64,Ag==',
+    ]);
+  });
+
+  it('is empty for a face with no image', () => {
+    expect(faceOf('plain <b>text</b>')).toEqual([]);
+    expect(faceOf('')).toEqual([]);
+  });
+
+  it('leaves out a missing file, a file that is not an image and a reference that is not a deck file', () => {
+    const files = [textFile('site.css', '.a{}')];
+    const html =
+      '<img src="gone.png"><img src="site.css"><img src="http://example.com/a.png"><img src="data:image/png;base64,AAAA">';
+
+    expect(faceOf(html, files)).toEqual([]);
+  });
+
+  it('leaves out an svg over its size cap', () => {
+    const files = [{ path: 'big.svg', bytes: new Uint8Array(MAX_SVG_BYTES + 1) }];
+
+    expect(faceOf('<img src="big.svg">', files)).toEqual([]);
+  });
+
+  it('leaves out an image the face budget cannot take', () => {
+    const files = [{ path: 'big.png', bytes: new Uint8Array(3 * 1048576) }];
+    // Each distinct spelling costs its own characters; the third does not fit.
+    const html = ['big.png', './big.png', 'x/../big.png'].map(src => `<img src="${src}">`).join('');
+
+    expect(faceOf(html, files)).toEqual(['data:image/png;base64,' + 'AAAA'.repeat(1048576)]);
+  });
+
+  it('leaves out an image that only the deck CSS refers to', () => {
+    const files = [binaryFile('a.png', 1, 2, 3), textFile('site.css', '.card { background: url(a.png) }')];
+
+    expect(faceOf('<b>text</b>', files)).toEqual([]);
+  });
+
+  it('gives each face its own images', () => {
+    const files = [binaryFile('a.png', 1), binaryFile('b.png', 2)];
+    const payload = buildFacesPayload(['<img src="a.png">', '<img src="b.png">'], indexDeckFiles(files));
+
+    expect(faceImageUris(payload.faces[0])).toEqual(['data:image/png;base64,AQ==']);
+    expect(faceImageUris(payload.faces[1])).toEqual(['data:image/png;base64,Ag==']);
+  });
+
+  it('is empty for no face', () => {
+    expect(faceImageUris(undefined)).toEqual([]);
+  });
+
+  it('only lists what the viewer would show', () => {
+    expect(
+      faceImageUris({
+        html: '<img src="x"><img src="y"><img src="z"><img src="not-in-payload">',
+        images: { x: SCRIPT_URL, y: PNG, z: 'data:text/html;base64,AA==' },
+      }),
+    ).toEqual([PNG]);
+  });
+
+  it('ignores a payload image the face html does not refer to', () => {
+    expect(faceImageUris({ html: 'text', images: { 'a.png': PNG } })).toEqual([]);
+    expect(faceImageUris({ html: '<img src="constructor">', images: {} })).toEqual([]);
+  });
+
+  describe('references in elements the page removes', () => {
+    const removed = [
+      ['a style element', '<style>.x { background: url(a.png) }</style>'],
+      ['a link', '<link rel="icon" href="a.png">'],
+      ['a video src', '<video src="a.png"></video>'],
+      ['an audio src', '<audio src="a.png"></audio>'],
+      ['a source src', '<source src="a.png">'],
+      ['an iframe src', '<iframe src="a.png"></iframe>'],
+      ['an embed src', '<embed src="a.png">'],
+      ['an input src', '<input type="image" src="a.png">'],
+      ['a script src', '<script src="a.png"></script>'],
+      ['a style attribute on a removed element', '<video style="background:url(a.png)"></video>'],
+    ];
+
+    it.each(removed)('leaves out %s', (_name, html) => {
+      // The payload still carries the image, so the page can load it.
+      const payload = buildFacesPayload([html], indexDeckFiles([binaryFile('a.png', 1, 2, 3)]));
+      expect(payload.faces[0].images['a.png']).toBe(PNG);
+
+      expect(faceImageUris(payload.faces[0])).toEqual([]);
+    });
+
+    it('still lists a real img beside them', () => {
+      const html = '<style>p { background: url(a.png) }</style><video src="a.png"></video><img src="a.png">';
+
+      expect(faceOf(html)).toEqual([PNG]);
+    });
+
+    it('keeps order and de-duplication when removed elements sit between the images', () => {
+      const files = [binaryFile('a.png', 1), binaryFile('b.png', 2), binaryFile('c.jpg', 3)];
+      const html =
+        '<link href="a.png"><img src="c.jpg"><video src="b.png"></video><img src="a.png">' +
+        '<img src="c.jpg"><style>p { background: url(b.png) }</style><img src="b.png">';
+
+      expect(faceOf(html, files)).toEqual([
+        'data:image/jpeg;base64,Aw==',
+        'data:image/png;base64,AQ==',
+        'data:image/png;base64,Ag==',
+      ]);
+    });
+
+    it('is case-insensitive about the removed tag', () => {
+      expect(faceOf('<VIDEO SRC="a.png"></VIDEO>')).toEqual([]);
+    });
+  });
+});
+
+describe('buildImageViewerDocument', () => {
+  const PNG = 'data:image/png;base64,AQID';
+  const SVG = 'data:image/svg+xml;base64,AQID';
+  const JPEG = 'data:image/jpeg;base64,AQID';
+  const BACKGROUND = '#0f1115';
+
+  it('builds no page for no image', () => {
+    expect(buildImageViewerDocument([], BACKGROUND)).toBeNull();
+  });
+
+  it('builds no page when no image is valid', () => {
+    expect(buildImageViewerDocument(['http://example.com/a.png', 'nonsense'], BACKGROUND)).toBeNull();
+  });
+
+  it('has the policy of a face minus script-src, and no script anywhere', () => {
+    const html = buildImageViewerDocument([PNG, SVG, JPEG], BACKGROUND) as string;
+
+    expect(IMAGE_VIEWER_CONTENT_SECURITY_POLICY).toBe(
+      "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+    );
+    expect(html).toContain(
+      `<meta http-equiv="Content-Security-Policy" content="${IMAGE_VIEWER_CONTENT_SECURITY_POLICY}">`,
+    );
+    expect(html).not.toContain('script-src');
+    expect(html).not.toMatch(/script/i);
+    expect(html).not.toMatch(/<(?:iframe|object|embed|link|form)/i);
+  });
+
+  it('puts the policy before anything it governs', () => {
+    const html = buildImageViewerDocument([PNG], BACKGROUND) as string;
+
+    expect(html.indexOf('Content-Security-Policy')).toBeLessThan(html.indexOf('<style>'));
+    expect(html.indexOf('Content-Security-Policy')).toBeLessThan(html.indexOf('<img'));
+  });
+
+  it('lets the user zoom', () => {
+    const html = buildImageViewerDocument([PNG], BACKGROUND) as string;
+
+    expect(IMAGE_VIEWER_MAX_SCALE).toBeGreaterThan(1);
+    expect(html).toContain('width=device-width');
+    expect(html).toContain('user-scalable=yes');
+    expect(html).toContain(`maximum-scale=${IMAGE_VIEWER_MAX_SCALE}`);
+    expect(html).not.toContain('user-scalable=no');
+  });
+
+  it('stacks the images in order, each fitting the width', () => {
+    const html = buildImageViewerDocument([SVG, PNG, JPEG], BACKGROUND) as string;
+
+    expect(html.match(/<img /g)).toHaveLength(3);
+    expect(html.indexOf(SVG)).toBeLessThan(html.indexOf(PNG));
+    expect(html.indexOf(PNG)).toBeLessThan(html.indexOf(JPEG));
+    expect(html).toContain('max-width: 100%; height: auto');
+    expect(html).toContain(`background: ${BACKGROUND}`);
+  });
+
+  it('paints the page with the colour it is given', () => {
+    const html = buildImageViewerDocument([PNG], 'rgba(10, 20, 30, 0.5)') as string;
+
+    expect(html).toContain('background: rgba(10, 20, 30, 0.5);');
+    expect(html).not.toContain(BACKGROUND);
+  });
+
+  it('rejects a background that could leave the stylesheet', () => {
+    const unsafe = [
+      '#000; } img { display: none',
+      'red; background-image: url(http://example.com/a.png)',
+      '</style><b>',
+      'url("a.png")x;',
+      '',
+    ];
+
+    for (const value of unsafe) {
+      expect(() => buildImageViewerDocument([PNG], value)).toThrow(RangeError);
+    }
+  });
+
+  it('shows a repeated image once', () => {
+    const html = buildImageViewerDocument([PNG, PNG], BACKGROUND) as string;
+
+    expect(html.match(/<img /g)).toHaveLength(1);
+  });
+
+  it('emits only base64 data uris of svg, png and jpeg', () => {
+    const bad = [
+      'data:image/gif;base64,AQID',
+      'data:image/webp;base64,AQID',
+      'data:text/html;base64,AQID',
+      'data:image/png,AQID',
+      'data:image/png;base64,AQ"onerror="x',
+      'data:image/png;base64,AQ ID',
+      'DATA:image/png;base64,AQID',
+      ' data:image/png;base64,AQID',
+      SCRIPT_URL,
+      'images/a.png',
+      '',
+    ];
+
+    const html = buildImageViewerDocument([...bad, PNG], BACKGROUND) as string;
+
+    expect(html.match(/<img /g)).toHaveLength(1);
+    expect(html).toContain(`<img src="${PNG}" alt="">`);
+    expect(html).not.toContain('onerror');
+    expect(html).not.toContain('gif');
+    expect(html).not.toContain('javascript');
+  });
+
+  it('keeps the characters of a real base64 payload', () => {
+    const uri = 'data:image/png;base64,+/Az09az+/==';
+
+    expect(buildImageViewerDocument([uri], BACKGROUND)).toContain(`src="${uri}"`);
+  });
+
+  it('shows what a face offers: both are built from the same payload', () => {
+    const index = indexDeckFiles([binaryFile('a.png', 1, 2, 3), binaryFile('b.svg', 4, 5, 6)]);
+    const payload = buildFacesPayload(['<img src="a.png"><svg><image href="b.svg"/></svg>', 'text'], index);
+
+    const front = buildImageViewerDocument(faceImageUris(payload.faces[0]), BACKGROUND) as string;
+
+    expect(front.match(/<img /g)).toHaveLength(2);
+    expect(buildImageViewerDocument(faceImageUris(payload.faces[1]), BACKGROUND)).toBeNull();
   });
 });
 

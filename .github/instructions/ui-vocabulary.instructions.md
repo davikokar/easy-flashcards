@@ -158,8 +158,8 @@ screen can add items without `AppMenu` gaining store knowledge: each root screen
 - **Menu icon** (`MenuIcon`): the small glyph on a menu item, and also used outside menus (the
   **Header toolbar**, the **Search bar**, the **Card search field**, the **Sort button**, the
   **Deck meta row**, the **Session card footer**, the **Stat tiles**, the **Remove card button**, the
-  **Clear swipe area**, the **Discard swipe area**, the **Deck list area** and the **Manage lists
-  dialog**). The available names
+  **Clear swipe area**, the **Discard swipe area**, the **Deck list area**, the **Manage lists
+  dialog**, the **Zoom button** and the **Image viewer**). The available names
   are the `MenuIconName` type in
   [src/components/MenuIcons.tsx](../../src/components/MenuIcons.tsx), and every glyph is drawn from
   nested `View`s. An optional `size` scales a glyph from its 20-point grid. **Reuse an existing
@@ -183,6 +183,10 @@ screen can add items without `AppMenu` gaining store knowledge: each root screen
   round pupil) and `eyeOff` (the same eye with a slash from its upper left to its lower right) are the two states of the **Visibility toggle**: shown and hidden in the
   **Deck list area**. They mean nothing else here. The **Manage lists button** is `settings`,
   the **Edit list button** is `edit` (the pencil) and the **Close lists button** is `close`.
+  `zoomIn` (the `search` lens with a plus drawn inside it — two 1.5-point bars, 5 points long,
+  centred in the lens) is the **Zoom button**'s glyph and means enlarging an image; it is not
+  `search`, which matches text, and the plus is what tells them apart. The **Image viewer**'s
+  **Close button** is `close`.
 - **Export sample deck dialog** (in `AppMenu`): the centred `Modal` explaining the two sample
   files it saves, a CSV and a JSON of the same deck — how the CSV is laid out, what the JSON adds
   back, and that basic HTML is allowed, in a body that scrolls — with **Export** and **Cancel**
@@ -957,7 +961,68 @@ The densest screen in the app, and the one with vocabulary worth being precise a
   are **roles, not card fields**: the front is always labelled `QUESTION` and the back `ANSWER`,
   whichever of the card's fields each shows. In an **inverted session** the front therefore shows
   the card's answer under `QUESTION`; the **Inverted pill** is what explains it. Do not relabel
-  the faces by direction.
+  the faces by direction. For a deck with files it can carry a **Zoom button** as a **sibling** of
+  its tap-to-flip `Pressable`, drawn over the card and never inside the `Pressable`: tapping the
+  button does not flip the card, and a tap or swipe on the card never reaches the button, so a
+  screen reader focuses the two separately.
+- **Zoom button** (owner `zoomButton`, drawn by `FlipCard`, no component of its own): the small `zoomIn` button on the **Flip card**
+  that opens the **Image viewer**. Present **only when** the Study screen draws its faces as **Web
+  card faces** and the face **on screen** draws at least one image from the deck's files; a face
+  with none shows no button, and flipping to the other face shows or hides it for that face. A
+  reference inside a tag the face's sanitiser removes (such as `<style>`, `<link>` or `<video>`) is
+  not drawn, so it is not counted, and inline `<svg>` and inline `data:` images never count (see
+  **Image viewer**, *Not zoomable*). The question side
+  never offers the answer side's images. Labelled `Zoom image`, hint `Opens the images on this side
+  of the card full screen`, `accessibilityRole="button"`, with the label on the `Pressable` that
+  has the press handler. **Position**: the top-right corner of the card, 8 points from the card's
+  top and right edges, in the free corner opposite the `QUESTION` / `ANSWER` label, on top of the
+  face. **Size**: a 36-point `radius.md` rounded square with a 6-point hit slop, so a 48-point
+  touch target; icon-only, so it is the same at every font scale. **Colours**: `colors.background`
+  fill, `colors.border` outline, `colors.textMuted` 20-point glyph. The fill is darker than both
+  faces (`surface`, `surfaceAlt`) so the button reads on either; that is why it is **not** the
+  **Header toolbar** buttons' `colors.surface` fill, which would vanish into the question face.
+  The outline, glyph, size and corner radius are the Header toolbar's, because it is the same kind
+  of control; a pressed state dims it to half opacity. Pressing it **records
+  nothing**: no answer, no counter, no `fixedCardIds`, no session change, and it does not flip the
+  card or enable the **Answer buttons**. It works the same in review mode. An outlined icon
+  button, not a filled **Button**.
+  ([ADR-0024](../../docs/architecture/decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md)
+  Amendment 3.)
+- **Image viewer** (`ImageViewer`, owner `imageViewer`): the full-screen `Modal` the **Zoom button**
+  opens, holding a script-free sandboxed WebView that shows **only the images of the face that was
+  on screen**, one under another in the order the face refers to them, as wide as the screen at
+  most, with pinch and pan zoom up to 5 times the fitted size (and the WebView's built-in
+  double-tap zoom). It is the only WebView outside a card face. **Not a dialog**: it is not one of
+  the dialogs counted under *Header and menus*, takes no `Cancel` and asks nothing; and not the
+  **Menu sheet**, which is the app's one menu surface. **Layout**: full screen, fading in, opaque
+  `colors.background` on the `Modal`'s root and on the WebView, and the page is built with the same
+  colour (`buildImageViewerDocument` takes it as its second argument), so there is no seam between
+  them. It is a theme token, not a raw colour, and **no scrim**, since it covers the screen rather
+  than dimming it. It covers the card, the swipe
+  and the **Answer buttons**, and the Study screen is not visible behind
+  it. Top to bottom, a **top bar** and the WebView. The top bar is as high as its **Close
+  button**'s touch target, 48 points, plus the top safe-area inset, with `spacing.md` side padding,
+  and holds the **Close button** at the **right**, where the Zoom button was; the WebView fills
+  the rest, above the bottom safe-area inset, so the bar never covers an image. It is drawn under
+  the status bar (translucent), so both insets come from `useSafeAreaInsets()`. The root carries
+  `accessibilityViewIsModal` and the label `Image viewer`, and the **Close button** comes first in
+  reading order.
+  - **Close button** (of the **Image viewer**, owner `imageViewer`, text `common.actions.close`): the
+    `close` glyph in a 36-point, `radius.md` bordered square with a 6-point hit slop, so a 48-point
+    touch target — `colors.surface` fill, `colors.border` outline, `colors.textMuted` 20-point
+    glyph, the **Header toolbar**'s look — labelled `Close`, `accessibilityRole="button"`.
+    Closes the viewer, and so does Android **Back** (`onRequestClose`). Not the **Close search
+    button** or the **Close lists button**, which are in other areas, and not the **Answer icon**
+    `cross`.
+  - **Closing and failing**: closing returns to the same card and the same face, unchanged. The
+    viewer closes by itself, with no message, when its WebView errors, gets an HTTP error or loses
+    its render process, and when no image is left to show (it renders nothing and closes at once).
+    It never shows an error page. Closing this way does not switch the Study screen's faces to
+    **Rich text**. **Opening it records nothing**, in a session or in a review.
+  - **Not zoomable**: inline `<svg>` drawings, background images from the deck's CSS files, and
+    inline `data:` images written directly in the card's HTML. The face draws them, but they are
+    not images it refers to in the deck's files, so the viewer never offers them; a face with only
+    those shows no **Zoom button**.
 - **Answer buttons**: three **icon-only** Buttons side by side at the bottom, in this order: **Not
   ok** (danger, cross), **Okeish** (warning, question mark), **Ok** (success, tick). They have no
   visible text; the accessibility labels are `Not ok`, `Okeish`, and `Ok`. They are **disabled
@@ -1531,7 +1596,9 @@ and the words appear only in accessibility labels.
 - **Web card face** (`WebCardFace`): one face of the **Flip card** drawn by a sandboxed WebView
   instead of **Rich text**, for a deck that has files only ([ADR-0024](../../docs/architecture/decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md)).
   It shows the card's images and the deck's CSS, takes no touches (tap and swipe behave as for
-  **Rich text**), and is read by a screen reader as the face's plain text. It is on the Study
+  **Rich text**), and is read by a screen reader as the face's plain text. Because it takes no
+  touches it cannot zoom: the **Zoom button** and **Image viewer** on the **Flip card** are how an
+  image is enlarged. It is on the Study
   screen only; lists and previews keep **Rich text**. It becomes **Rich text** — for the rest of
   the Study screen when the WebView errors or its page cannot be built, and for that one face
   when its page never reports a height. Not a different card: the **Flip card** is the same.
@@ -1568,7 +1635,7 @@ These are constraints, not suggestions. Each one is load-bearing somewhere.
   separator dialog, the Language dialog and the Manage lists dialog — a translucent
   black has to dim whatever is underneath, so
   it cannot be one of the opaque theme colours. Reuse that value for any new modal; do not pick a
-  second one.
+  second one. The **Image viewer** is not an exception: its background is `colors.background`.
 - **Every control needs an accessibility label on the same element as its press handler**, not on
   the child that draws it. `Button` and the menu items set `accessibilityRole="button"`; a bare
   `Pressable` needs both.

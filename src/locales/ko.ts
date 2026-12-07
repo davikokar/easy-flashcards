@@ -703,6 +703,13 @@ const messages: Catalogue = {
       showQuestionA11yLabel: '질문 보기',
       showAnswerA11yLabel: '답 보기',
     },
+    zoomButton: {
+      a11yLabel: '이미지 확대',
+      a11yHint: '카드 이 면의 이미지를 전체 화면으로 엽니다',
+    },
+    imageViewer: {
+      a11yLabel: '이미지 뷰어',
+    },
     sessionSummary: {
       title: '세션 완료',
       successRateA11yLabel: '성공률 {rate}',

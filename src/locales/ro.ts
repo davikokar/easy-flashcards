@@ -773,6 +773,13 @@ export const ro: Language = {
         showQuestionA11yLabel: 'Arată întrebarea',
         showAnswerA11yLabel: 'Arată răspunsul',
       },
+      zoomButton: {
+        a11yLabel: 'Mărește imaginea',
+        a11yHint: 'Deschide imaginile de pe această parte a cardului pe tot ecranul',
+      },
+      imageViewer: {
+        a11yLabel: 'Vizualizator de imagini',
+      },
       sessionSummary: {
         title: 'Sesiune finalizată',
         successRateA11yLabel: 'Rata de succes {rate}',

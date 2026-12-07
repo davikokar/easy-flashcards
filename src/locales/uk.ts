@@ -790,6 +790,13 @@ const messages: Catalogue = {
       showQuestionA11yLabel: 'Показати запитання',
       showAnswerA11yLabel: 'Показати відповідь',
     },
+    zoomButton: {
+      a11yLabel: 'Збільшити зображення',
+      a11yHint: 'Відкриває зображення з цього боку картки на весь екран',
+    },
+    imageViewer: {
+      a11yLabel: 'Перегляд зображень',
+    },
     sessionSummary: {
       title: 'Сесію завершено',
       successRateA11yLabel: 'Успішність {rate}',

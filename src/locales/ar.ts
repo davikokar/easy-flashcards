@@ -838,6 +838,13 @@ const messages: Catalogue = {
       showQuestionA11yLabel: 'إظهار السؤال',
       showAnswerA11yLabel: 'إظهار الإجابة',
     },
+    zoomButton: {
+      a11yLabel: 'تكبير الصورة',
+      a11yHint: 'يفتح الصور الموجودة على هذا الوجه من البطاقة بملء الشاشة',
+    },
+    imageViewer: {
+      a11yLabel: 'عارض الصور',
+    },
     sessionSummary: {
       title: 'اكتملت الجلسة',
       successRateA11yLabel: 'نسبة النجاح {rate}',

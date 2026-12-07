@@ -59,7 +59,12 @@ each card.
   *Okeish* (question mark) and *Ok* (tick) — a progress indicator, and an end-of-session summary
   that offers to review the cards you missed or were unsure of, or to study the whole deck again
   (in deck order). Okeish counts as a review but not as a success. A deck's start button begins a
-  session over the whole deck in random order.
+  session over the whole deck in random order. On a card of a deck with files, a zoom button (a
+  magnifier) in the card's corner, shown when the side you are looking at shows images from the
+  deck's files, opens those images full screen, where you can pinch to zoom and pan; it shows only
+  that side's images, so it never gives the answer away, and it neither flips the card nor records
+  an answer. Images written into the card text itself (an inline drawing or a `data:` image) and
+  backgrounds from the deck's CSS cannot be zoomed.
 - **Session options**: *Start session with options* in a deck's menu lets you study the deck the
   other way round (each card's answer first, its question on the back), in deck order, or both.
   *Shuffle* starts ticked and *Inverted* unticked each time; untick *Shuffle* for deck order. A
@@ -244,8 +249,8 @@ script from the card and loads nothing from the network; everywhere else an imag
 `alt` text, or `[image]`.
 
 **Not yet seen on a device**: none of the package features — zip import and export, the web view
-card faces, and sharing or downloading a package — has yet been run on a phone; only their pure
-rules are unit-tested.
+card faces, zooming a card's images, and sharing or downloading a package — has yet been run on a
+phone; only their pure rules are unit-tested.
 
 **Limits**: a package picked from the device may be up to 25 MB, with at most 2,000 entries,
 50 MB once unpacked, 10 MB per file, 5 MB for the deck file and 1 MB per SVG. A zip that is
@@ -317,7 +322,7 @@ with `npm run android`; reloading the JavaScript in Metro is not enough. The fir
 | --- | --- |
 | [src/navigation](src/navigation) | Bottom tabs + per-tab native stacks |
 | [src/screens](src/screens) | One file per screen: decks, sessions and study, categories, statistics |
-| [src/components](src/components) | Flip card, HTML renderer, buttons, progress bars, the session history chart, the session card's swipe to clear or discard, the deck list row and its dialog, dialogs, category tiles, squares and pickers, colour sliders |
+| [src/components](src/components) | Flip card, the web view card face and image viewer, HTML renderer, buttons, progress bars, the session history chart, the session card's swipe to clear or discard, the deck list row and its dialog, dialogs, category tiles, squares and pickers, colour sliders |
 | [src/state](src/state) | Context store (`DecksContext.tsx`) over a pure reducer (`reducer.ts`), auto-persisting |
 | [src/storage](src/storage) | AsyncStorage read/write with defensive normalisation, one module per key |
 | [src/services](src/services) | Document picker + file read + CSV or JSON parsing; deck and sample deck export through the save dialog; reading the device language; share, store, mail and link hand-offs; the in-app tip purchase; the community decks' network calls and the author identity |

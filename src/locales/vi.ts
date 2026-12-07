@@ -701,6 +701,13 @@ const messages: Catalogue = {
       showQuestionA11yLabel: 'Hiện câu hỏi',
       showAnswerA11yLabel: 'Hiện câu trả lời',
     },
+    zoomButton: {
+      a11yLabel: 'Phóng to hình ảnh',
+      a11yHint: 'Mở các hình ảnh ở mặt này của thẻ ở chế độ toàn màn hình',
+    },
+    imageViewer: {
+      a11yLabel: 'Trình xem hình ảnh',
+    },
     sessionSummary: {
       title: 'Hoàn thành phiên',
       successRateA11yLabel: 'Tỷ lệ thành công {rate}',

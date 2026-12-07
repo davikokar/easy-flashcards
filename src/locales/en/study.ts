@@ -27,6 +27,13 @@ export const study = {
     showQuestionA11yLabel: 'Show question',
     showAnswerA11yLabel: 'Show answer',
   },
+  zoomButton: {
+    a11yLabel: 'Zoom image',
+    a11yHint: 'Opens the images on this side of the card full screen',
+  },
+  imageViewer: {
+    a11yLabel: 'Image viewer',
+  },
   sessionSummary: {
     title: 'Session complete',
     successRateA11yLabel: 'Success rate {rate}',

@@ -1,10 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import ImageViewer from './ImageViewer';
+import MenuIcon from './MenuIcons';
 import RichText from './RichText';
 import WebCardFace, { WebFaceSource } from './WebCardFace';
 import { useT } from '../i18n/I18nProvider';
 import { colors, radius, spacing } from '../theme';
-import { CardTheme } from '../utils/cardDocument';
+import { CardTheme, buildFacesPayload, faceImageUris } from '../utils/cardDocument';
 
 const CARD_FONT_SIZE = 20;
 const CARD_LINE_HEIGHT = 28;
@@ -31,10 +33,26 @@ type Props = {
   webFaces?: WebFaceSource | null;
 };
 
+const ZOOM_BUTTON_SIZE = 36;
+const ZOOM_BUTTON_HIT_SLOP = 6;
+const ZOOM_BUTTON_INSET = spacing.sm;
+
+// The image viewer shows the images of one face, as the face's own WebView page received them.
+function imagesOfFace(html: string, webFaces: WebFaceSource | null | undefined): string[] {
+  return webFaces ? faceImageUris(buildFacesPayload([html], webFaces.index).faces[0]) : [];
+}
+
 // Both faces mount with the card, so a WebView face is already loaded when flipped to and the swap stays native.
 export default function FlipCard({ front, back, flipped, onFlip, webFaces }: Props) {
   const t = useT();
   const progress = useRef(new Animated.Value(0)).current;
+  // The images the open Image viewer shows, fixed when it opened; null while it is closed.
+  const [viewerImages, setViewerImages] = useState<string[] | null>(null);
+  const frontImages = useMemo(() => imagesOfFace(front, webFaces), [front, webFaces]);
+  const backImages = useMemo(() => imagesOfFace(back, webFaces), [back, webFaces]);
+  const zoomImages = flipped ? backImages : frontImages;
+  const openViewer = useCallback(() => setViewerImages(zoomImages), [zoomImages]);
+  const closeViewer = useCallback(() => setViewerImages(null), []);
   const renderFace = (html: string) =>
     webFaces ? (
       <WebCardFace html={html} source={webFaces} theme={WEB_FACE_THEME} textStyle={styles.cardText} />
@@ -69,40 +87,74 @@ export default function FlipCard({ front, back, flipped, onFlip, webFaces }: Pro
   };
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={
-        flipped
-          ? t('study.flipCard.showQuestionA11yLabel')
-          : t('study.flipCard.showAnswerA11yLabel')
-      }
-      onPress={onFlip}
-      style={styles.pressable}>
-      <Animated.View style={[styles.card, styles.absoluteFill, frontStyle]}>
-        <Text style={styles.sideLabel}>{t('study.flipCard.questionLabel')}</Text>
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          {renderFace(front)}
-        </ScrollView>
-        <Text style={styles.hint}>{t('study.flipCard.revealHint')}</Text>
-      </Animated.View>
+    <View style={styles.root}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={
+          flipped
+            ? t('study.flipCard.showQuestionA11yLabel')
+            : t('study.flipCard.showAnswerA11yLabel')
+        }
+        onPress={onFlip}
+        style={styles.pressable}>
+        <Animated.View style={[styles.card, styles.absoluteFill, frontStyle]}>
+          <Text style={styles.sideLabel}>{t('study.flipCard.questionLabel')}</Text>
+          <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+            {renderFace(front)}
+          </ScrollView>
+          <Text style={styles.hint}>{t('study.flipCard.revealHint')}</Text>
+        </Animated.View>
 
-      <Animated.View style={[styles.card, styles.absoluteFill, styles.cardBack, backStyle]}>
-        <Text style={styles.sideLabel}>{t('study.flipCard.answerLabel')}</Text>
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          {renderFace(back)}
-        </ScrollView>
-        <Text style={styles.hint}>{t('study.flipCard.backHint')}</Text>
-      </Animated.View>
+        <Animated.View style={[styles.card, styles.absoluteFill, styles.cardBack, backStyle]}>
+          <Text style={styles.sideLabel}>{t('study.flipCard.answerLabel')}</Text>
+          <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+            {renderFace(back)}
+          </ScrollView>
+          <Text style={styles.hint}>{t('study.flipCard.backHint')}</Text>
+        </Animated.View>
 
-      {/* Keeps the pressable sized while both faces are absolutely positioned. */}
-      <View style={styles.spacer} />
-    </Pressable>
+        {/* Keeps the pressable sized while both faces are absolutely positioned. */}
+        <View style={styles.spacer} />
+      </Pressable>
+      {/* A sibling of the tap-to-flip Pressable, so pressing it never flips the card. */}
+      {zoomImages.length > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('study.zoomButton.a11yLabel')}
+          accessibilityHint={t('study.zoomButton.a11yHint')}
+          hitSlop={ZOOM_BUTTON_HIT_SLOP}
+          onPress={openViewer}
+          style={({ pressed }) => [styles.zoomButton, pressed && styles.zoomButtonPressed]}>
+          <MenuIcon name="zoomIn" color={colors.textMuted} />
+        </Pressable>
+      ) : null}
+      {viewerImages !== null ? <ImageViewer imageUris={viewerImages} onClose={closeViewer} /> : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   pressable: {
     flex: 1,
+  },
+  zoomButton: {
+    position: 'absolute',
+    top: ZOOM_BUTTON_INSET,
+    right: ZOOM_BUTTON_INSET,
+    width: ZOOM_BUTTON_SIZE,
+    height: ZOOM_BUTTON_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+  },
+  zoomButtonPressed: {
+    opacity: 0.5,
   },
   spacer: {
     flex: 1,

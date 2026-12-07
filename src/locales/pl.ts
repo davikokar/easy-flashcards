@@ -798,6 +798,13 @@ export const pl: Language = {
         showQuestionA11yLabel: 'Pokaż pytanie',
         showAnswerA11yLabel: 'Pokaż odpowiedź',
       },
+      zoomButton: {
+        a11yLabel: 'Powiększ obraz',
+        a11yHint: 'Otwiera obrazy z tej strony fiszki na pełnym ekranie',
+      },
+      imageViewer: {
+        a11yLabel: 'Przeglądarka obrazów',
+      },
       sessionSummary: {
         title: 'Sesja zakończona',
         successRateA11yLabel: 'Skuteczność {rate}',

@@ -705,6 +705,13 @@ const messages: Catalogue = {
       showQuestionA11yLabel: '問題を表示',
       showAnswerA11yLabel: '答えを表示',
     },
+    zoomButton: {
+      a11yLabel: '画像を拡大',
+      a11yHint: 'カードのこの面にある画像を全画面で開きます',
+    },
+    imageViewer: {
+      a11yLabel: '画像ビューアー',
+    },
     sessionSummary: {
       title: 'セッション完了',
       successRateA11yLabel: '正答率{rate}',

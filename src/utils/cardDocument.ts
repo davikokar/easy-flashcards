@@ -307,6 +307,81 @@ export function buildCardDocument(input: CardDocumentInput): string {
 }
 
 // ---------------------------------------------------------------------------------------------
+// The Image viewer (ADR-0024 Amendment 3): a second page with no script, holding only images
+
+/** The most the Image viewer's page lets the user zoom in, as a viewport scale. */
+export const IMAGE_VIEWER_MAX_SCALE = 5;
+
+/** The only sources the Image viewer shows: an image of a type `imageMimeType` names, as base64. */
+const IMAGE_VIEWER_DATA_URI = /^data:image\/(?:svg\+xml|png|jpeg);base64,[A-Za-z0-9+/]*={0,2}$/;
+
+/** The viewer's policy: a face's, without `script-src`, so `default-src 'none'` blocks every script. */
+export const IMAGE_VIEWER_CONTENT_SECURITY_POLICY =
+  "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+
+/**
+ * The distinct images of one face, as `data:` URIs, in the order the face first refers to them: the
+ * ones its page received from `buildFacesPayload`, so a face over the budget, with a missing file
+ * or with no image gives an empty list. It is what the Zoom button asks, and what the Image viewer
+ * shows. References that only sit in an element the page script removes (`SANITISER_REMOVED_TAGS`)
+ * are skipped, as the page never draws them; so are the deck's CSS files, which belong to no face.
+ * An element nested inside a removed one is still counted, as the scan does not track nesting.
+ */
+export function faceImageUris(face: FacePayload | undefined): string[] {
+  if (face === undefined) {
+    return [];
+  }
+  const distinct = new Set<string>();
+  for (const reference of extractHtmlReferences(face.html, SANITISER_REMOVED_TAGS)) {
+    const key = reference.trim();
+    const uri = Object.prototype.hasOwnProperty.call(face.images, key) ? face.images[key] : undefined;
+    if (uri !== undefined && IMAGE_VIEWER_DATA_URI.test(uri)) {
+      distinct.add(uri);
+    }
+  }
+  return [...distinct];
+}
+
+function escapeAttribute(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/**
+ * The Image viewer's page: `imageUris` stacked top to bottom, each as wide as the page at most,
+ * on `backgroundColor` (a CSS colour, checked like the theme's; the caller passes the theme's), with
+ * a viewport that lets the user pinch up to `IMAGE_VIEWER_MAX_SCALE`. There is no script, and no
+ * card text or CSS. A URI that is not a base64 `data:` image of SVG, PNG or JPEG is dropped, and so
+ * is a repeat. Null when no image is left, so there is no page. Throws `RangeError` for a
+ * `backgroundColor` that is not a usable CSS value.
+ */
+export function buildImageViewerDocument(
+  imageUris: readonly string[],
+  backgroundColor: string,
+): string | null {
+  const background = cssToken(backgroundColor);
+  const images = [...new Set(imageUris)]
+    .filter(uri => IMAGE_VIEWER_DATA_URI.test(uri))
+    .map(uri => `<img src="${escapeAttribute(uri)}" alt="">`);
+  if (images.length === 0) {
+    return null;
+  }
+  return [
+    '<!DOCTYPE html>',
+    '<html><head>',
+    `<meta http-equiv="Content-Security-Policy" content="${IMAGE_VIEWER_CONTENT_SECURITY_POLICY}">`,
+    '<meta charset="utf-8">',
+    `<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=${IMAGE_VIEWER_MAX_SCALE}, user-scalable=yes">`,
+    '<style>',
+    `html, body { margin: 0; padding: 0; background: ${background}; }`,
+    'img { display: block; margin: 0 auto 16px; max-width: 100%; height: auto; }',
+    '</style>',
+    '</head><body>',
+    ...images,
+    '</body></html>',
+  ].join('\n');
+}
+
+// ---------------------------------------------------------------------------------------------
 // What the page tells the app
 
 /** A height the page reported, in CSS pixels, or null for anything that is not a finite positive number. */

@@ -167,6 +167,15 @@ for the required format and status rules.
 > the editing surface and the canonical form it saves — no deck id beside its own category's id —
 > and nothing persisted, the key, the loader or the reducer. ARCHITECTURE.md links to it now that
 > the work has landed.
+> ADR-0024 carries an Amendment 3, recorded ahead of the work that adds a **Zoom button** to the
+> Study screen's Flip card for a deck with files. With the owner's approval it widens ADR-0024's
+> "card faces only" scope by one exception: a full-screen **Image viewer**, a second sandboxed
+> WebView in a `Modal`, in `src/components/ImageViewer.tsx` — the only other importer of
+> `react-native-webview` — that runs no script, loads only the `data:` image URIs the face on
+> screen already carries, and is the only WebView that takes touches and zooms. Only the face on
+> screen is offered, so the question never shows the answer's images, and opening the viewer
+> records nothing. It changes nothing persisted. ARCHITECTURE.md links to it now that the work
+> has landed; none of it has been seen on a device.
 
 ### Index
 

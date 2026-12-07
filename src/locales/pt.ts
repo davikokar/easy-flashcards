@@ -739,6 +739,13 @@ export const pt: Language = {
         showQuestionA11yLabel: 'Mostrar pergunta',
         showAnswerA11yLabel: 'Mostrar resposta',
       },
+      zoomButton: {
+        a11yLabel: 'Ampliar imagem',
+        a11yHint: 'Abre as imagens deste lado do cartão em tela cheia',
+      },
+      imageViewer: {
+        a11yLabel: 'Visualizador de imagens',
+      },
       sessionSummary: {
         title: 'Sessão concluída',
         successRateA11yLabel: 'Taxa de acerto {rate}',

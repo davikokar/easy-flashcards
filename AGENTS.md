@@ -106,12 +106,21 @@ explain non-obvious decisions in short commit messages.
   ([ADR-0001](docs/architecture/decisions/0001-own-the-html-renderer.md)) — everywhere except the
   Study screen's card faces of a deck with files.
 - **WebView:** `react-native-webview` (native) renders those faces, imported only by
-  [src/components/WebCardFace.tsx](src/components/WebCardFace.tsx). The page — its Content
+  [src/components/WebCardFace.tsx](src/components/WebCardFace.tsx) and, for the one exception,
+  [src/components/ImageViewer.tsx](src/components/ImageViewer.tsx). The page — its Content
   Security Policy, the deck's CSS, images as `data:` URIs and the card HTML passed as data — is
   built by the pure [src/utils/cardDocument.ts](src/utils/cardDocument.ts), and the face's
   decisions by [src/utils/cardFaceView.ts](src/utils/cardFaceView.ts). Never import it from
-  `src/utils/` or anywhere else, never give it a URL, and never use it outside those faces
+  `src/utils/` or anywhere else, never give it a URL, and never use it outside those faces and the
+  one exception below
   ([ADR-0024](docs/architecture/decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md)).
+  The exception is the **Image viewer**, opened by the Flip card's **Zoom button**: a full-screen
+  WebView, also built by `cardDocument.ts`, that runs no script and shows only the images of the
+  face on screen that come from the deck's files and that the face draws, as the face's own
+  payload already holds them, so the user can pinch-zoom them.
+  It exists because the faces must stay touch-less for tap-to-flip and the swipes, and nothing
+  else in the app can draw a deck's SVG images; it is for the Study screen of a deck with files
+  only, and opening it records nothing (ADR-0024 Amendment 3).
 - **UI text: an in-repo typed catalogue
   ([ADR-0020](docs/architecture/decisions/0020-ui-text-translated-through-typed-catalogue.md)).**
   Every user-facing text the app has today lives in `src/locales/` (English, the source of the
@@ -619,8 +628,8 @@ These are not preferences. Each one cost a session.
   React Native 0.80 or later, and its Android build fails with `newArchEnabled` false. Its peer
   ranges are `*`, so npm will not warn on a React Native upgrade: check its supported versions by
   hand. It is native: installing or upgrading it needs a native rebuild, not a Metro reload. Only
-  `src/components/WebCardFace.tsx` imports it — never `src/utils/`, which Jest loads — and the
-  page script it runs cannot be tested under Jest.
+  `src/components/WebCardFace.tsx` and `src/components/ImageViewer.tsx` import it — never
+  `src/utils/`, which Jest loads — and the page script it runs cannot be tested under Jest.
 - **`fflate` resolves to a different build in each place.** Jest loads its Node build, while Metro
   and the Worker's bundler (no `node` condition) take the browser build. Its plain `inflateSync`
   into a fixed buffer drops overflow silently and its `unzipSync` reports no encryption flag, which
@@ -740,6 +749,10 @@ Recorded here so they are not rediscovered as surprises. The full list, with rea
   ([ADR-0023](docs/architecture/decisions/0023-deck-packages-zip-import-export-and-deck-files.md),
   [ADR-0024](docs/architecture/decisions/0024-sandboxed-webview-renders-card-faces-of-decks-with-files.md),
   [ADR-0025](docs/architecture/decisions/0025-community-deck-packages.md), each Amendment 1).
+  The Flip card's **Zoom button** and the **Image viewer** it opens landed without a device too:
+  pinch zoom with JavaScript off, the button's overlay beside tap-to-flip and the swipes, and a
+  screen reader's reach to both buttons are unobserved (ADR-0024 Amendment 3,
+  [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) §8).
 - **Deck lists have not been seen running, and their wiring is untested.** No device was attached
   when they landed. `src/utils/deckLists.ts`, the reducer's list actions and the loader are
   tested; the Filter button, the Deck list area, the Manage lists dialog, the New list and Edit
@@ -768,8 +781,10 @@ Recorded here so they are not rediscovered as surprises. The full list, with rea
   module under `src/locales/`, typed as the full catalogue with its own plural rule, plus its entry
   in `src/locales/index.ts` and its name in `LANGUAGE_NAMES` there (ADR-0020).
   The WebView rendering pattern was approved by the owner and is ADR-0024's, for the Study
-  screen's card faces of a deck with files only; using a WebView anywhere else, or letting one load
-  a URL, still needs asking, as does any permission a dependency merges in.
+  screen's card faces of a deck with files and, as its one exception, the script-free Image viewer
+  that zooms the images of the face on screen (Amendment 3); using a WebView anywhere else, or
+  letting one load a URL or run script in the Image viewer, still needs asking, as does any
+  permission a dependency merges in.
 - Changing a storage key, its shape, or what `/v1` means. This is the one class of mistake here
   that the user cannot recover from: it loses their decks and their history rather than failing a
   build.

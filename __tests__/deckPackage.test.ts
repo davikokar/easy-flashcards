@@ -757,6 +757,15 @@ describe('extractHtmlReferences', () => {
     expect(extractHtmlReferences('<style>p{}</style><img src="a.png">')).toEqual(['a.png']);
   });
 
+  it('skips the elements it is told to ignore, with their attributes and style body', () => {
+    const html =
+      '<style>p { background: url(s.png) }</style><VIDEO src="v.png" style="background:url(w.png)"></VIDEO>' +
+      '<link href="l.png"><img src="a.png"><div style="background:url(b.png)">x</div>';
+
+    expect(extractHtmlReferences(html, ['style', 'video', 'link'])).toEqual(['a.png', 'b.png']);
+    expect(extractHtmlReferences(html)).toEqual(['s.png', 'v.png', 'w.png', 'l.png', 'a.png', 'b.png']);
+  });
+
   it('returns nothing for plain text, an img with no src, and an unfinished tag', () => {
     expect(extractHtmlReferences('plain <b>text</b>')).toEqual([]);
     expect(extractHtmlReferences('<img alt="x">')).toEqual([]);

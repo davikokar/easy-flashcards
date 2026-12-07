@@ -724,6 +724,13 @@ const messages: Catalogue = {
       showQuestionA11yLabel: 'Soruyu göster',
       showAnswerA11yLabel: 'Cevabı göster',
     },
+    zoomButton: {
+      a11yLabel: 'Görseli yakınlaştır',
+      a11yHint: 'Kartın bu yüzündeki görselleri tam ekranda açar',
+    },
+    imageViewer: {
+      a11yLabel: 'Görsel görüntüleyici',
+    },
     sessionSummary: {
       title: 'Oturum tamamlandı',
       successRateA11yLabel: 'Başarı oranı {rate}',

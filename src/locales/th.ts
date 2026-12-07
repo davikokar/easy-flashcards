@@ -704,6 +704,13 @@ const messages: Catalogue = {
       showQuestionA11yLabel: 'แสดงคำถาม',
       showAnswerA11yLabel: 'แสดงคำตอบ',
     },
+    zoomButton: {
+      a11yLabel: 'ขยายรูปภาพ',
+      a11yHint: 'เปิดรูปภาพบนด้านนี้ของการ์ดแบบเต็มหน้าจอ',
+    },
+    imageViewer: {
+      a11yLabel: 'ตัวแสดงรูปภาพ',
+    },
     sessionSummary: {
       title: 'เซสชันเสร็จสิ้น',
       successRateA11yLabel: 'อัตราความสำเร็จ {rate}',

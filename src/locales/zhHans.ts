@@ -699,6 +699,13 @@ const messages: Catalogue = {
       showQuestionA11yLabel: '显示问题',
       showAnswerA11yLabel: '显示答案',
     },
+    zoomButton: {
+      a11yLabel: '放大图片',
+      a11yHint: '以全屏方式打开卡片这一面的图片',
+    },
+    imageViewer: {
+      a11yLabel: '图片查看器',
+    },
     sessionSummary: {
       title: '学习会话完成',
       successRateA11yLabel: '正确率 {rate}',

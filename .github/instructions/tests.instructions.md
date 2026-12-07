@@ -46,10 +46,12 @@ There are no component tests and no end-to-end tests. Specifically:
 - Nothing mocks the document picker or the filesystem, so `src/services/` is untested — among
   them `deckFiles.ts`, `communityPackages.ts`, `importDeck.ts` and `exportDeck.ts`, which read,
   write and move a deck's files and zips.
-- `react-native-webview` is native and nothing in the suite loads it, so `WebCardFace` and the
-  Study screen's wiring of it are untested, and so is `CARD_PAGE_SCRIPT` in
-  `src/utils/cardDocument.ts`: the page script runs only inside the WebView.
-  `cardDocument.test.ts` checks the page that is built, not what the script does in it.
+- `react-native-webview` is native and nothing in the suite loads it, so `WebCardFace`,
+  `ImageViewer`, the Flip card's Zoom button and the Study screen's wiring of them are untested,
+  and so is `CARD_PAGE_SCRIPT` in `src/utils/cardDocument.ts`: the page script runs only inside
+  the WebView. `cardDocument.test.ts` checks the pages that are built — a face's and the Image
+  viewer's, with `faceImageUris` — not what the script does in a face, nor whether the viewer's
+  WebView zooms.
 
 So a screen, a component, a service, or the wiring in `DecksContext.tsx` — the provider's effects
 and the functions it exposes — can break with the whole suite green. When your change is in one of

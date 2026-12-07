@@ -28,7 +28,8 @@ export type MenuIconName =
   | 'broom'
   | 'filter'
   | 'eye'
-  | 'eyeOff';
+  | 'eyeOff'
+  | 'zoomIn';
 
 type Props = { name: MenuIconName; color: string; size?: number };
 
@@ -280,6 +281,15 @@ function Glyph({ name, color }: { name: MenuIconName; color: string }) {
           <View style={[styles.eyeLid, { borderColor: color }]} />
           <View style={[styles.eyePupil, { backgroundColor: color }]} />
           <View style={[styles.eyeSlash, { backgroundColor: color }]} />
+        </View>
+      );
+    case 'zoomIn':
+      return (
+        <View style={styles.container}>
+          <View style={[styles.searchLens, { borderColor: color }]} />
+          <View style={[styles.searchHandle, { backgroundColor: color }]} />
+          <View style={[styles.zoomPlusAcross, { backgroundColor: color }]} />
+          <View style={[styles.zoomPlusDown, { backgroundColor: color }]} />
         </View>
       );
   }
@@ -971,5 +981,20 @@ const styles = StyleSheet.create({
     height: 2,
     borderRadius: 1,
     transform: [{ rotate: '45deg' }],
+  },
+  // A plus centred in the search lens, whose inside spans 4 to 11 on both axes.
+  zoomPlusAcross: {
+    position: 'absolute',
+    top: 6.75,
+    left: 5,
+    width: 5,
+    height: 1.5,
+  },
+  zoomPlusDown: {
+    position: 'absolute',
+    top: 5,
+    left: 6.75,
+    width: 1.5,
+    height: 5,
   },
 });

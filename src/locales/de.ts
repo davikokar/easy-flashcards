@@ -734,6 +734,13 @@ const messages: Catalogue = {
       showQuestionA11yLabel: 'Frage anzeigen',
       showAnswerA11yLabel: 'Antwort anzeigen',
     },
+    zoomButton: {
+      a11yLabel: 'Bild vergrößern',
+      a11yHint: 'Öffnet die Bilder auf dieser Kartenseite im Vollbild',
+    },
+    imageViewer: {
+      a11yLabel: 'Bildbetrachter',
+    },
     sessionSummary: {
       title: 'Sitzung abgeschlossen',
       successRateA11yLabel: 'Erfolgsquote {rate}',

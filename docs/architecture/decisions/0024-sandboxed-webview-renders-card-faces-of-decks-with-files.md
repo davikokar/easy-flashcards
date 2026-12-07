@@ -288,6 +288,128 @@ device.
 - **The nonce** comes from `newRandomUuid()` in `src/services/identity.ts`, not
   `newCommunityDeckId()` as Amendment 1 says; both draw on the same random source.
 
+## Amendment 3 — 2026-12-07
+
+Recorded **ahead** of the work it governs. It widens *Scope* by one exception, approved by the
+owner: a second, script-free WebView that lets the user zoom into the images of the card face on
+screen. The decision stands — card faces of a deck with files are still rendered as the Decision
+and Amendments 1 and 2 describe, and nothing about them changes.
+
+### Why an exception
+
+- **The faces cannot zoom.** They sit under `pointerEvents="none"` so that tap-to-flip and the
+  swipes between cards keep working (*The WebView*, "Touches are ignored"). A pinch inside a face
+  would compete with those gestures, so the faces stay touch-less.
+- **Nothing else in the app can show the images.** React Native's `Image` cannot show SVG,
+  `react-native-svg` must not draw imported content
+  ([ADR-0018](0018-react-native-svg-draws-charts.md)), and `RichText` shows an `<img>` as its `alt`
+  text (ADR-0001 Amendment 1). The images are the deck's own SVG, PNG and JPEG files, so the only
+  renderer able to show every one of them is the system WebView this record already admits.
+- **The owner approved it** as Option A of the plan: a **Zoom button** on the Study screen's Flip
+  card opening a full-screen **Image viewer**, a second sandboxed WebView in a `Modal`, showing
+  only the images of the face on screen, not its text.
+
+### Scope, as amended
+
+- **`react-native-webview` has exactly two importers**, both in `src/components/`:
+  `WebCardFace.tsx`, the card face, and **`ImageViewer.tsx`**, the Image viewer. No other file may
+  import it; the rest of *Scope* holds — no screen, `src/utils/`, `src/state/`, `src/storage/`,
+  `src/services/` or test imports it, it is not for charts, and it is never given a URL.
+- **The Image viewer is the only WebView outside a card face**, and it is for the Study screen of
+  a deck with files only. Using a WebView anywhere else still needs asking.
+
+### The viewer's sandbox
+
+Stricter than a face's: it runs no script at all.
+
+- **The page is built by a pure function in `src/utils/`, tested in Jest**, as a face's is. It
+  holds the images and nothing else — no card HTML, no card text, no deck CSS — as `<img>`
+  elements whose `src` is a `data:` URI, plus the viewer's own fixed CSS.
+- **Content Security Policy**: the face's, minus `script-src` — `default-src 'none'`,
+  `img-src data:`, `style-src 'unsafe-inline'`, `base-uri 'none'`, `form-action 'none'`. With no
+  `script-src`, `default-src 'none'` blocks every script.
+- **Only these sources**: `data:image/svg+xml;base64,…`, `data:image/png;base64,…` and
+  `data:image/jpeg;base64,…`. The builder drops anything else. An SVG shown through `<img>` runs
+  no script and loads nothing, whatever it contains.
+- **Only the images the face on screen already resolved**: the `data:` URIs of that face's
+  payload as `buildFacesPayload` built them (Amendment 1), so the viewer stays inside the face's
+  data URI budget and reads no file of its own. De-duplicated by URI — two references to one file
+  show once — and in the order the face first refers to them. Since the payload also resolves a
+  `url(…)` in a card's `style` attribute and an SVG `<image>`'s reference, those images are
+  offered too.
+- **The WebView**: `javaScriptEnabled` false; `allowFileAccess`, `allowFileAccessFromFileURLs` and
+  `allowUniversalAccessFromFileURLs` false; `domStorageEnabled` false; `cacheEnabled` false with
+  `cacheMode` `LOAD_NO_CACHE`; `geolocationEnabled` false; no third-party cookies; mixed content
+  never; `setSupportMultipleWindows` at its default, as for a face.
+- **No navigation**: `onShouldStartLoadWithRequest` reuses `allowsFaceRequest` from
+  `src/utils/cardFaceView.ts` — the initial document only, never a second load.
+- **No messages**: no `onMessage`, so the page gets no `window.ReactNativeWebView` bridge and the
+  app reads nothing from it. The viewer needs no height: it fills the `Modal`.
+- **Touches and zoom are on only here.** The viewer's WebView takes touches, and the user pinches
+  and pans through the WebView's built-in zoom (`setBuiltInZoomControls` and `scalesPageToFit`,
+  both `true` by default in the library's reference, `setDisplayZoomControls` `false`). The card
+  faces stay touch-less, exactly as before.
+
+### The Zoom button
+
+- **A sibling overlay of the card, outside its `Pressable`**, so tapping it never flips the card
+  and the card's tap and swipes never reach it.
+- **Shown only when** the Study screen is rendering its faces in WebViews (`shouldRenderInWebView`,
+  so not after the screen has fallen back to `RichText`) **and** the face on screen has at least
+  one image in its payload. A face with none shows no button.
+- **Only the face on screen is offered.** On the question side the viewer shows only the
+  question's images, so it never shows the answer side's images before the card is flipped.
+- **Opening the viewer records nothing.** It dispatches no action: no answer, no counter, no
+  `fixedCardIds`, no session change. It does not flip the card or reveal the answer, so it does not
+  enable the answer buttons, and closing it returns to the same card and face. This holds in a
+  study session and in an error review alike.
+- Its label and hint are catalogue messages ([ADR-0020](0020-ui-text-translated-through-typed-catalogue.md)).
+  Its icon is the Designer's choice, drawn from `View`s like every other non-category icon.
+
+### Failure
+
+- **An error or a lost render process closes the viewer** (`onError`, `onRenderProcessGone`). The
+  viewer's failure is its own: it does not switch the Study screen's faces to `RichText`, because
+  their own WebViews report their own failures (Amendment 1).
+
+### Accepted limitations
+
+- **Inline `<svg>` drawings are not zoomable**: they are markup in the card, not an image file, and
+  the viewer shows no card markup. Nor are **background images from the deck's CSS files**, which
+  belong to no face's payload.
+- **A second copy of the images' data is in memory** while the viewer is open: the page text
+  holding the same `data:` URIs as the face's page, up to the face's budget.
+- **Nothing here has been observed on a device**, on the same unverified foundation as
+  Amendments 1 and 2: that pinch zoom and panning work with JavaScript off, that the initial page
+  loads under the one URL `allowsFaceRequest` allows (the library's reference says Android does not
+  call `onShouldStartLoadWithRequest` for the first load), that the button's overlay does not
+  disturb the flip or the swipes, and that a screen reader reaches the button and the viewer's
+  close control.
+- Amendment 2's release-blocking finding — faces arriving blank — is unchanged by this amendment.
+
+### Corrections after review — 2026-12-07
+
+Made the same day, after the review of the work as it landed. The decision is unchanged; two
+details above were wrong, and two limitations were missing.
+
+- **The background is the theme's, not the page's own.** "The viewer's own fixed CSS" above is its
+  layout only: the page builder takes the background colour from its caller, refusing a value that
+  is not a safe CSS token, and `ImageViewer.tsx` passes the theme's `colors.background`, so the
+  viewer holds no raw colour.
+- **Only images the face draws are offered.** The bullet above implied every image in the face's
+  payload is offered. It is not: a reference that sits in an element the page script removes
+  (`SANITISER_REMOVED_TAGS` — a `<style>` body, a `<link>`, the `src` of a video, audio, source,
+  iframe, embed, input or script element, and the rest of that list) is resolved into the payload
+  but never drawn, so the viewer skips it. A `style` attribute's `url(…)` and an SVG `<image>`'s
+  reference are still offered. The payload itself, the order and the de-duplication are unchanged.
+- **Accepted, in addition to the limitations above:**
+  - **An image written into the card HTML as a `data:` URI is drawn but cannot be zoomed.** It is
+    not a deck file, so it is not among the payload's images; a face whose only images are such
+    shows no Zoom button.
+  - **An image nested inside a removed element is still offered** — `<video><img src="…"></video>`,
+    say — because the reference scan is flat and does not track nesting, so the viewer can show an
+    image the face does not draw.
+
 ## References
 
 - [ADR-0001](0001-own-the-html-renderer.md) — the in-repo renderer; scope narrowed (Amendment 1)
